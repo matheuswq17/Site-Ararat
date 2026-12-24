@@ -132,7 +132,7 @@ export function Solucoes({ idioma }: Props) {
           </Lead>
           <div className="choices lift">
             {(["prostate", "thyroid"] as const).map((k, i) => (
-              <a key={k} className="option" href={url(k)}>
+              <div key={k} className="option">
                 <div className="miniArt">
                   <canvas
                     id={"tiny" + i}
@@ -140,9 +140,12 @@ export function Solucoes({ idioma }: Props) {
                     height="336"
                     aria-hidden="true"
                   />
+                  {i === 0 && <Pausa id="stopMini" idioma={idioma} />}
                 </div>
                 <div>
-                  <h3>{nomes[k]}</h3>
+                  <h3>
+                    <a href={url(k)}>{nomes[k]}</a>
+                  </h3>
                   <p>{opcoes[i][1]}</p>
                 </div>
                 <div className="optionRight">
@@ -152,7 +155,7 @@ export function Solucoes({ idioma }: Props) {
                     <Icon />
                   </b>
                 </div>
-              </a>
+              </div>
             ))}
           </div>
         </div>
@@ -267,9 +270,9 @@ export function Prostata({ idioma }: Props) {
     [
       t("Original", "Original", "Original"),
       t(
-        "Observe o desenho de base, sem contornos adicionais.",
-        "View the underlying drawing without outlines.",
-        "Observe el dibujo sin contornos adicionales.",
+        "Observe a anatomia do corte sem marcações.",
+        "View the anatomy of this slice without overlays.",
+        "Observe la anatomía del corte sin marcas.",
       ),
     ],
     [
@@ -283,9 +286,9 @@ export function Prostata({ idioma }: Props) {
     [
       t("Zonas", "Zones", "Zonas"),
       t(
-        "Os traços internos ilustram a divisão entre as zonas.",
-        "The inner lines illustrate the boundaries between zones.",
-        "Las líneas internas ilustran la división entre zonas.",
+        "Em dourado, a zona de transição ao redor da uretra. Em azul, a zona periférica.",
+        "Gold marks the transition zone around the urethra. Blue marks the peripheral zone.",
+        "El dorado indica la zona de transición alrededor de la uretra y el azul, la zona periférica.",
       ),
     ],
   ];
@@ -302,9 +305,9 @@ export function Prostata({ idioma }: Props) {
           "ARARAT desarrolla cuatro componentes para revisar imágenes de próstata. La validación externa de esta área está en curso.",
         )}
         arte={t(
-          "Volume e plano de corte · Esquema",
-          "Volume and slice plane · Diagram",
-          "Volumen y plano de corte · Esquema",
+          "Plano de corte · Lesão simulada",
+          "Slice plane · Simulated lesion",
+          "Plano de corte · Lesión simulada",
         )}
       >
         <Link destino="#cortes" tipo="btn">
@@ -336,17 +339,17 @@ export function Prostata({ idioma }: Props) {
             )}
           >
             {t(
-              "Alterne as camadas e percorra a sequência. O desenho é esquemático e não representa um exame real.",
-              "Switch layers and browse the sequence. These are drawings, not patient images.",
-              "Cambie las capas y recorra la secuencia. El esquema no representa un examen real.",
+              "Percorra os cortes da base ao ápice da próstata. Alterne as camadas para comparar a glândula inteira e suas zonas.",
+              "Move from the base of the prostate to the apex. Switch layers to compare the whole gland and its zones.",
+              "Recorra los cortes desde la base hasta el ápice de la próstata. Cambie de capa para comparar la glándula completa y sus zonas.",
             )}
           </Lead>
           <div className="stepBody lift">
             <div className="display">
               <canvas
                 id="sliceCanvas"
-                width="1032"
-                height="792"
+                width="1720"
+                height="1320"
                 role="img"
                 aria-label={t(
                   "Desenho de um corte ilustrativo e suas camadas",
@@ -376,6 +379,16 @@ export function Prostata({ idioma }: Props) {
                     aria-pressed={i === 1}
                     data-layer={i}
                     data-info={info}
+                    data-apex={
+                      i === 2
+                        ? t(
+                            "Neste corte do ápice, apenas a zona periférica está destacada em azul.",
+                            "At this apical slice, only the peripheral zone is highlighted in blue.",
+                            "En este corte del ápice, solo se destaca la zona periférica en azul.",
+                          )
+                        : undefined
+                    }
+                    aria-controls="sliceCanvas layerText"
                   >
                     {n}
                   </button>

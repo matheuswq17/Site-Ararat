@@ -1,4 +1,10 @@
+import { axial, scan, drawScanLesion } from "./prostata.mjs";
 const labelsCanvas = {
+  "Glândula inteira": ["Whole gland", "Glándula completa"],
+  Base: ["Base", "Base"],
+  "Terço médio": ["Midgland", "Tercio medio"],
+  Ápice: ["Apex", "Ápice"],
+  "Vista axial": ["Axial view", "Vista axial"],
   "Zona de transição": ["Transition zone", "Zona de transición"],
   "Zona periférica": ["Peripheral zone", "Zona periférica"],
   "Zonas da próstata": ["Prostate zones", "Zonas de la próstata"],
@@ -31,10 +37,7 @@ const labelsCanvas = {
   Medidas: ["Measurements", "Medidas"],
   "Revisão humana": ["Human review", "Revisión humana"],
   "Prévia ilustrativa": ["Illustrative preview", "Vista ilustrativa"],
-  "T2   /   Esquema axial": [
-    "T2   /   Axial diagram",
-    "T2   /   Esquema axial",
-  ],
+  "varredura da próstata": ["prostate scan", "exploración de la próstata"],
   "Ocultar contorno": ["Hide outline", "Ocultar contorno"],
   "Exibir contorno": ["Show outline", "Mostrar contorno"],
   "Fechar menu": ["Close menu", "Cerrar menú"],
@@ -1196,7 +1199,8 @@ export function montar(raiz, route, lang) {
     // Closed surface of the stylized volume, sampled as stacked, independent sections.
     const ca = Math.cos(0.46 + 0.27 * Math.sin(a)),
       sa = Math.sin(0.46 + 0.27 * Math.sin(a));
-    const slide = 0.76 * Math.sin(a - 0.28);
+    const state = scan(t),
+      slide = state.plane;
     const cr = Math.cos(Math.cos(a) * 0.33),
       sr = Math.sin(Math.cos(a) * 0.33);
     for (let m = 0; m < n; m++) {
@@ -1231,9 +1235,9 @@ export function montar(raiz, route, lang) {
       );
       c.lineWidth = 0.83 + 1.15 * hit;
       c.stroke();
-      if (Math.abs(z - slide) < 1.04 / n && shape === 1) {
+      if (m === Math.round(((slide + 1) / 2) * (n - 1)) && shape === 1) {
         c.save();
-        c.translate(34 * z, z * 210 * ca);
+        c.translate(34 * slide, slide * 210 * ca);
         c.transform(1, 0, 0, sa, 0, 0);
         c.rotate(Math.cos(a) * 0.33);
         glass(c, -326, -254, 652, 508, 0.19);
@@ -1241,6 +1245,7 @@ export function montar(raiz, route, lang) {
         c.restore();
       }
     }
+    drawScanLesion(c, state, cr, sr, ca, sa);
     c.restore();
   }
   function beam(c, t, small = false) {
@@ -1337,6 +1342,7 @@ export function montar(raiz, route, lang) {
     queue(c, t);
     c.restore();
   }
+  let viewerPanel;
   function scenePlatform(c, t) {
     const a = rad(t),
       sep = (1 - Math.cos(a)) * 0.5;
@@ -1349,6 +1355,28 @@ export function montar(raiz, route, lang) {
       c.translate(-d * (69 + 26 * sep), d * (66 + 16 * sep));
       c.transform(0.575, 0.062 - 0.044 * sep, -0.05, 0.6, 0, 0);
       c.translate(-491, -278);
+      if (i === 2) {
+        const { viewerOpacity } = scan(t);
+        if (viewerOpacity > 0) {
+          if (!viewerPanel) {
+            viewerPanel = document.createElement("canvas");
+            viewerPanel.width = 1008;
+            viewerPanel.height = 582;
+          }
+          const v = viewerPanel.getContext("2d");
+          v.clearRect(0, 0, 1008, 582);
+          v.save();
+          v.translate(12, 12);
+          rect(v, -11, -11, 1006, 580, 16, "#181818", "#8e8e8e");
+          v.scale(0.91, 0.925);
+          drawViewer(v, 2.4 + sep * 3.5, 0.5 + 0.5 * Math.cos(2 * a));
+          v.restore();
+          c.globalAlpha = viewerOpacity;
+          c.drawImage(viewerPanel, -12, -12 + 36 * (1 - viewerOpacity));
+        }
+        c.restore();
+        continue;
+      }
       rect(c, -11, -11, 1006, 580, 16, "#181818", "#8e8e8e");
       if (i === 0) displayHub(c, 1 + sep * 5);
       if (i === 1) {
@@ -1359,10 +1387,6 @@ export function montar(raiz, route, lang) {
         c.scale(0.82, 0.82);
         drawShell(c, t, 0, true);
         c.restore();
-      }
-      if (i === 2) {
-        c.scale(0.91, 0.925);
-        drawViewer(c, 2.4 + sep * 3.5, 0.5 + 0.5 * Math.cos(2 * a));
       }
       c.restore();
     }
@@ -1394,7 +1418,7 @@ export function montar(raiz, route, lang) {
         c.restore();
         continue;
       }
-      text(c, "Clinical Radiology", -172, -196, 38, "#111", 470);
+      text(c, "Clinical Radiology", -172, -196, 38, "#111", 500);
       line(c, -172, -174, 171, -174, "#444");
       text(c, "2026", -170, -145, 17, "#454545", 500);
       text(c, "Ohannesian et al.", 171, -145, 17, "#454545", 400, "right");
@@ -1518,53 +1542,13 @@ export function montar(raiz, route, lang) {
       c.restore();
     });
   }
-  function crossSection(c, pos, mode) {
-    const n = Math.round(pos);
+  function crossSection(c, n, mode) {
     loop(c, 860, 660, n, () => {
-      c.save();
-      c.translate(430, 313);
-      corners(c, -371, -263, 742, 525, 17, "#777");
-      text(c, "T2   /   Esquema axial", -342, -215, 22);
-      text(
-        c,
-        String(n + 1).padStart(2, "0") + "  /  13",
-        340,
-        -215,
-        22,
-        "#ddd",
-        400,
-        "right",
-      );
-      c.scale(1.44, 1.44);
-      tissue(c, n);
-      const j = (n - 6) / 6,
-        s = Math.sqrt(1 - 0.83 * j * j);
-      c.scale(s, s);
-      if (mode !== 0) {
-        c.strokeStyle = "#fff";
-        c.lineWidth = 2;
-        if (mode === 1) {
-          let r = ring(j);
-          c.fillStyle = "#ffffff23";
-          c.fill(r);
-          c.stroke(r);
-        }
-        if (mode === 2) {
-          c.stroke(ring(j));
-          for (let dir of [-1, 1]) {
-            c.save();
-            c.scale(dir, 1);
-            c.translate(57, 1);
-            c.rotate(0.28);
-            let r = ring(j, 1, 1);
-            c.stroke(r);
-            c.fillStyle = "#ffffff45";
-            c.fill(r);
-            c.restore();
-          }
-        }
-      }
-      c.restore();
+      corners(c, 59, 50, 742, 525, 17, "#777");
+      const level = n < 4 ? "Base" : n < 9 ? "Terço médio" : "Ápice";
+      text(c, tr("Vista axial") + "   /   " + tr(level), 88, 99, 23);
+      text(c, pad(n + 1) + "  /  13", 772, 99, 23, "#ddd", 400, "right");
+      axial(c, n, mode, tr);
     });
   }
   function register(selector, id, len, first, draw, label, staticPos) {
@@ -1593,14 +1577,27 @@ export function montar(raiz, route, lang) {
       still,
     );
     if (page === "solucoes") {
-      for (let i = 0; i < 2; i++) {
-        const a = ctxIn("#tiny" + i);
-        a.save();
-        a.translate(210, 168);
-        a.scale(0.54, 0.54);
-        i ? beam(a, 4, true) : drawShell(a, 4, 1, true);
-        a.restore();
-      }
+      register(
+        "#tiny0",
+        "#stopMini",
+        12,
+        0,
+        (t) => {
+          loop(ctxIn("#tiny0"), 420, 336, t, (a) => {
+            a.translate(210, 168);
+            a.scale(0.54, 0.54);
+            drawShell(a, t, 1, true);
+          });
+        },
+        "varredura da próstata",
+        4,
+      );
+      const a = ctxIn("#tiny1");
+      a.save();
+      a.translate(210, 168);
+      a.scale(0.54, 0.54);
+      beam(a, 4, true);
+      a.restore();
     }
     if (page === "plataforma") {
       const panel = $("#explain"),
@@ -1669,7 +1666,15 @@ export function montar(raiz, route, lang) {
         $("#less").disabled = index === 0;
         $("#more").disabled = index === 12;
         labels.forEach((b, i) => b.setAttribute("aria-pressed", i === mode));
-        $("#layerText").textContent = labels[mode].dataset.info;
+        const info =
+          mode === 2 && index === 12
+            ? labels[mode].dataset.apex
+            : labels[mode].dataset.info;
+        $("#layerText").textContent = info;
+        canvas.canvas.setAttribute(
+          "aria-label",
+          tr("Corte") + " " + (index + 1) + " / 13 · " + info,
+        );
       }
       const player = register(
         "#sliceCanvas",
@@ -1711,6 +1716,9 @@ export function montar(raiz, route, lang) {
         index = Math.min(12, index + 1);
         paint();
       };
+      document.fonts.ready.then(() => {
+        if (!fim.signal.aborted) crossSection(canvas, index, mode);
+      });
       const old = player.render;
       player.render = (t) => {
         if (player.paused) paint();
@@ -1737,7 +1745,7 @@ export function montar(raiz, route, lang) {
     }
   }
 
-  if (["prostata", "plataforma"].includes(page)) makeSlices();
+  if (page === "plataforma") makeSlices();
   if (page === "inicio") {
     hero.setTransform(2, 0, 0, 2, 0, 0);
     // Mantenho o esquema até carregar todos os cortes para evitar quadros em branco.
