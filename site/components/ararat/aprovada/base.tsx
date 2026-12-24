@@ -67,12 +67,14 @@ export function Pessoas({
   const { db, t, url } = dados(idioma);
   return (
     <div className="portraits lift">
-      {db.equipe.map(([id, nome, foto, cargo]) => (
+      {db.equipe.map(([id, nome, , cargo]) => (
         <a key={id} href={url(("pessoa:" + id) as Rota)}>
           <img
             className="teamphoto"
             loading="lazy"
-            src={"/ararat/time/" + foto}
+            src={`/ararat/time/${id}-480.webp`}
+            srcSet={`/ararat/time/${id}-480.webp 480w, /ararat/time/${id}-1120.webp 1120w`}
+            sizes="(max-width: 700px) 44vw, (max-width: 1000px) 30vw, 260px"
             alt=""
           />
           <h4>{nome}</h4>
