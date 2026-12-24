@@ -1,6 +1,8 @@
 import type { Idioma } from "@/lib/ararat/conteudo";
 import { dados, Icon, LinkAcao as Link } from "./base";
 
+const colecao = "https://doi.org/10.7937/TCIA.2020.A61IOC1A";
+
 export function Segmentacao({
   idioma,
   completo = false,
@@ -69,29 +71,39 @@ export function Segmentacao({
               </div>
             )}
           </div>
-          <div className="affiliation">
-            <img
-              src="/ararat/pesquisa/einstein.png"
-              loading="lazy"
-              alt="Einstein Hospital Israelita"
-              width="172"
-              height="172"
-            />
+          <aside className="affiliation">
+            <div className="affiliationArt">
+              <canvas aria-hidden="true" />
+              <img
+                src="/ararat/pesquisa/einstein.png"
+                loading="lazy"
+                alt=""
+                width="128"
+                height="128"
+              />
+            </div>
             <p>
               {t(
-                "Entre os autores estão pesquisadores do Hospital Israelita Albert Einstein.",
-                "The authors include researchers affiliated with Hospital Israelita Albert Einstein.",
-                "Entre los autores hay investigadores del Hospital Israelita Albert Einstein.",
+                "Cinco dos sete autores têm vínculo com o ",
+                "Five of the seven authors are affiliated with ",
+                "Cinco de los siete autores están vinculados al ",
               )}
+              <strong>Hospital Israelita Albert Einstein</strong>.
             </p>
-            <small>
-              {t(
-                "Imagens da coleção pública Prostate-MRI-US-Biopsy, da UCLA.",
-                "Images from UCLA’s public Prostate-MRI-US-Biopsy collection.",
-                "Imágenes de la colección pública Prostate-MRI-US-Biopsy de UCLA.",
-              )}
-            </small>
-          </div>
+            <Link destino={colecao} tipo="imageSource" externo>
+              <span>
+                <small>
+                  {t(
+                    "Fonte das imagens",
+                    "Image source",
+                    "Fuente de las imágenes",
+                  )}{" "}
+                  · UCLA
+                </small>
+                Prostate-MRI-US-Biopsy
+              </span>
+            </Link>
+          </aside>
         </div>
         {completo ? (
           <>
@@ -113,9 +125,9 @@ export function Segmentacao({
                 </h3>
                 <p>
                   {t(
-                    "No teste interno, a equipe usou exames da UCLA que ficaram fora do treinamento. Um modelo delimitou a próstata e outro, as lesões. O índice Dice mede quanto cada contorno coincide com a referência. Um valor de 1 indica coincidência perfeita.",
-                    "For internal testing, the team used UCLA scans held out of training. One model outlined the prostate and another outlined lesions. The Dice score measures overlap with the reference. A score of 1 means a perfect match.",
-                    "En la prueba interna, el equipo usó estudios de UCLA que se reservaron fuera del entrenamiento. Un modelo delimitó la próstata y otro, las lesiones. El índice Dice mide la coincidencia con la referencia. Un valor de 1 indica coincidencia perfecta.",
+                    "No teste interno, a equipe usou exames da coleção da UCLA que ficaram fora do treinamento. Um modelo delimitou a próstata e outro, as lesões. O índice Dice mede quanto cada contorno coincide com a referência. Um valor de 1 indica coincidência perfeita.",
+                    "For internal testing, the team used scans from the UCLA collection held out of training. One model outlined the prostate and another outlined lesions. The Dice score measures overlap with the reference. A score of 1 means a perfect match.",
+                    "En la prueba interna, el equipo usó estudios de la colección de UCLA que se reservaron fuera del entrenamiento. Un modelo delimitó la próstata y otro, las lesiones. El índice Dice mide la coincidencia con la referencia. Un valor de 1 indica coincidencia perfecta.",
                   )}
                 </p>
                 <dl className="segStats">
@@ -219,10 +231,7 @@ export function Segmentacao({
                     "Estudio retrospectivo de un único centro, sin prueba externa. Todos los pacientes de la prueba de lesiones tenían cáncer clínicamente significativo. Los resultados no estiman el rendimiento en pacientes sin la enfermedad ni validan la plataforma para uso clínico.",
                   )}
                 </p>
-                <Link
-                  destino="https://doi.org/10.7937/TCIA.2020.A61IOC1A"
-                  externo
-                >
+                <Link destino={colecao} externo>
                   {t(
                     "Consultar a base de imagens",
                     "View the dataset",

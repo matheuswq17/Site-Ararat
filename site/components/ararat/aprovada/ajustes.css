@@ -354,7 +354,6 @@ footer.wrap {
   font-weight: 600;
   color: #161616;
 }
-.affiliation,
 .overlapPlot {
   margin: 0;
   padding: clamp(24px, 3vw, 50px);
@@ -362,21 +361,73 @@ footer.wrap {
   border-radius: 8px;
 }
 .affiliation {
-  text-align: center;
+  --inset: clamp(22px, 2.2vw, 38px);
+  background: var(--bg);
+  border-radius: 8px;
+  color: #f7f7f5;
+  overflow: hidden;
+  padding: var(--inset) var(--inset) 0;
 }
-.affiliation img {
-  display: block;
-  margin: 0 auto 18px;
-  width: clamp(138px, 12vw, 178px);
+.affiliationArt {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+}
+.affiliationArt canvas {
+  position: absolute;
+  height: 142%;
+  width: 90%;
+  top: -8%;
+  right: calc(-1 * var(--inset));
+  mask-image:
+    linear-gradient(90deg, transparent 5%, #000 45%),
+    linear-gradient(#000 70%, transparent);
+  mask-composite: intersect;
+}
+.affiliationArt img {
+  position: relative;
+  width: clamp(92px, 8vw, 136px);
   height: auto;
+  border-radius: 5px;
+  background: white;
 }
 .affiliation p {
-  font-size: clamp(19px, 1.6vw, 25px);
-  max-width: 32ch;
-  margin: auto;
+  position: relative;
+  margin: clamp(28px, 2.6vw, 42px) 0 24px;
+  max-width: 34ch;
   text-wrap: balance;
+  font-size: clamp(22px, 1.85vw, 32px);
+  font-weight: 350;
+  line-height: 1.22;
+  letter-spacing: -0.022em;
+  color: #ccc;
 }
-.affiliation small,
+.affiliation strong {
+  color: white;
+  font-weight: 500;
+}
+.imageSource {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #ffffff40;
+  padding: 18px 0 22px;
+  font-size: 17px;
+}
+.imageSource small {
+  display: block;
+  color: #b6b6b3;
+  font-size: 15px;
+  margin-bottom: 2px;
+}
+.imageSource svg {
+  width: 20px;
+  height: 20px;
+}
+.imageSource:hover span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .overlapPlot small,
 .segStats small {
   display: block;
@@ -386,9 +437,6 @@ footer.wrap {
   letter-spacing: 0;
   font-weight: 400;
   margin-top: 16px;
-}
-.affiliation small {
-  text-wrap: balance;
 }
 .segBody,
 .segFoot,
@@ -603,30 +651,6 @@ footer.wrap {
     grid-template-columns: 100%;
     gap: 30px;
   }
-  .affiliation {
-    display: grid;
-    grid-template-columns: 30% auto;
-    gap: 12px 18px;
-    text-align: left;
-    align-items: center;
-  }
-  .affiliation img {
-    grid-row: span 2;
-    width: 100%;
-    max-width: 148px;
-    margin: auto;
-  }
-  .affiliation p,
-  .affiliation small {
-    margin: 0;
-    max-width: none;
-  }
-  .affiliation p {
-    align-self: end;
-  }
-  .affiliation small {
-    align-self: start;
-  }
   .reportNav {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -655,16 +679,6 @@ footer.wrap {
   }
 }
 @media (max-width: 520px) {
-  .affiliation {
-    display: block;
-    text-align: center;
-  }
-  .affiliation img {
-    margin-bottom: 12px;
-  }
-  .affiliation small {
-    margin-top: 12px;
-  }
   .reportNav button {
     font-size: 16px;
   }

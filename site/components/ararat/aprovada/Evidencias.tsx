@@ -46,9 +46,9 @@ export function Evidencias({ idioma }: { idioma: Idioma }) {
         "¿Qué se ha enviado?",
       ),
       texto: t(
-        "Em outro estudo, a equipe mediu quanto os contornos da próstata e das lesões gerados pela IA coincidem com os de referência em exames da UCLA.",
-        "A separate study measured how closely AI outlines of the prostate and lesions matched reference contours on scans from UCLA.",
-        "En otro estudio, el equipo midió cuánto coinciden los contornos de la próstata y de las lesiones generados por la IA con los de referencia en estudios de UCLA.",
+        "Em outro estudo, a equipe mediu quanto os contornos da próstata e das lesões gerados pela IA coincidem com os de referência em exames da coleção da UCLA.",
+        "A separate study measured how closely AI outlines of the prostate and lesions matched reference contours on scans from the UCLA collection.",
+        "En otro estudio, el equipo midió cuánto coinciden los contornos de la próstata y de las lesiones generados por la IA con los de referencia en estudios de la colección de UCLA.",
       ),
       link: t(
         "Ver a segmentação",

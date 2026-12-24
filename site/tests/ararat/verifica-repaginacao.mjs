@@ -165,6 +165,24 @@ for (const route of ["/", "/pt", "/es"]) {
   assert(html.includes("https://doi.org/10.7937/K9TCIA.2017.MURS5CL"));
   assert(html.includes("https://creativecommons.org/licenses/by/3.0/"));
 }
+for (const route of [
+  "/",
+  "/pt",
+  "/es",
+  "/research",
+  "/pt/pesquisa",
+  "/es/investigacion",
+]) {
+  const { html } = pages.get(route);
+  const card = html.match(
+    /<aside class="affiliation">([\s\S]*?)<\/aside>/,
+  )?.[1];
+  assert(card?.includes("einstein.png"), route);
+  assert.match(
+    card,
+    /Hospital Israelita Albert Einstein[\s\S]*href="https:\/\/doi.org\/10\.7937\/TCIA\.2020\.A61IOC1A"[\s\S]*UCLA[\s\S]*Prostate-MRI-US-Biopsy/,
+  );
+}
 for (const route of ["/platform", "/pt/plataforma", "/es/plataforma"]) {
   const { html, ids } = pages.get(route);
   assert(ids.includes("laudo"));

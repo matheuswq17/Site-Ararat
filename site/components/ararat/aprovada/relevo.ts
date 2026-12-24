@@ -1,4 +1,4 @@
-export function relevo(c: HTMLCanvasElement) {
+export function relevo(c: HTMLCanvasElement, duration = Infinity) {
   const ctx = c.getContext("2d")!,
     rm = matchMedia("(prefers-reduced-motion:reduce)"),
     dialog = c.closest("dialog");
@@ -59,7 +59,7 @@ export function relevo(c: HTMLCanvasElement) {
     if (last) elapsed += Math.min(now - last, 80);
     last = now;
     draw(elapsed);
-    frame = requestAnimationFrame(render);
+    if (elapsed < duration) frame = requestAnimationFrame(render);
   }
   function sync() {
     cancelAnimationFrame(frame);
@@ -81,7 +81,7 @@ export function relevo(c: HTMLCanvasElement) {
       c.height = Math.round(h * d);
       terrain = Array.from({ length: 78 }, (_, i) => contour(i));
     }
-    if (rm.matches) draw(0);
+    if (rm.matches || elapsed >= duration) draw(rm.matches ? 0 : duration);
     else frame = requestAnimationFrame(render);
   }
   const resize = new ResizeObserver(sync);
