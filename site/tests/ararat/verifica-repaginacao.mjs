@@ -68,7 +68,26 @@ for (const route of Object.keys(manifest.routes).filter((p) =>
   }
   if (["/research", "/pt/pesquisa", "/es/investigacion"].includes(route)) {
     assert.doesNotMatch(html, /data-filter=|class="[^"]*taskList/);
-    assert.match(html, /class="journalCover" href="#estudo-isup"/);
+    const summary = html.slice(
+      html.indexOf('id="resumo"'),
+      html.indexOf('id="estudo-isup"'),
+    );
+    const covers =
+      summary.match(/<a class="journalCover[^"]*"[^>]*>[\s\S]*?<\/a>/g) ?? [];
+    assert.equal(covers.length, 2, route);
+    assert.match(
+      covers[0],
+      /href="#estudo-isup"[\s\S]*Clinical Radiology[\s\S]*id="studyCover"/,
+    );
+    assert.match(
+      covers[1],
+      /href="#segmentacao"[\s\S]*Academic Radiology[\s\S]*id="segStudyCover"[\s\S]*einstein.png/,
+    );
+    for (const cover of covers)
+      assert.doesNotMatch(
+        cover.split(">")[0],
+        /aria-hidden="true"|tabindex="-1"/i,
+      );
     for (const token of [
       "studyCover",
       "gradePlot",

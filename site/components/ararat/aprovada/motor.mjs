@@ -1440,28 +1440,25 @@ export function montar(raiz, route, lang) {
     }
     c.restore();
   }
-  function researchArt(t, front) {
-    const first = ctxIn("#sculpt");
-    const second = ctxIn("#segArt");
-    // A contracapa continua visível durante a troca. Desenho as duas
-    // nesse intervalo e somente a capa em destaque no restante do ciclo.
-    if (!front || t % 6 < 1)
-      loop(first, 688, 516, t, (c) => {
-        c.translate(344, 258);
-        drawShell(c, t, 0, true);
-      });
-    if (front || t % 6 < 1)
-      loop(second, 688, 516, t, (c) => {
-        const fill=c.createRadialGradient(335,252,30,335,252,445);
-        fill.addColorStop(0,"#104d70");
-        fill.addColorStop(1,"#031220");
-        c.fillStyle=fill;
-        c.fillRect(0,0,688,516);
-        corners(c, 27, 27, 634, 462, 25, "#a3daf58f");
-        c.translate(344,255);
-        c.scale(.91,.91);
-        drawShell(c,t,1,true);
-      });
+  function clinicalArt(c, t) {
+    c.translate(344, 258);
+    drawShell(c, t, 0, true);
+  }
+  function academicArt(c, t) {
+    const fill = c.createRadialGradient(335, 252, 30, 335, 252, 445);
+    fill.addColorStop(0, "#104d70");
+    fill.addColorStop(1, "#031220");
+    c.fillStyle = fill;
+    c.fillRect(0, 0, 688, 516);
+    corners(c, 27, 27, 634, 462, 25, "#a3daf58f");
+    c.translate(344, 255);
+    c.scale(0.91, 0.91);
+    drawShell(c, t, 1, true);
+  }
+  function researchArt(t, front, exchanging) {
+    // Durante a troca, as duas capas ficam visíveis.
+    if (!front || exchanging) loop(ctxIn("#sculpt"), 688, 516, t, clinicalArt);
+    if (front || exchanging) loop(ctxIn("#segArt"), 688, 516, t, academicArt);
   }
   function motif(c, t, name) {
     loop(c, 900, 700, t, (c, t) => {
@@ -1587,14 +1584,11 @@ export function montar(raiz, route, lang) {
   function extras() {
     if (page === "equipe") return;
     if (page === "evidencias") {
-      const controls = {root:raiz, on:ouvir, reduced:rm, signal:fim.signal};
-      capas({...controls, register, draw:researchArt});
+      const controls = { root: raiz, on: ouvir, reduced: rm, signal: fim.signal };
+      capas({ ...controls, register, draw: researchArt });
       graficos(controls);
-      const cover = ctxIn("#studyCover");
-      loop(cover, 688, 516, 0, (c) => {
-        c.translate(344, 258);
-        drawShell(c, 1.6, 0, true);
-      });
+      loop(ctxIn("#studyCover"), 688, 516, 1.6, clinicalArt);
+      loop(ctxIn("#segStudyCover"), 688, 516, 7.3, academicArt);
       return;
     }
     const c = ctxIn("#sculpt");

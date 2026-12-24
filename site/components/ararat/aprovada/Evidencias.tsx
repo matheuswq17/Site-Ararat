@@ -1,14 +1,7 @@
 import { Capas } from "./Capas";
 import { Segmentacao } from "./Segmentacao";
 import type { Idioma } from "@/lib/ararat/conteudo";
-import {
-  Abertura,
-  Guia,
-  Icon,
-  LinkAcao as Link,
-  Encerrar,
-  dados,
-} from "./base";
+import { Abertura, Guia, LinkAcao as Link, Encerrar, dados } from "./base";
 export function Evidencias({ idioma }: { idioma: Idioma }) {
   const { db, t } = dados(idioma),
     e = db.evidencia,
@@ -65,11 +58,6 @@ export function Evidencias({ idioma }: { idioma: Idioma }) {
     },
   ];
   const rapido = t("Leitura rápida", "At a glance", "Lectura rápida");
-  const ler = t(
-    "Explorar o estudo",
-    "Explore the study",
-    "Explorar el estudio",
-  );
   const num = (n: number, digits = 1) =>
     n.toLocaleString(idioma, {
       minimumFractionDigits: digits,
@@ -128,43 +116,7 @@ export function Evidencias({ idioma }: { idioma: Idioma }) {
         <div className="wrap space">
           <div className="tag">{rapido}</div>
           <div className="columns lift paperSummary">
-            <div className="coverColumn">
-              <a
-                className="journalCover"
-                href="#estudo-isup"
-                aria-label={ler + " · Clinical Radiology"}
-              >
-                <span className="journalName">Clinical Radiology</span>
-                <span className="journalLine">
-                  <span>2026</span>
-                  <span>{pub.autores}</span>
-                </span>
-                <canvas
-                  id="studyCover"
-                  width="1032"
-                  height="774"
-                  aria-hidden="true"
-                />
-                <span className="journalTitle">
-                  {t(
-                    "Classificação ISUP",
-                    "ISUP classification",
-                    "Clasificación ISUP",
-                  )}
-                </span>
-                <span className="journalLine">
-                  {t("Radiômica em T2", "T2 radiomics", "Radiómica en T2")}
-                  <Icon cl="down" />
-                </span>
-              </a>
-              <small>
-                {t(
-                  "Capa ilustrativa da ARARAT",
-                  "Illustrative cover by ARARAT",
-                  "Portada ilustrativa de ARARAT",
-                )}
-              </small>
-            </div>
+            <Capas idioma={idioma} resumo />
             <div className="brief">
               {resumo.map(
                 ({ status, revista, destino, titulo, texto, link }) => (

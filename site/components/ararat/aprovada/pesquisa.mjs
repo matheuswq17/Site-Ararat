@@ -4,7 +4,7 @@ export function capas({ root, register, draw, on, reduced, signal }) {
   const cards = Array.from(stage.querySelectorAll(".deckCard"));
   const current = root.querySelector("[data-current-cover]");
   let front = 0;
-  const duration = 6;
+  const duration = 3.5;
   const poses = [
     "translate(-7%,0) rotate(-7deg) scale(1)",
     "translate(10%,-1%) rotate(9deg) scale(.955)",
@@ -71,7 +71,7 @@ export function capas({ root, register, draw, on, reduced, signal }) {
       const next = Math.floor(t / duration);
       if (next !== front) change(next, direction);
       direction = 1;
-      draw(t, front);
+      draw(t, front, t % duration < 1);
     },
     "ilustração",
     0,

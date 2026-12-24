@@ -798,6 +798,7 @@ footer.wrap {
   line-height: 1.2;
   padding: 3.2cqw 0 4.6cqw;
 }
+.journalCover canvas,
 .researchDeck .deckCard canvas {
   width: 86%;
   height: auto;

@@ -1014,66 +1014,74 @@ nav .current:after {
   }
 }
 
-/* A capa leva à leitura do estudo na mesma página. */
+/* As duas capas da leitura rápida ficam disponíveis ao mesmo tempo. */
 .paperSummary {
   align-items: center;
+  grid-template-columns: 51% 43%;
+  gap: 6%;
 }
 .coverColumn {
-  width: min(85%, 390px);
+  width: min(100%, 790px);
+  margin: 0;
   justify-self: center;
-  container-type: inline-size;
 }
-.coverColumn small {
-  display: block;
-  margin-top: 22px;
+.coverPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4%;
+  padding: 4% 2%;
+}
+.coverColumn figcaption {
+  margin-top: 18px;
   color: var(--dim);
+  font-size: 15px;
   text-align: center;
+  text-wrap: balance;
 }
 .journalCover {
-  display: block;
-  padding: 8%;
-  color: #151515;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 406/524;
+  container-type: inline-size;
+  width: 100%;
+  color: #141414;
   background: #fff;
   border: 1px solid #0002;
-  border-radius: 3px;
+  border-radius: 4px;
   box-shadow:
     0 2px 3px #0001,
     0 15px 34px -12px #0003;
+  transform: rotate(-2.5deg);
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease,
+    border-color 0.25s ease;
 }
-.journalCover:hover,
-.journalCover:focus-visible {
-  border-color: #777;
+.journalCover + .journalCover {
+  transform: rotate(2.5deg);
 }
-.journalName {
-  display: block;
-  font-size: 10cqw;
-  line-height: 1.08;
-  letter-spacing: -0.038em;
-  padding-bottom: 4%;
-  border-bottom: 1px solid;
+.coverPair .journalCover:focus-visible {
+  outline: 2px solid #075479;
+  outline-offset: 5px;
 }
-.journalLine {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: clamp(14px, 4.8cqw, 19px);
-  margin-top: 3%;
-  line-height: 1.2;
-  color: #454545;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .coverPair .journalCover:hover {
+    transform: translateY(-8px);
+    box-shadow:
+      0 3px 6px #0001,
+      0 24px 42px -14px #0004;
+    border-color: #aaa;
+  }
 }
-.journalTitle {
-  display: block;
-  line-height: 1.1;
-  font-size: 7.1cqw;
-  letter-spacing: -0.025em;
-}
-#studyCover {
-  width: 100%;
-  display: block;
-  aspect-ratio: 4/3;
-  height: auto;
-  background: #101010;
-  margin: 7% 0;
+@media (max-width: 1000px) {
+  .columns.paperSummary {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .coverColumn {
+    max-width: 680px;
+  }
 }
 .studyReader {
   border: 0;
@@ -1237,17 +1245,12 @@ nav .current:after {
   margin-top: 22px;
 }
 @media (max-width: 850px) {
-  .studyRow,
-  .paperSummary {
+  .studyRow {
     grid-template-columns: 1fr;
     gap: 30px;
   }
   .studyRow p {
     max-width: none;
-  }
-  .coverColumn {
-    width: min(100%, 310px);
-    justify-self: start;
   }
   .gradeBars {
     font-size: clamp(13px, 3.45vw, 17px);

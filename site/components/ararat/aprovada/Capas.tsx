@@ -1,7 +1,13 @@
 import type { Idioma } from "@/lib/ararat/conteudo";
 import { Icon, Pausa, traduzir } from "./base";
 
-export function Capas({ idioma }: { idioma: Idioma }) {
+export function Capas({
+  idioma,
+  resumo = false,
+}: {
+  idioma: Idioma;
+  resumo?: boolean;
+}) {
   const t = traduzir(idioma);
   const titulo = t(
     "Capas ilustrativas dos estudos",
@@ -19,58 +25,94 @@ export function Capas({ idioma }: { idioma: Idioma }) {
     "Submitted · Not yet published",
     "Enviado · Aún sin publicar",
   );
+  const classe = resumo ? "journalCover" : "deckCard";
+  const capas = (
+    <>
+      <a
+        className={classe}
+        href="#estudo-isup"
+        data-caption={isup}
+        aria-label={isup + " · Clinical Radiology"}
+      >
+        <span className="coverMast">Clinical Radiology</span>
+        <span className="coverMeta">
+          <span>{t("Publicado", "Published", "Publicado")} · 2026</span>
+          <span>Ohannesian et al.</span>
+        </span>
+        <canvas
+          width="840"
+          height="630"
+          id={resumo ? "studyCover" : "sculpt"}
+          aria-hidden="true"
+        />
+        <span className="coverFoot">
+          <span>
+            <strong>{isup}</strong>
+            {t("Radiômica em T2", "T2 radiomics", "Radiómica en T2")}
+          </span>
+          <Icon cl="down" />
+        </span>
+      </a>
+      <a
+        className={classe + " academicCover"}
+        href="#segmentacao"
+        data-caption={seg}
+        aria-hidden={resumo ? undefined : true}
+        tabIndex={resumo ? undefined : -1}
+        aria-label={
+          seg +
+          " · Academic Radiology · " +
+          status +
+          " · " +
+          t("Coautores do", "Coauthors from", "Coautores del") +
+          " Hospital Israelita Albert Einstein"
+        }
+      >
+        <span className="coverMast">Academic Radiology</span>
+        <span className="coverMeta">{status}</span>
+        <canvas
+          width="840"
+          height="630"
+          id={resumo ? "segStudyCover" : "segArt"}
+          aria-hidden="true"
+        />
+        <span className="coverFoot">
+          <span>
+            <strong>{seg}</strong>
+            {t(
+              "Afiliação de coautores",
+              "Coauthor affiliation",
+              "Afiliación de coautores",
+            )}
+          </span>
+          <img
+            src="/ararat/pesquisa/einstein.png"
+            width="150"
+            height="150"
+            alt="Hospital Israelita Albert Einstein"
+            draggable="false"
+          />
+        </span>
+      </a>
+    </>
+  );
+  if (resumo)
+    return (
+      <figure className="coverColumn">
+        <div className="coverPair">{capas}</div>
+        <figcaption>
+          {t(
+            "Capas ilustrativas · Selecione uma capa para ler o estudo.",
+            "Illustrative covers · Select a cover to read the study.",
+            "Portadas ilustrativas · Seleccione una portada para leer el estudio.",
+          )}
+        </figcaption>
+      </figure>
+    );
   return (
     <figure className="scene researchDeck" aria-label={titulo}>
       <div className="deckStage" id="studyDeck">
-        <a
-          className="deckCard"
-          href="#estudo-isup"
-          data-caption={isup}
-          aria-label={isup + " · Clinical Radiology"}
-        >
-          <span className="coverMast">Clinical Radiology</span>
-          <span className="coverMeta">
-            <span>{t("Publicado", "Published", "Publicado")} · 2026</span>
-            <span>Ohannesian et al.</span>
-          </span>
-          <canvas width="840" height="630" id="sculpt" aria-hidden="true" />
-          <span className="coverFoot">
-            <span>
-              <strong>{isup}</strong>
-              {t("Radiômica em T2", "T2 radiomics", "Radiómica en T2")}
-            </span>
-            <Icon cl="down" />
-          </span>
-        </a>
-        <a
-          className="deckCard academicCover"
-          href="#segmentacao"
-          data-caption={seg}
-          aria-hidden="true"
-          tabIndex={-1}
-          aria-label={seg + " · Academic Radiology · " + status}
-        >
-          <span className="coverMast">Academic Radiology</span>
-          <span className="coverMeta">{status}</span>
-          <canvas width="840" height="630" id="segArt" aria-hidden="true" />
-          <span className="coverFoot">
-            <span>
-              <strong>{seg}</strong>
-              {t(
-                "Afiliação de coautores",
-                "Coauthor affiliation",
-                "Afiliación de coautores",
-              )}
-            </span>
-            <img
-              src="/ararat/pesquisa/einstein.png"
-              width="150"
-              height="150"
-              alt="Hospital Israelita Albert Einstein"
-              draggable="false"
-            />
-          </span>
-        </a>
+        {capas}
       </div>
       <figcaption>
         <span className="deckInfo">
