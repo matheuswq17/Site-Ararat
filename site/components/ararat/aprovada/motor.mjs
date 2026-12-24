@@ -16,8 +16,6 @@ const labelsCanvas = {
     "Segmentación ilustrativa",
   ],
   Contornos: ["Contours", "Contornos"],
-  "Exibir contornos": ["Show contours", "Mostrar contornos"],
-  "Ocultar contornos": ["Hide contours", "Ocultar contornos"],
   Contorno: ["Outline", "Contorno"],
   Corte: ["Slice", "Corte"],
   Camadas: ["Layers", "Capas"],
@@ -576,7 +574,7 @@ export function montar(raiz, route, lang) {
       text(c, "T2", -188, -145, 14, "white", 500);
       text(
         c,
-        String(index + 3).padStart(2, "0") + " / 19",
+        sliceLabel(index),
         186,
         155,
         13,
@@ -724,7 +722,7 @@ export function montar(raiz, route, lang) {
     text(c, "T2  /  Axial", 157, 87, 17, "#ddd");
     text(
       c,
-      tr("Corte") + " " + (home ? pad(n + 3) + " / 19" : pad(n + 1) + " / 13"),
+      tr("Corte") + " " + sliceLabel(n),
       771,
       87,
       17,
@@ -790,23 +788,40 @@ export function montar(raiz, route, lang) {
     }
     c.restore();
   }
+  const sliceLabel = (index) => pad(index + 1) + " / " + profiles.length;
+  const strip = $("#slice");
+  const frames = $$("#slice button");
   let manual = null,
-    maskManual = null;
-  const scrub = $("#slice");
+    maskManual = null,
+    current = -1;
+
+  // Mantenho o oitavo corte em tela enquanto os contornos aparecem.
+  function deskIndex(t) {
+    if (t < 3.5) return Math.round(2 * t);
+    if (t < 6.5) return 7;
+    if (t < 9) return 7 + Math.round(2 * (t - 6.5));
+    return Math.round(4 * (12 - t));
+  }
   function renderDesk(t) {
-    let k =
-      maskManual === null
-        ? cue(t, 2.1, 3.35) - cue(t, 5.7, 6.05)
-        : Number(maskManual);
-    const number = (manual ?? viewerIndex(t)) + 3;
-    scrub.value = String(number);
-    $("#number").textContent = pad(number) + " / 19";
-    drawViewer(ctx("#desk"), t, k, manual);
-    const b = $("#mask");
-    b.setAttribute("aria-pressed", k > 0.5);
-    b.querySelector("span").textContent = tr(
-      k > 0.5 ? "Ocultar contornos" : "Exibir contornos",
-    );
+    const index = manual ?? deskIndex(t);
+    const k = maskManual === null
+      ? cue(t, 4, 4.7) - cue(t, 8.1, 8.6)
+      : Number(maskManual);
+    if (current !== index) {
+      current = index;
+      strip.style.setProperty("--selected", index);
+      frames.forEach((button, i) => {
+        button.setAttribute("aria-checked", i === index);
+        button.tabIndex = i === index ? 0 : -1;
+      });
+      $("#number").textContent = sliceLabel(index);
+    }
+    drawViewer(ctx("#desk"), t, k, index);
+    const active = k > 0.5;
+    if ($("#mask").getAttribute("aria-pressed") !== String(active)) {
+      $("#mask").setAttribute("aria-pressed", active);
+      $("#sliceOriginal").setAttribute("aria-pressed", !active);
+    }
   }
   function queue(c, t) {
     text(c, "ARARAT   /   Hub", 70, 92, 24, "#bdbdbd");
@@ -1806,10 +1821,8 @@ export function montar(raiz, route, lang) {
     hero.setTransform(2, 0, 0, 2, 0, 0);
     // Mantenho o esquema até carregar todos os cortes para evitar quadros em branco.
     Promise.all(
-      profiles.map(async (_, i) => {
-        const image = new Image();
-        image.src =
-          "/ararat/home-aprovada/prostatex/t2-" + pad(i + 3) + ".webp";
+      frames.map(async (button) => {
+        const image = button.querySelector("img");
         await image.decode();
         return image;
       }),
@@ -1838,11 +1851,11 @@ export function montar(raiz, route, lang) {
       deskPlayer = track(
         "#desk",
         "#pauseDesk",
-        8,
-        3.8,
+        12,
+        3.6,
         renderDesk,
         "demonstração",
-        4,
+        5,
       ),
       productPlayer = track(
         "#product",
@@ -1867,21 +1880,33 @@ export function montar(raiz, route, lang) {
       (b, i) =>
         (b.onclick = () => heroPlayer.pause([0.1, 6.73, 9.36, 13.17][i])),
     );
-    scrub.oninput = () => {
-      manual = Number(scrub.value) - 3;
-      maskManual ??= true;
-      deskPlayer.pause(4.2);
-    };
-    $("#sliceTarget").onclick = () => {
-      scrub.value = "10";
-      maskManual = true;
-      scrub.dispatchEvent(new Event("input"));
-    };
-    $("#mask").onclick = () => {
-      manual = Number(scrub.value) - 3;
-      maskManual = $("#mask").getAttribute("aria-pressed") !== "true";
-      deskPlayer.pause(4.2);
-    };
+    function selectSlice(index, contours = $("#mask").getAttribute("aria-pressed") === "true") {
+      manual = (index + frames.length) % frames.length;
+      maskManual = contours;
+      deskPlayer.pause(manual / 2 + (manual > 7 ? 3 : 0));
+    }
+    frames.forEach((button, i) => {
+      button.onclick = () => selectSlice(i);
+      button.onkeydown = (event) => {
+        const next = {
+          ArrowRight: i + 1, ArrowDown: i + 1,
+          ArrowLeft: i - 1, ArrowUp: i - 1,
+          Home: 0, End: frames.length - 1,
+        }[event.key];
+        if (typeof next !== "number") return;
+        event.preventDefault();
+        selectSlice(next);
+        frames[current].focus({ preventScroll: true });
+      };
+      ouvir(button, "focus", () => {
+        if (!deskPlayer.paused && button.matches(":focus-visible")) selectSlice(i);
+      });
+    });
+    $("#sliceNext").onclick = () => selectSlice(current + 1);
+    $("#slicePrev").onclick = () => selectSlice(current - 1);
+    $("#sliceTarget").onclick = () => selectSlice(7, true);
+    $("#sliceOriginal").onclick = () => selectSlice(current, false);
+    $("#mask").onclick = () => selectSlice(current, true);
     art.forEach((a, i) => {
       const b = a.querySelector("button");
       b.onclick = () => {

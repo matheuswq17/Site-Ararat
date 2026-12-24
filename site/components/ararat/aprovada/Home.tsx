@@ -83,9 +83,9 @@ export function Home({ idioma }: { idioma: Idioma }) {
                 height="1400"
                 role="img"
                 aria-label={t(
-                  "Treze cortes T2. No corte 10, os contornos, a lesão e a classificação PI-RADS 4 são fictícios.",
-                  "Thirteen T2 slices. Slice 10 shows simulated contours, a fictional lesion and an illustrative PI-RADS 4 score.",
-                  "Trece cortes T2. En el corte 10, los contornos, la lesión y la clasificación PI-RADS 4 son ficticios.",
+                  "Treze cortes T2. No corte 8, os contornos, a lesão e a classificação PI-RADS 4 são fictícios.",
+                  "Thirteen T2 slices. Slice 8 shows simulated contours, a fictional lesion and an illustrative PI-RADS 4 score.",
+                  "Trece cortes T2. En el corte 8, los contornos, la lesión y la clasificación PI-RADS 4 son ficticios.",
                 )}
               ></canvas>
             </div>
@@ -183,62 +183,98 @@ export function Home({ idioma }: { idioma: Idioma }) {
                 {t("decide.", "decides.", "decide.")}
               </h2>
             </div>
-            <div className="context">
-              <p>
-                {t(
-                  "Vá ao corte 10 e compare a imagem com e sem contornos. A lesão e a classificação são fictícias.",
-                  "Go to slice 10 and compare the image with and without contours. The lesion and score are fictional.",
-                  "Vaya al corte 10 y compare la imagen con y sin contornos. La lesión y la clasificación son ficticias.",
-                )}
-              </p>
-              <label className="slices" htmlFor="slice">
-                <span>{t("T2 axial", "Axial T2", "T2 axial")}</span>
-                <input
-                  type="range"
-                  id="slice"
-                  aria-describedby="sliceInfo"
-                  aria-label={t("Corte axial", "Axial slice", "Corte axial")}
-                  min="3"
-                  max="15"
-                  step="1"
-                  defaultValue="10"
-                />
-                <span id="number">10 / 19</span>
-              </label>
-              <div className="sliceInfo" id="sliceInfo">
-                <span>
-                  {t(
-                    "13 cortes disponíveis · 03 a 15",
-                    "13 available slices · 03 to 15",
-                    "13 cortes disponibles · 03 a 15",
-                  )}
-                </span>
-                <button type="button" id="sliceTarget">
-                  {t("Ir ao corte 10", "Go to slice 10", "Ir al corte 10")}
-                </button>
-              </div>
-              <div className="inrow">
-                <button className="btn black" id="mask" aria-pressed="true">
-                  <svg>
-                    <use href="#eye" />
-                  </svg>
-                  <span>
-                    {t(
-                      "Ocultar contornos",
-                      "Hide contours",
-                      "Ocultar contornos",
+            <div className="viewerTools">
+              <div className="sliceHeader">
+                <div>
+                  {t("T2 axial", "Axial T2", "T2 axial")}
+                  <span id="number">08 / 13</span>
+                </div>
+                <div className="slicePlayback">
+                  <button
+                    type="button"
+                    id="slicePrev"
+                    className="round"
+                    aria-label={t(
+                      "Corte anterior",
+                      "Previous slice",
+                      "Corte anterior",
                     )}
-                  </span>
-                </button>
-                <button
-                  id="pauseDesk"
-                  className="round pause"
+                  >
+                    <Icon />
+                  </button>
+                  <button
+                    type="button"
+                    id="pauseDesk"
+                    className="round pause"
+                    aria-label={t(
+                      "Pausar demonstração",
+                      "Pause demo",
+                      "Pausar demostración",
+                    )}
+                  />
+                  <button
+                    type="button"
+                    id="sliceNext"
+                    className="round"
+                    aria-label={t(
+                      "Próximo corte",
+                      "Next slice",
+                      "Corte siguiente",
+                    )}
+                  >
+                    <Icon />
+                  </button>
+                </div>
+              </div>
+              <div className="sliceWindow">
+                <div
+                  id="slice"
+                  role="radiogroup"
                   aria-label={t(
-                    "Pausar demonstração",
-                    "Pause demo",
-                    "Pausar demostración",
+                    "Cortes axiais",
+                    "Axial slices",
+                    "Cortes axiales",
                   )}
-                ></button>
+                >
+                  {Array.from({ length: 13 }, (_, i) => (
+                    <button
+                      type="button"
+                      key={i}
+                      role="radio"
+                      aria-checked={i === 7}
+                      tabIndex={i === 7 ? 0 : -1}
+                      aria-label={t("Corte", "Slice", "Corte") + " " + (i + 1)}
+                    >
+                      <img
+                        src={
+                          "/ararat/home-aprovada/prostatex/t2-" +
+                          String(i + 3).padStart(2, "0") +
+                          ".webp"
+                        }
+                        width="80"
+                        height="70"
+                        alt=""
+                      />
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="sliceActions">
+                <div
+                  className="sliceLayers"
+                  role="group"
+                  aria-label={t("Camada", "Layer", "Capa")}
+                >
+                  <button type="button" id="sliceOriginal" aria-pressed="false">
+                    Original
+                  </button>
+                  <button type="button" id="mask" aria-pressed="true">
+                    {t("Contornos", "Contours", "Contornos")}
+                  </button>
+                </div>
+                <button type="button" id="sliceTarget">
+                  {t("Ver lesão", "View lesion", "Ver lesión")}
+                </button>
               </div>
             </div>
           </div>
@@ -273,9 +309,9 @@ export function Home({ idioma }: { idioma: Idioma }) {
           <div className="below">
             <span>
               {t(
-                "Simulação do Viewer · Dados ilustrativos",
-                "Viewer simulation · Illustrative data",
-                "Simulación de Viewer · Datos ilustrativos",
+                "Simulação do Viewer · Lesão e classificação fictícias",
+                "Viewer simulation · Fictional lesion and score",
+                "Simulación de Viewer · Lesión y clasificación ficticias",
               )}
             </span>
             {hasVideo && (

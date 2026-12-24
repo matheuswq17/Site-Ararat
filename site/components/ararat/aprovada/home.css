@@ -203,7 +203,6 @@ nav a:hover:after,
 .round,
 .textlink,
 .actions,
-.inrow,
 .below,
 .peopleTop {
   display: inline-flex;
@@ -468,10 +467,6 @@ strong {
 }
 .black:hover {
   background: #292929;
-}
-.inrow {
-  gap: 13px;
-  margin-top: 24px;
 }
 .light .round {
   border-color: #b1b1ad;
@@ -1116,9 +1111,6 @@ h1,
   .tag {
     margin-bottom: 17px;
   }
-  .inrow {
-    margin-top: 19px;
-  }
   .work {
     margin-top: 33px;
   }
@@ -1392,32 +1384,170 @@ details,
 p {
   text-wrap: pretty;
 }
-.inrow #mask {
-  min-width: 199px;
+.viewerTools {
+  container-type: inline-size;
+  width: 100%;
+  max-width: 650px;
+  min-width: 0;
+  font-size: 17px;
 }
-@media (max-width: 510px) {
-  .inrow #mask {
-    min-width: 180px;
-  }
-}
-
-.slices {
+.sliceHeader,
+.sliceActions,
+.slicePlayback,
+.sliceLayers,
+#sliceTarget {
   display: flex;
   align-items: center;
-  gap: 16px;
-  font-size: 16px;
-  margin-top: 22px;
-  color: #222;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
-.slices input {
-  cursor: ew-resize;
-  flex: 1;
-  min-width: 62px;
-  width: 80px;
-  accent-color: #1c1c1c;
-  height: 25px;
+.sliceHeader,
+.sliceActions {
+  justify-content: space-between;
+  gap: 6px;
+  font-weight: 500;
+}
+#number {
+  margin-left: 16px;
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+  color: #535352;
+  font-weight: 400;
+}
+.slicePlayback {
+  gap: 8px;
+}
+#slicePrev svg {
+  transform: rotate(180deg);
+}
+#pauseDesk {
+  color: white;
+  background: #111;
+  border-color: #111;
+}
+#pauseDesk:hover {
+  background: #333;
+}
+.sliceWindow {
+  overflow: clip;
+  margin: 16px -4px 18px;
+  padding: 4px 0;
+}
+#slice {
+  --selected: 7;
+  --shown: 7;
+  --start: clamp(
+    0,
+    calc(var(--selected) - (var(--shown) - 1) / 2),
+    calc(13 - var(--shown))
+  );
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc(100% / var(--shown));
+  transform: translateX(calc(-100% * var(--start) / var(--shown)));
+}
+@container (max-width: 405px) {
+  #slice {
+    --shown: 5;
+  }
+}
+#slice button {
+  width: calc(100% - 8px);
+  margin: 0 4px;
+  border-radius: 5px;
+  background: #101010;
+  min-width: 0;
+  min-height: 44px;
+  position: relative;
+  aspect-ratio: 1.13;
+}
+#slice img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  opacity: 0.58;
+}
+#slice button[aria-checked="true"] img,
+#slice button:hover img {
+  opacity: 1;
+}
+#slice [aria-checked="true"] {
+  box-shadow:
+    0 0 0 2px white,
+    0 0 0 4px #151515;
+}
+#slice button:focus-visible {
+  outline: 3px solid #e68e3a;
+  outline-offset: -4px;
+}
+.sliceLayers {
+  background: #efefed;
+  padding: 3px;
+  border-radius: 7px;
+}
+.sliceLayers button {
+  padding: 0 clamp(14px, 1.6vw, 24px);
+  min-height: 42px;
+  border-radius: 5px;
+}
+.sliceLayers [aria-pressed="true"] {
+  background: #111;
+  color: white;
+}
+#sliceTarget {
+  gap: 9px;
+  min-height: 44px;
+}
+#sliceTarget::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: #f39b49;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #f39b4926;
+}
+#sliceTarget:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #slice {
+    transition: transform 0.22s cubic-bezier(0.25, 0.65, 0.32, 1);
+  }
+  #slice img {
+    transition: opacity 0.18s;
+  }
+}
+@media (max-width: 480px) {
+  .viewerTools {
+    font-size: 16px;
+  }
+  .sliceLayers button {
+    padding: 0 12px;
+  }
+  #number {
+    margin-left: 10px;
+    padding-left: 10px;
+  }
+  .slicePlayback {
+    gap: 5px;
+  }
+}
+@media (max-width: 370px) {
+  .viewerTools {
+    font-size: 15px;
+  }
+  .sliceLayers button {
+    padding: 0 8px;
+  }
+  #number {
+    margin-left: 6px;
+    padding-left: 6px;
+  }
+  .slicePlayback {
+    gap: 3px;
+  }
 }
 .artbar .caption {
   flex-shrink: 0;

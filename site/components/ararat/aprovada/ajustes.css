@@ -177,7 +177,6 @@ footer.wrap {
 .demoActions a.textlink:hover .down {
   transform: translateY(3px) rotate(90deg);
 }
-.sliceInfo,
 .filmHead,
 .caseLinks {
   display: flex;
@@ -185,24 +184,6 @@ footer.wrap {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 4px 16px;
-}
-.sliceInfo {
-  font-size: 16px;
-  margin-top: 3px;
-  font-variant-numeric: tabular-nums;
-}
-.sliceInfo button {
-  min-height: 42px;
-  color: #151515;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: #aaa;
-}
-.sliceInfo button:hover {
-  text-decoration-color: currentColor;
-}
-.sliceInfo + .inrow {
-  margin-top: 10px;
 }
 .mount .actions {
   margin-top: 24px;
@@ -306,13 +287,6 @@ footer.wrap {
   .chaptersVideo button {
     text-align: left;
     font-size: 16px;
-  }
-  .sliceInfo {
-    font-size: 15px;
-    gap: 1px 12px;
-  }
-  .sliceInfo button {
-    font-size: inherit;
   }
 }
 .researchList p {

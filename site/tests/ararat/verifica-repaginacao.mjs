@@ -161,7 +161,20 @@ for (const route of ["/", "/pt", "/es"]) {
   assert(
     deck.indexOf("Clinical Radiology") < deck.indexOf("Academic Radiology"),
   );
-  assert.match(html, /id="slice"[^>]*min="3"[^>]*max="15"/);
+  const strip = html.slice(
+    html.indexOf('id="slice"'),
+    html.indexOf('class="sliceActions"'),
+  );
+  assert.equal((strip.match(/role="radio"/g) || []).length, 13);
+  assert.equal((strip.match(/aria-checked="true"/g) || []).length, 1);
+  assert.deepEqual(
+    [...strip.matchAll(/t2-(\d+)\.webp/g)].map((m) => Number(m[1])),
+    Array.from({ length: 13 }, (_, i) => i + 3),
+  );
+  for (const id of ["slicePrev", "sliceNext", "sliceOriginal"])
+    assert(pages.get(route).ids.includes(id));
+  assert.match(html, /id="number">08 \/ 13/);
+  assert.doesNotMatch(html, /\d+ \/ 19|03 (a|to) 15/);
   assert(html.includes("https://doi.org/10.7937/K9TCIA.2017.MURS5CL"));
   assert(html.includes("https://creativecommons.org/licenses/by/3.0/"));
 }
