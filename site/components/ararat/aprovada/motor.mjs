@@ -1031,7 +1031,9 @@ export function montar(raiz, route, lang) {
     return o;
   }
   let animation = null,
-    lastFrame = 0;
+    lastTick = 0,
+    lastScroll = -Infinity,
+    deferCanvas = false;
   function best() {
     let winner,
       score = 0;
@@ -1055,6 +1057,16 @@ export function montar(raiz, route, lang) {
     if (document.hidden || dialog.open) return;
     let o = best();
     if (!o || o.paused) return;
+    // Se o desenho já estiver perdendo quadros, priorizo a rolagem até
+    // a página parar. O relógio da demonstração continua do mesmo ponto.
+    if (now - lastScroll > 85) deferCanvas = false;
+    else if (lastTick && now - lastTick > 40) deferCanvas = true;
+    lastTick = now;
+    if (deferCanvas) {
+      o.last = now;
+      wake();
+      return;
+    }
     if (now - o.last > (o.el.id === "sliceCanvas" ? 0 : 32)) {
       let dt = (now - o.last) * 0.001;
       o.t = (o.t + (dt > 0.9 ? 0 : Math.min(0.25, dt))) % o.length;
@@ -1085,7 +1097,8 @@ export function montar(raiz, route, lang) {
   });
 
   const film = $("#video");
-  function scrollUpdate() {
+  function scrollUpdate(event) {
+    if (event?.type === "scroll") lastScroll = performance.now();
     head.classList.toggle("compact", scrollY > 30);
     wake();
   }

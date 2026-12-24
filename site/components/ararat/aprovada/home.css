@@ -484,7 +484,6 @@ strong {
   position: relative;
   overflow: hidden;
   border-radius: 8px;
-  aspect-ratio: 2.32;
 }
 .workScene {
   position: relative;
@@ -492,14 +491,16 @@ strong {
 }
 .work img {
   width: 100%;
+  height: auto;
   display: block;
 }
 .monitor {
   position: absolute;
-  left: 2.4%;
-  top: 7.4%;
-  width: 63.34%;
-  height: 62.55%;
+  /* Área interna da tela na foto de 1672 × 941. */
+  left: 31.76%;
+  top: 7.12%;
+  width: 66.03%;
+  height: 63.12%;
   overflow: hidden;
 }
 .monitor canvas,
@@ -1159,15 +1160,6 @@ h1,
   .readout small {
     font-size: 13px;
   }
-  .work {
-    width: 100%;
-    aspect-ratio: 1.64;
-  }
-  .workScene {
-    width: 143%;
-    max-width: none;
-  }
-
   .below {
     font-size: 14px;
   }

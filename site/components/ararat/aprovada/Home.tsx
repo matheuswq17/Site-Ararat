@@ -221,11 +221,14 @@ export function Home({ idioma }: { idioma: Idioma }) {
           <div className="work lift">
             <div className="workScene">
               <img
-                src="/ararat/home-aprovada/monitor.png"
+                src="/ararat/home-aprovada/radiologista.webp"
+                width="1672"
+                height="941"
+                loading="lazy"
                 alt={t(
-                  "Cena ilustrativa de um profissional diante de um monitor.",
-                  "Illustration of a professional at a monitor.",
-                  "Ilustración de un profesional frente a un monitor.",
+                  "Radiologista à esquerda do monitor, com a mão direita no mouse.",
+                  "Radiologist to the left of the monitor, right hand on the mouse.",
+                  "Radiólogo a la izquierda del monitor, con la mano derecha en el ratón.",
                 )}
               />
               <div className="monitor">

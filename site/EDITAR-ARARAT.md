@@ -17,7 +17,7 @@ O caminho base da tabela é `site/components/ararat/aprovada/`.
 | Área | Arquivo |
 |---|---|
 | Cabeçalho, rodapé, idiomas e navegação | `Site.tsx`, `base.tsx` |
-| Home e monitor | `Home.tsx`, `home.css`, `site/public/ararat/home-aprovada/monitor.png` |
+| Home e monitor | `Home.tsx`, `home.css`, `site/public/ararat/home-aprovada/radiologista.webp` |
 | Páginas internas | `Solucoes.tsx`, `Plataforma.tsx`, `Evidencias.tsx`, `Empresa.tsx`, `paginas.css` |
 | Contato, e-mails, WhatsApp e redes | `Contato.tsx`, `canais.ts`, `relevo.ts`, `contato.css` |
 | Animações e interações | `motor.mjs`, `Movimento.tsx`, `ajustes.css` |
@@ -25,7 +25,7 @@ O caminho base da tabela é `site/components/ararat/aprovada/`.
 
 O formulário monta a mensagem para o aplicativo de e-mail do visitante. A ação de copiar funciona como alternativa. O visitante confirma o envio no próprio aplicativo. O site não armazena as respostas. A equipe e os contatos podem ser alterados nos arquivos indicados acima.
 
-O vídeo autorizado é servido pela própria Plataforma. Os materiais privados continuam excluídos. O monitor é a ilustração do protótipo aprovado. Antes de publicar, confirme a liberação editorial dos materiais e os estágios das pesquisas com os responsáveis.
+O vídeo autorizado é servido pela própria Plataforma. Os materiais privados continuam excluídos. A animação do Viewer é posicionada sobre a foto do radiologista por meio de `.monitor` em `home.css`. Se trocar a foto, confira o alinhamento da tela no computador e no celular. Antes de publicar, confirme a liberação editorial dos materiais e os estágios das pesquisas com os responsáveis.
 
 ## Referência da integração anterior
 

@@ -29,13 +29,25 @@ export function Segmentacao({
       aria-labelledby="segTitle"
     >
       <div className="wrap space">
+        {completo && (
+          <div className="journalHeader">
+            <strong>Academic Radiology</strong>
+            <span>
+              {t(
+                "Submetido · Ainda não publicado",
+                "Submitted · Not yet published",
+                "Enviado · Aún sin publicar",
+              )}
+            </span>
+          </div>
+        )}
         <div className="segHead lift">
           <div>
             <div className="tag">
               {t(
-                "Pesquisa em RM de próstata",
-                "Prostate MRI research",
-                "Investigación en RM de próstata",
+                "Segmentação da próstata e das lesões",
+                "Prostate and lesion segmentation",
+                "Segmentación de la próstata y de las lesiones",
               )}
             </div>
             <h2 id="segTitle">{titulo}</h2>
@@ -46,14 +58,16 @@ export function Segmentacao({
                 "¿Dónde termina una lesión? El equipo de ARARAT estudió cómo varía la precisión de la segmentación según el tamaño de la próstata y de las lesiones.",
               )}
             </p>
-            <div className="journalStatus">
-              <strong>Academic Radiology</strong> ·{" "}
-              {t(
-                "Manuscrito submetido, ainda não publicado",
-                "Submitted manuscript, not yet published",
-                "Manuscrito enviado, aún no publicado",
-              )}
-            </div>
+            {!completo && (
+              <div className="journalStatus">
+                <strong>Academic Radiology</strong> ·{" "}
+                {t(
+                  "Manuscrito submetido, ainda não publicado",
+                  "Submitted manuscript, not yet published",
+                  "Manuscrito enviado, aún no publicado",
+                )}
+              </div>
+            )}
           </div>
           <div className="affiliation">
             <img
@@ -81,10 +95,14 @@ export function Segmentacao({
         </div>
         {completo ? (
           <>
-            <div className="segBody lift">
+            <div className="segBody lift" id="resultados-segmentacao">
               <div>
                 <div className="tag">
-                  {t("Teste interno", "Internal testing", "Prueba interna")}
+                  {t(
+                    "Submetido à Academic Radiology",
+                    "Submitted to Academic Radiology",
+                    "Enviado a Academic Radiology",
+                  )}
                 </div>
                 <h3>
                   {t(
@@ -95,9 +113,9 @@ export function Segmentacao({
                 </h3>
                 <p>
                   {t(
-                    "Dois modelos foram avaliados separadamente. O índice Dice mede a sobreposição entre a segmentação da IA e a referência. Um valor de 1 indica coincidência perfeita.",
-                    "Two models were tested separately. The Dice score measures overlap between the AI segmentation and the reference. A score of 1 means a perfect match.",
-                    "Se evaluaron dos modelos por separado. El índice Dice mide la superposición entre la segmentación de la IA y la referencia. Un valor de 1 indica coincidencia perfecta.",
+                    "No teste interno, a equipe usou exames da UCLA que ficaram fora do treinamento. Um modelo delimitou a próstata e outro, as lesões. O índice Dice mede quanto cada contorno coincide com a referência. Um valor de 1 indica coincidência perfeita.",
+                    "For internal testing, the team used UCLA scans held out of training. One model outlined the prostate and another outlined lesions. The Dice score measures overlap with the reference. A score of 1 means a perfect match.",
+                    "En la prueba interna, el equipo usó estudios de UCLA que se reservaron fuera del entrenamiento. Un modelo delimitó la próstata y otro, las lesiones. El índice Dice mide la coincidencia con la referencia. Un valor de 1 indica coincidencia perfecta.",
                   )}
                 </p>
                 <dl className="segStats">
@@ -146,6 +164,13 @@ export function Segmentacao({
               </div>
               <figure className="overlapPlot">
                 <figcaption>
+                  <span className="studyLabel">
+                    {t(
+                      "Segmentação · Teste interno com dados da UCLA",
+                      "Segmentation · Internal test on UCLA data",
+                      "Segmentación · Prueba interna con datos de UCLA",
+                    )}
+                  </span>
                   {t(
                     "Lesões que atendem a cada critério",
                     "Lesions meeting each criterion",

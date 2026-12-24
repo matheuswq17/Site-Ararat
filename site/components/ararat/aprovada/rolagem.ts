@@ -7,6 +7,8 @@ export function rolagem() {
   const controller = new AbortController();
   const { signal } = controller;
   let frame = 0,
+    position = 0,
+    velocity = 0,
     target = 0,
     lastY = 0,
     lastTime = 0,
@@ -20,14 +22,18 @@ export function rolagem() {
   function step(now: number) {
     frame = 0;
     if (Math.abs(scrollY - lastY) > 1 || !preference.matches) return;
-    const dt = Math.max(8, now - lastTime);
-    const remaining = (target - lastY) * Math.exp(-dt / 58);
+    // Amortecimento crítico. Guardo as frações de pixel e a velocidade entre
+    // impulsos para a roda acelerar e desacelerar sem saltos ou rebote.
+    const dt = Math.min(40, Math.max(1, now - lastTime)) / 1000;
     lastTime = now;
-    const done = Math.abs(remaining) < 2;
-    window.scrollTo({
-      top: done ? target : target - remaining,
-      behavior: "instant",
-    });
+    const rate = 13;
+    const decay = Math.exp(-rate * dt);
+    const offset = position - target;
+    const slope = velocity + rate * offset;
+    position = target + (offset + slope * dt) * decay;
+    velocity = (velocity - slope * rate * dt) * decay;
+    const done = Math.abs(target - position) < 0.5 && Math.abs(velocity) < 8;
+    window.scrollTo({ top: done ? target : position, behavior: "instant" });
     lastY = scrollY;
     if (!done) frame = requestAnimationFrame(step);
   }
@@ -51,10 +57,14 @@ export function rolagem() {
       return stop();
 
     // Deltas pequenos ou fracionários indicam rolagem de precisão.
-    if (mode === 0 && (Math.abs(delta) < 48 || !Number.isInteger(delta))) {
+    if (
+      mode === 0 &&
+      (Math.abs(delta) < 24 ||
+        (Math.abs(delta) < 80 && !Number.isInteger(delta)))
+    ) {
       nativeUntil = now + 180;
     }
-    if (now < nativeUntil) return stop();
+    if (mode === 0 && now < nativeUntil) return stop();
 
     for (const node of e.composedPath()) {
       if (node === document.body) break;
@@ -74,7 +84,8 @@ export function rolagem() {
       (target - current) * delta < 0
     ) {
       stop();
-      target = current;
+      position = target = current;
+      velocity = 0;
     }
     target = Math.min(max, Math.max(0, target + delta * (mode === 1 ? 32 : 1)));
     if (target === current || max <= 0) return stop();

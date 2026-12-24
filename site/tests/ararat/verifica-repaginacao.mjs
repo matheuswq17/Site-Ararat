@@ -115,6 +115,7 @@ for (const route of ["/", "/pt", "/es"])
 for (const route of ["/", "/pt", "/es"]) {
   const { html } = pages.get(route);
   assert(html.includes('class="workScene"'));
+  assert(html.includes("/ararat/home-aprovada/radiologista.webp"));
   assert(html.includes('#laudo"'));
   assert(html.includes("einstein.png"));
   assert.match(html, /id="slice"[^>]*min="3"[^>]*max="15"/);
@@ -134,6 +135,21 @@ for (const route of ["/platform", "/pt/plataforma", "/es/plataforma"]) {
 for (const route of ["/research", "/pt/pesquisa", "/es/investigacion"]) {
   const { html, ids } = pages.get(route);
   assert(ids.includes("segmentacao"));
+  const published = html.slice(
+    html.indexOf('id="estudo-isup"'),
+    html.indexOf('id="segmentacao"'),
+  );
+  const submitted = html.slice(html.indexOf('id="segmentacao"'));
+  assert.match(
+    published,
+    /Clinical Radiology[\s\S]*PROSTATEx[\s\S]*intervalPlot/,
+  );
+  assert.doesNotMatch(published, /Academic Radiology|overlapPlot/);
+  assert.match(
+    submitted,
+    /Academic Radiology[\s\S]*UCLA[\s\S]*resultados-segmentacao[\s\S]*Academic Radiology[\s\S]*overlapPlot/,
+  );
+  assert.doesNotMatch(submitted, /Clinical Radiology|intervalPlot/);
   for (const token of [
     "Academic Radiology",
     "UCLA",

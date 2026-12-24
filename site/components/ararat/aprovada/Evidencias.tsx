@@ -13,43 +13,55 @@ export function Evidencias({ idioma }: { idioma: Idioma }) {
     e = db.evidencia,
     pub = db.publicacao,
     doi = "https://doi.org/" + pub.doi;
+  const classificacao = t(
+    "Classificação ISUP",
+    "ISUP classification",
+    "Clasificación ISUP",
+  );
+  const contornos = t("Segmentação", "Segmentation", "Segmentación");
+  const publicado = t("Publicado", "Published", "Publicado");
+  const submetido = t("Submetido", "Submitted", "Enviado");
   const resumo = [
-    [
-      t(
+    {
+      status: publicado,
+      revista: "Clinical Radiology",
+      destino: "#estudo-isup",
+      titulo: t(
         "O que foi publicado?",
         "What has been published?",
         "¿Qué se ha publicado?",
       ),
-      t(
-        "Um estudo sobre classificação ISUP com avaliação interna em PROSTATEx. Não valida detecção, PI-RADS, segmentação ou a plataforma.",
-        "An ISUP classification study evaluated internally on PROSTATEx. It does not validate detection, PI-RADS, segmentation or the platform.",
-        "Un estudio de clasificación ISUP con evaluación interna en PROSTATEx. No valida la detección, PI-RADS, la segmentación ni la plataforma.",
+      texto: t(
+        "A equipe investigou se a radiômica em T2 distingue grupos de grau ISUP em 112 lesões já localizadas na base PROSTATEx.",
+        "The team tested whether T2 radiomics could distinguish ISUP grade groups in 112 previously located lesions from PROSTATEx.",
+        "El equipo evaluó si la radiómica en T2 distingue grupos de grado ISUP en 112 lesiones ya localizadas de PROSTATEx.",
       ),
-    ],
-    [
-      t(
+      link: t(
+        "Ver a classificação ISUP",
+        "Explore ISUP classification",
+        "Ver la clasificación ISUP",
+      ),
+    },
+    {
+      status: submetido,
+      revista: "Academic Radiology",
+      destino: "#segmentacao",
+      titulo: t(
         "O que foi submetido?",
         "What has been submitted?",
         "¿Qué se ha enviado?",
       ),
-      t(
-        "O estudo de segmentação da próstata e de lesões foi submetido à Academic Radiology. A análise usou dados públicos da UCLA e ainda não foi publicada.",
-        "The prostate and lesion segmentation study was submitted to Academic Radiology. It used public UCLA data and has not yet been published.",
-        "El estudio de segmentación de la próstata y de las lesiones se envió a Academic Radiology. Utilizó datos públicos de UCLA y aún no se ha publicado.",
+      texto: t(
+        "Em outro estudo, a equipe mediu quanto os contornos da próstata e das lesões gerados pela IA coincidem com os de referência em exames da UCLA.",
+        "A separate study measured how closely AI outlines of the prostate and lesions matched reference contours on scans from UCLA.",
+        "En otro estudio, el equipo midió cuánto coinciden los contornos de la próstata y de las lesiones generados por la IA con los de referencia en estudios de UCLA.",
       ),
-    ],
-    [
-      t(
-        "O que está em validação externa?",
-        "What is undergoing external validation?",
-        "¿Qué está en validación externa?",
+      link: t(
+        "Ver a segmentação",
+        "Explore segmentation",
+        "Ver la segmentación",
       ),
-      t(
-        "A frente de RM de próstata. O protocolo e o escopo por componente ainda não foram publicados.",
-        "The prostate MRI program. The protocol and scope by component remain unpublished.",
-        "El proyecto de RM de próstata. Aún no se han publicado el protocolo ni el alcance por componente.",
-      ),
-    ],
+    },
   ];
   const rapido = t("Leitura rápida", "At a glance", "Lectura rápida");
   const ler = t(
@@ -87,9 +99,9 @@ export function Evidencias({ idioma }: { idioma: Idioma }) {
           "¿Qué se ha evaluado?",
         )}
         texto={t(
-          "O estudo publicado avaliou a classificação ISUP por radiômica em T2. A avaliação foi interna e não valida a plataforma.",
-          "The published study evaluated ISUP classification using T2 radiomics. The evaluation was internal and does not validate the platform.",
-          "El estudio publicado evaluó la clasificación ISUP por radiómica en T2. La evaluación fue interna y no valida la plataforma.",
+          "Dois estudos independentes em RM de próstata. O artigo publicado trata da classificação ISUP. O manuscrito submetido avalia a segmentação da próstata e das lesões.",
+          "Two independent prostate MRI studies. The published article examines ISUP classification. The submitted manuscript evaluates prostate and lesion segmentation.",
+          "Dos estudios independientes de RM de próstata. El artículo publicado trata de la clasificación ISUP. El manuscrito enviado evalúa la segmentación de la próstata y de las lesiones.",
         )}
         arte={t(
           "Estudo ISUP · Capa ilustrativa",
@@ -111,8 +123,8 @@ export function Evidencias({ idioma }: { idioma: Idioma }) {
       <Guia
         itens={[
           ["resumo", t("Resumo", "Summary", "Resumen")],
-          ["estudo-isup", t("Estudo", "Study", "Estudio")],
-          ["resultados", t("Resultados", "Results", "Resultados")],
+          ["estudo-isup", classificacao],
+          ["segmentacao", contornos],
         ]}
       />
       <section id="resumo" className="light">
@@ -157,33 +169,46 @@ export function Evidencias({ idioma }: { idioma: Idioma }) {
               </small>
             </div>
             <div className="brief">
-              {resumo.map(([q, r]) => (
-                <div key={q}>
-                  <h3>{q}</h3>
-                  <p>{r}</p>
-                </div>
-              ))}
-              <div className="researchLinks">
-                <Link destino="#estudo-isup">
-                  {t("Estudo ISUP", "ISUP study", "Estudio ISUP")}
-                </Link>
-                <Link destino="#segmentacao">
-                  {t("Segmentação", "Segmentation", "Segmentación")}
-                </Link>
+              {resumo.map(
+                ({ status, revista, destino, titulo, texto, link }) => (
+                  <div key={revista}>
+                    <div className="studyLabel">
+                      {status} · {revista}
+                    </div>
+                    <h3>{titulo}</h3>
+                    <p>{texto}</p>
+                    <Link destino={destino}>{link}</Link>
+                  </div>
+                ),
+              )}
+              <div>
+                <h3>
+                  {t(
+                    "O que está em validação externa?",
+                    "What is undergoing external validation?",
+                    "¿Qué está en validación externa?",
+                  )}
+                </h3>
+                <p>
+                  {t(
+                    "A frente de RM de próstata da ARARAT. A validação externa é separada dos dois estudos e ainda não tem resultados publicados por componente.",
+                    "ARARAT’s prostate MRI program. External validation is separate from both studies. Results by component have yet to be published.",
+                    "El programa de RM de próstata de ARARAT. La validación externa es independiente de ambos estudios y aún no hay resultados publicados por componente.",
+                  )}
+                </p>
               </div>
             </div>
           </div>
         </div>
       </section>
-      <Segmentacao idioma={idioma} completo />
       <article
         id="estudo-isup"
         className="wrap space studyReader"
         aria-labelledby="paperTitle"
       >
-        <div id="fichas" className="tag">
-          {t("Síntese do artigo", "Study summary", "Síntesis del artículo")}
-          　/　Clinical Radiology　·　100　/　107417
+        <div id="fichas" className="journalHeader">
+          <strong>Clinical Radiology</strong>
+          <span>{publicado} · 2026</span>
         </div>
         <div id="isup" className="columns lift">
           <h2 id="paperTitle">{e.estudos[0].titulo}</h2>
@@ -275,14 +300,12 @@ export function Evidencias({ idioma }: { idioma: Idioma }) {
         </div>
         <div className="studyRow lift" id="resultados">
           <div>
-            <div className="tag">
-              03　/　{t("Resultados", "Results", "Resultados")}
-            </div>
+            <div className="tag">03　/　Clinical Radiology · PROSTATEx</div>
             <h3>
               {t(
-                "Desempenho no teste interno",
-                "Performance on the internal test set",
-                "Rendimiento en la prueba interna",
+                "Classificação ISUP no teste interno",
+                "ISUP classification on the internal test set",
+                "Clasificación ISUP en la prueba interna",
               )}
             </h3>
             <p>
@@ -296,6 +319,7 @@ export function Evidencias({ idioma }: { idioma: Idioma }) {
           <div>
             <figure className="intervalPlot">
               <figcaption>
+                <span className="studyLabel">Clinical Radiology · ISUP</span>
                 {t(
                   "Estimativas e intervalos de confiança de 95%",
                   "Estimates and 95% confidence intervals",
@@ -362,13 +386,6 @@ export function Evidencias({ idioma }: { idioma: Idioma }) {
                 "El modelo recibió la localización de lesiones conocidas. El estudio no evaluó la detección de nuevas lesiones ni validó la segmentación, PI-RADS o la plataforma para uso clínico.",
               )}
             </p>
-            <p>
-              {t(
-                "A validação externa da frente de RM de próstata está em andamento. Ainda não há resultados publicados por componente.",
-                "External validation of the prostate MRI program is ongoing. Results for individual components have yet to be published.",
-                "La validación externa del programa de RM de próstata sigue en curso. Aún no hay resultados publicados por componente.",
-              )}
-            </p>
           </div>
         </div>
         <div className="studyRef">
@@ -391,6 +408,7 @@ export function Evidencias({ idioma }: { idioma: Idioma }) {
           </div>
         </div>
       </article>
+      <Segmentacao idioma={idioma} completo />
       <Encerrar idioma={idioma} tema={2}>
         {t(
           "Converse sobre pesquisa.",
