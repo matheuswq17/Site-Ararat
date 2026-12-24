@@ -11,7 +11,7 @@ const pages = new Map();
 for (const route of Object.keys(manifest.routes).filter((p) =>
   liberadoNoPublico(p),
 )) {
-  if (route.startsWith("/_") || route.endsWith(".rsc")) continue;
+  if (route.startsWith("/_") || route.endsWith(".rsc") || route === "/sitemap.xml" || route === "/robots.txt") continue;
   const raw = readFileSync(
     join(
       dist,
@@ -102,6 +102,30 @@ for (const route of Object.keys(manifest.routes).filter((p) =>
   pages.set(route, { html, ids });
 }
 assert.equal(pages.size, 39);
+const robots = readFileSync(join(dist, "server/app/robots.txt.body"), "utf8");
+const mapa = readFileSync(join(dist, "server/app/sitemap.xml.body"), "utf8");
+const urls = [...mapa.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+if (process.env.VERCEL_ENV === "production" && process.env.ARARAT_REVISAO_PRIVADA !== "1") {
+  const origem = "https://araratdiagnostics.com";
+  assert(robots.includes("Sitemap: " + origem + "/sitemap.xml"));
+  assert.equal(urls.length, pages.size);
+  for (const [rota, { html }] of pages) {
+    const url = origem + rota;
+    assert(urls.includes(url), rota);
+    assert(html.includes('name="robots" content="index, follow"'), rota);
+    for (const tag of ['rel="canonical" href', 'property="og:url" content']) {
+      const valor = html.split(tag + '="')[1]?.split('"')[0];
+      assert(valor && new URL(valor).href === url, tag + " em " + rota);
+    }
+    const idiomas = [...html.matchAll(/rel="alternate" hrefLang="[^"]+" href="([^"]+)"/g)];
+    assert.equal(idiomas.length, 4, rota);
+    for (const [, link] of idiomas) assert(urls.includes(new URL(link).href), link);
+  }
+} else {
+  assert(robots.includes("Disallow: /"));
+  assert.equal(urls.length, 0);
+  for (const { html } of pages.values()) assert(html.includes('content="noindex, nofollow"'));
+}
 let count = 0;
 for (const [route, { html }] of pages) {
   for (const [, dest] of html.matchAll(/<a\b[^>]*?\shref="([^"]+)"/g)) {

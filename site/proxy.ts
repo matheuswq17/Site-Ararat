@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { ORIGEM_OFICIAL, PRODUCAO } from "./lib/ararat/ambiente";
 import { liberadoNoPublico } from "./lib/ararat/exposicao.mjs";
 
 /**
@@ -27,7 +28,19 @@ export function proxy(request: NextRequest) {
     requestHeaders.set("x-ararat-locale", INGLES.test(pathname) ? "en" : "pt");
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
-  return NextResponse.next();
+  const host = request.headers.get("host")?.toLowerCase().split(":")[0];
+  if (PRODUCAO && host === "site-ararat.vercel.app") {
+    const destino = new URL(ORIGEM_OFICIAL);
+    destino.pathname = pathname;
+    destino.search = request.nextUrl.search;
+    return NextResponse.redirect(destino, 308);
+  }
+  const response = NextResponse.next();
+  // Uma implantação de produção também tem endereços próprios na Vercel.
+  if (!PRODUCAO || host !== new URL(ORIGEM_OFICIAL).hostname) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+  return response;
 }
 
 export const config = {

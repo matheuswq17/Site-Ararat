@@ -2,17 +2,12 @@ import { MARCA_BASE } from "./marca";
 import type { Metadata, Viewport } from "next";
 import { conteudo, IDIOMAS, LOCALE_OG, type Idioma } from "./conteudo";
 import { href, ROTAS, type Pagina } from "./rotas";
-import { SITE_URL } from "./ambiente";
+import { PRODUCAO, SITE_URL } from "./ambiente";
 import { contato } from "./conteudo/contato";
 
 const HREFLANG: Record<Idioma, string> = { en: "en", pt: "pt-BR", es: "es" };
 
-/**
- * Metadados de uma página: title, description, Open Graph e Twitter por idioma, hreflang (EN/PT/ES + x-default).
- * Revisão: SEMPRE noindex/nofollow. Canonical, og:url e hreflang absolutos só quando ARARAT_SITE_URL (domínio
- * definitivo) existir — sem domínio confirmado, nenhum endereço é inventado. og:image: depende do domínio e de uma
- * imagem autorizada; não há.
- */
+/** Canonical e idiomas seguem a página atual. Revisões continuam fora dos buscadores. */
 export function metadados(chave: Pagina | `pessoa:${string}`, idioma: Idioma, titulo?: string, descricao?: string): Metadata {
   const c = conteudo(idioma);
   const meta = chave === "contact" ? [contato[idioma].meta, contato[idioma].apoio]
@@ -23,7 +18,7 @@ export function metadados(chave: Pagina | `pessoa:${string}`, idioma: Idioma, ti
   const absoluto = !!SITE_URL;
   return {
     title, description,
-    robots: { index: false, follow: false },
+    robots: { index: PRODUCAO, follow: PRODUCAO },
     ...(absoluto ? { metadataBase: new URL(SITE_URL), alternates: { canonical: href(chave, idioma), languages: { ...linguas, "x-default": href(chave, "en") } } } : {}),
     openGraph: { siteName: "ARARAT", type: "website", title, description, locale: LOCALE_OG[idioma], ...(absoluto ? { url: href(chave, idioma) } : {}) },
     twitter: { card: "summary", title, description },

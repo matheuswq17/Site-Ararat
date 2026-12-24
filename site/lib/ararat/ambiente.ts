@@ -8,8 +8,10 @@
  */
 export const REVISAO_PRIVADA = process.env.ARARAT_REVISAO_PRIVADA === "1";
 
-/** Domínio definitivo (ainda não confirmado). Sem ele não há canonical, og:url absoluto nem hreflang absoluto. */
-export const SITE_URL = process.env.ARARAT_SITE_URL || "";
+/** Somente a publicação oficial anuncia URLs para indexação. */
+export const ORIGEM_OFICIAL = "https://araratdiagnostics.com";
+export const PRODUCAO = process.env.VERCEL_ENV === "production" && !REVISAO_PRIVADA;
+export const SITE_URL = PRODUCAO ? ORIGEM_OFICIAL : process.env.ARARAT_SITE_URL || "";
 
 /**
  * Transição de 180 ms aprovada: padrão nas duas variantes. Comparações por query/sessão só na revisão privada.

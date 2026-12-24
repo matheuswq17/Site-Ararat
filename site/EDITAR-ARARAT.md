@@ -73,7 +73,7 @@ App Next.js em `site/`. A experiência nova ocupa `/` (inglês, principal), `/pt
    - Root Directory `site`, install `npm ci`, build `npm run build`;
    - nunca definir `ARARAT_REVISAO_PRIVADA` num ambiente aberto;
    - promover para produção só por pedido explícito.
-6. **Domínio definitivo:** quando houver, definir `ARARAT_SITE_URL`. Isso ativa canonical, `og:url` e hreflang absolutos. Retirar `noindex` só na publicação aprovada (`metadados.ts`).
+6. **Domínio definitivo** — `ORIGEM_OFICIAL` em `lib/ararat/ambiente.ts` define a origem de canonical, `og:url`, hreflang e sitemap na produção da Vercel. `ARARAT_SITE_URL` permite testar URLs absolutas em prévias sem liberar indexação.
 
 ## Tipografia (22/10/2026)
 
@@ -97,7 +97,7 @@ App Next.js em `site/`. A experiência nova ocupa `/` (inglês, principal), `/pt
 - Estágio `novo` = "Em aprimoramento" (classificador PI-RADS: primeira versão treinada, sendo refeita).
 - Não publicar números de desempenho, nem como disponíveis: PI-RADS funcional, justificativa por componente, risco
   calibrado, recomendação de biópsia, laudo pronto para assinatura ou tempo de processamento.
-- `noindex` continua em todas as páginas; canonical/hreflang absolutos e sitemap dependem de `ARARAT_SITE_URL`.
+- Somente páginas públicas da produção no domínio oficial podem ser indexadas. As prévias continuam com `noindex`.
 
 ## Movimento: transição entre páginas e montanha (revisão privada, 14/10/2026)
 

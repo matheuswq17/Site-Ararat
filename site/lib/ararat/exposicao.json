@@ -1,7 +1,7 @@
 {
   "_doc": "Fronteira de publicação (portfolio-site-v1, 14/10/2026). Lido por proxy.ts (bloqueio em execução) e por scripts/ararat-verificar-midia.mjs + tests/ararat/verifica-exposicao.mjs (verificação). Variante PÚBLICA = ARARAT_REVISAO_PRIVADA diferente de 1: só as rotas e os arquivos listados em 'publico' respondem; todo o resto recebe 404 com o cabeçalho x-ararat-bloqueio. Revisão PRIVADA (ARARAT_REVISAO_PRIVADA=1, só em 127.0.0.1): tudo continua acessível, inclusive as comparações. Nada é apagado: os arquivos anteriores continuam no repositório e no histórico.",
   "publico": {
-    "paginas": ["/", "/solutions", "/platform", "/research", "/company", "/contact", "/pt", "/es"],
+    "paginas": ["/robots.txt", "/sitemap.xml", "/", "/solutions", "/platform", "/research", "/company", "/contact", "/pt", "/es"],
     "prefixosPaginas": ["/solutions/", "/company/team/", "/pt/", "/es/"],
     "prefixosArquivos": ["/ararat/", "/previa/home-montanha-1.2.1-03d2/", "/previa/home-montanha-1.3.1-03d2-candidato/"],
     "next": "/_next/ responde (código e dados do Next); /_next/image só com url liberada"
