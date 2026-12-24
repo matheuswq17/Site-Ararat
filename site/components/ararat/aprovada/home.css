@@ -1321,16 +1321,38 @@ p {
   height: 25px;
 }
 .artbar .caption { flex-shrink: 0; }
-.imageCredit {
-  margin-top: 12px;
+.imageCredit,
+.imageCredit:last-child {
+  margin-top: 4px;
+  border: 0;
   color: #505050;
   font-size: 15px;
-  max-width: 76ch;
-  overflow-wrap: anywhere;
+  max-width: min(100%, 76ch);
 }
-.imageCredit summary { cursor: pointer; width: fit-content; }
+.imageCredit summary {
+  display: flex;
+  gap: 10px;
+  cursor: pointer;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 0;
+  line-height: 1.4;
+}
+.imageCredit summary::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+}
+.imageCredit[open] summary::before {
+  transform: rotate(45deg);
+}
 .imageCredit a { text-decoration: underline; }
-.imageCredit p { margin-top: 8px; }
+.imageCredit p { margin-top: 8px; overflow-wrap: anywhere; }
 @media (max-width: 480px) {
   .artbar { gap: 12px; }
 }
