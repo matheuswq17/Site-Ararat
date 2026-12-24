@@ -320,3 +320,16 @@
     }
   }
 }
+
+.formBody input.formWebsite {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+.formBody .prepare:disabled {
+  cursor: progress;
+  opacity: 0.65;
+}

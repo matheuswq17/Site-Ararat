@@ -50,13 +50,17 @@ export function Redes() {
 export function Contato({
   idioma,
   modal = false,
+  envioDireto = false,
 }: {
   idioma: Idioma;
   modal?: boolean;
+  envioDireto?: boolean;
 }) {
   const t = (pt: string, en: string, es: string) => ({ pt, en, es })[idioma];
   const c = contato[idioma],
     canvas = useRef<HTMLCanvasElement>(null);
+  const [enviando, setEnviando] = useState(false);
+  const [falhou, setFalhou] = useState(false);
   const [status, setStatus] = useState(""),
     [fallback, setFallback] = useState("");
   useEffect(() => {
@@ -72,9 +76,61 @@ export function Contato({
         .join("\r\n");
     return { dest: destinatario(chave), assunto, corpo };
   }
-  function preparar(event: FormEvent<HTMLFormElement>) {
+  async function preparar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const { dest, assunto, corpo } = mensagem(event.currentTarget);
+    const form = event.currentTarget;
+    if (!envioDireto) return abrirEmail(form);
+    if (enviando) return;
+    const dados = Object.fromEntries(new FormData(form));
+    setFalhou(false);
+    setFallback("");
+    setEnviando(true);
+    setStatus(t("Enviando…", "Sending…", "Enviando…"));
+    try {
+      const resposta = await fetch("/api/contato", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(dados),
+        signal: AbortSignal.timeout(40000),
+      });
+      if (!resposta.ok || (await resposta.json()).ok !== true) {
+        if (resposta.status === 429) {
+          setFalhou(true);
+          setStatus(
+            t(
+              "Aguarde alguns minutos ou use seu aplicativo de e-mail.",
+              "Wait a few minutes or use your email app.",
+              "Espere unos minutos o use su aplicación de correo.",
+            ),
+          );
+          return;
+        }
+        throw new Error("contato");
+      }
+      form.reset();
+      setStatus(
+        t(
+          "Mensagem enviada. Vamos responder pelo e-mail que você informou.",
+          "Message sent. We’ll reply to the email address you provided.",
+          "Mensaje enviado. Le responderemos al correo que indicó.",
+        ),
+      );
+    } catch {
+      setFalhou(true);
+      setStatus(
+        t(
+          "Não foi possível confirmar o envio. Sua mensagem continua no formulário.",
+          "We couldn’t confirm delivery. Your message is still in the form.",
+          "No pudimos confirmar el envío. El mensaje sigue en el formulario.",
+        ),
+      );
+    } finally {
+      setEnviando(false);
+    }
+  }
+  function abrirEmail(form: HTMLFormElement) {
+    if (!form.reportValidity()) return;
+    const { dest, assunto, corpo } = mensagem(form);
     setStatus(
       t(
         "Confirme o envio no seu aplicativo de e-mail. Se ele não abrir, copie a mensagem.",
@@ -146,14 +202,31 @@ export function Contato({
             <p>{c.resposta}</p>
             <form
               onSubmit={preparar}
+              aria-busy={enviando}
               onInput={() => {
                 setFallback("");
                 setStatus("");
+                setFalhou(false);
               }}
               method="dialog"
             >
+              {envioDireto && (
+                <input
+                  name="website"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  className="formWebsite"
+                  autoComplete="off"
+                />
+              )}
               <label htmlFor="why">{c.assunto}</label>
-              <select name="assunto" id="why" required defaultValue="">
+              <select
+                name="assunto"
+                id="why"
+                disabled={enviando}
+                required
+                defaultValue=""
+              >
                 <option value="">{c.escolha}</option>
                 {Object.entries(c.assuntos).map(([chave, texto]) => (
                   <option key={chave} value={chave}>
@@ -166,6 +239,7 @@ export function Contato({
                   <label htmlFor="name">{c.nome}</label>
                   <input
                     name="nome"
+                    readOnly={enviando}
                     id="name"
                     autoComplete="name"
                     required
@@ -180,6 +254,7 @@ export function Contato({
                     type="email"
                     id="email"
                     name="email"
+                    readOnly={enviando}
                     autoComplete="email"
                     required
                     maxLength={180}
@@ -192,37 +267,57 @@ export function Contato({
               <input
                 id="org"
                 name="org"
+                readOnly={enviando}
                 autoComplete="organization"
                 maxLength={125}
               />
               <label htmlFor="msg">
-                {c.mensagem} <span> · {c.opcional}</span>
+                {c.mensagem} {!envioDireto && <span> · {c.opcional}</span>}
               </label>
               <textarea
                 id="msg"
                 name="mensagem"
+                readOnly={enviando}
                 rows={3}
+                required={envioDireto}
                 maxLength={800}
                 aria-describedby="notice"
               />
               <p id="notice">{c.aviso}</p>
-              <button className="prepare" type="submit">
-                {t(
-                  "Abrir no e-mail",
-                  "Open in email app",
-                  "Abrir en el correo",
-                )}
+              <button className="prepare" type="submit" disabled={enviando}>
+                {envioDireto
+                  ? t("Enviar mensagem", "Send message", "Enviar mensaje")
+                  : t(
+                      "Abrir no e-mail",
+                      "Open in email app",
+                      "Abrir en el correo",
+                    )}
                 <span aria-hidden="true">→</span>
               </button>
               <p id="local" role="status">
                 {status ||
-                  t(
-                    "Você revisa e envia pelo seu aplicativo de e-mail.",
-                    "Review and send from your email app.",
-                    "Revise y envíe desde su aplicación de correo.",
-                  )}
+                  (!envioDireto &&
+                    t(
+                      "Você revisa e envia pelo seu aplicativo de e-mail.",
+                      "Review and send from your email app.",
+                      "Revise y envíe desde su aplicación de correo.",
+                    ))}
               </p>
+              {falhou && (
+                <button
+                  type="button"
+                  className="altCopy"
+                  onClick={(e) => abrirEmail(e.currentTarget.form!)}
+                >
+                  {t(
+                    "Abrir no e-mail",
+                    "Open in email app",
+                    "Abrir en el correo",
+                  )}
+                </button>
+              )}
               <button
+                disabled={enviando}
                 className="altCopy"
                 type="button"
                 onClick={(e) => copiar(e.currentTarget.form!)}

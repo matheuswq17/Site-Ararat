@@ -1,7 +1,7 @@
 import { IDIOMAS, LANG_HTML, type Idioma } from "@/lib/ararat/conteudo";
 import { secaoDaPagina } from "@/lib/ararat/rotas";
 import { alternativos } from "@/lib/ararat/metadados";
-import { SITE_URL } from "@/lib/ararat/ambiente";
+import { PRODUCAO, SITE_URL } from "@/lib/ararat/ambiente";
 import { Home } from "./Home";
 import { Empresa, Pessoa } from "./Empresa";
 import { Evidencias } from "./Evidencias";
@@ -21,6 +21,7 @@ const paginas = {
 export function Site({ idioma, pagina }: { idioma: Idioma; pagina: Rota }) {
   const { t, url, nomes } = dados(idioma),
     atual = secaoDaPagina(pagina);
+  const envioDireto = PRODUCAO && Boolean(process.env.ARARAT_SMTP_PASSWORD?.trim());
   const destino = pagina === "home" ? "#inicio" : "#internas";
   const idiomas = (
     <span className="langList" aria-label={t("Idioma", "Language", "Idioma")}>
@@ -73,7 +74,7 @@ export function Site({ idioma, pagina }: { idioma: Idioma; pagina: Rota }) {
         {alternates}
         <Movimento idioma={idioma} pagina={pagina} />
         <main>
-          <Contato idioma={idioma} />
+          <Contato idioma={idioma} envioDireto={envioDireto} />
         </main>
         <div className="wrap standalone">
           {idiomas}
@@ -174,7 +175,7 @@ export function Site({ idioma, pagina }: { idioma: Idioma; pagina: Rota }) {
         >
           ×
         </button>
-        <Contato idioma={idioma} modal />
+        <Contato idioma={idioma} envioDireto={envioDireto} modal />
       </dialog>
       <Movimento idioma={idioma} pagina={pagina} />
     </>

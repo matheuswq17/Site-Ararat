@@ -17,7 +17,8 @@ const INGLES = /^\/previa\/(?:refinada\/en|institucional(?:\/(?:platform|researc
 
 export function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
-  if (!PRIVADA && !liberadoNoPublico(pathname, searchParams)) {
+  const envio = pathname === "/api/contato" && request.method === "POST";
+  if (!PRIVADA && !envio && !liberadoNoPublico(pathname, searchParams)) {
     return new NextResponse("Not found\n", {
       status: 404,
       headers: { "content-type": "text/plain; charset=utf-8", "x-ararat-bloqueio": "fora-da-publicacao", "x-robots-tag": "noindex", "cache-control": "no-store" },
