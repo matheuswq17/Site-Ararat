@@ -108,13 +108,15 @@ export function Abertura({
   titulo,
   texto,
   arte,
+  cena,
   children,
 }: {
   idioma: Idioma;
   pagina: Pagina;
   titulo: ReactNode;
   texto: string;
-  arte: string;
+  arte?: string;
+  cena?: ReactNode;
   children: ReactNode;
 }) {
   const { url, nomes } = dados(idioma);
@@ -134,20 +136,22 @@ export function Abertura({
         <p>{texto}</p>
         <div className="actions">{children}</div>
       </div>
-      <figure className="scene">
-        <canvas
-          width="1170"
-          height="910"
-          id="sculpt"
-          aria-label={arte}
-          role="img"
-        />
-        <figcaption>
-          <span>{arte}</span>
-          <i />
-          <Pausa id="stopSculpt" idioma={idioma} />
-        </figcaption>
-      </figure>
+      {cena ?? (
+        <figure className="scene">
+          <canvas
+            width="1170"
+            height="910"
+            id="sculpt"
+            aria-label={arte}
+            role="img"
+          />
+          <figcaption>
+            <span>{arte}</span>
+            <i />
+            <Pausa id="stopSculpt" idioma={idioma} />
+          </figcaption>
+        </figure>
+      )}
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import { capas, graficos } from "./pesquisa.mjs";
 import { axial, scan, drawScanLesion } from "./prostata.mjs";
 const labelsCanvas = {
   "Glândula inteira": ["Whole gland", "Glándula completa"],
@@ -1439,56 +1440,32 @@ export function montar(raiz, route, lang) {
     }
     c.restore();
   }
-  function paper(c, t) {
-    const a = rad(t),
-      v = (Math.cos(a) + 1) / 2;
-    c.save();
-    c.translate(445, 350);
-    halo(c, 0, 0, 356);
-    for (let i = 2; i >= 0; i--) {
-      c.save();
-      c.translate(22 * i - 18, 5 * i + 12 * Math.sin(a - i));
-      c.rotate(-0.14 + i * (0.13 + 0.092 * v) + 0.055 * Math.sin(a));
-      rect(
-        c,
-        -203,
-        -259,
-        406,
-        518,
-        5,
-        i === 0 ? "#f0f0ed" : "#242424",
-        "#a4a4a4",
-      );
-      if (i) {
-        for (let j = 0; j < 14; j++)
-          line(c, -171, -190 + j * 26, 165, -190 + j * 26, ink(0.2));
-        c.restore();
-        continue;
-      }
-      text(c, "Clinical Radiology", -172, -196, 38, "#111", 500);
-      line(c, -172, -174, 171, -174, "#444");
-      text(c, "2026", -170, -145, 17, "#454545", 500);
-      text(c, "Ohannesian et al.", 171, -145, 17, "#454545", 400, "right");
-      c.save();
-      c.beginPath();
-      c.rect(-172, -116, 344, 258);
-      c.clip();
-      c.fillStyle = "#111";
-      c.fillRect(-172, -116, 344, 258);
-      c.translate(0, 14);
-      c.scale(0.49, 0.49);
-      drawShell(c, t, 0, true);
-      c.restore();
-      text(c, "Classificação ISUP", -171, 188, 27, "#111", 500);
-      text(c, "Radiômica em T2", -171, 220, 21, "#424242");
-      c.restore();
-    }
-    c.restore();
+  function researchArt(t, front) {
+    const first = ctxIn("#sculpt");
+    const second = ctxIn("#segArt");
+    // A contracapa continua visível durante a troca. Desenho as duas
+    // nesse intervalo e somente a capa em destaque no restante do ciclo.
+    if (!front || t % 6 < 1)
+      loop(first, 688, 516, t, (c) => {
+        c.translate(344, 258);
+        drawShell(c, t, 0, true);
+      });
+    if (front || t % 6 < 1)
+      loop(second, 688, 516, t, (c) => {
+        const fill=c.createRadialGradient(335,252,30,335,252,445);
+        fill.addColorStop(0,"#104d70");
+        fill.addColorStop(1,"#031220");
+        c.fillStyle=fill;
+        c.fillRect(0,0,688,516);
+        corners(c, 27, 27, 634, 462, 25, "#a3daf58f");
+        c.translate(344,255);
+        c.scale(.91,.91);
+        drawShell(c,t,1,true);
+      });
   }
   function motif(c, t, name) {
     loop(c, 900, 700, t, (c, t) => {
       if (name === "plataforma") return scenePlatform(c, t);
-      if (name === "evidencias") return paper(c, t);
       c.translate(450, 346);
       if (name === "solucoes") ribbon(c, t);
       if (name === "prostata") {
@@ -1609,10 +1586,20 @@ export function montar(raiz, route, lang) {
   }
   function extras() {
     if (page === "equipe") return;
+    if (page === "evidencias") {
+      const controls = {root:raiz, on:ouvir, reduced:rm, signal:fim.signal};
+      capas({...controls, register, draw:researchArt});
+      graficos(controls);
+      const cover = ctxIn("#studyCover");
+      loop(cover, 688, 516, 0, (c) => {
+        c.translate(344, 258);
+        drawShell(c, 1.6, 0, true);
+      });
+      return;
+    }
     const c = ctxIn("#sculpt");
     const still = {
       plataforma: 4,
-      evidencias: 8,
       solucoes: 1,
       empresa: 3,
       prostata: 6,
@@ -1818,14 +1805,7 @@ export function montar(raiz, route, lang) {
         paint();
       });
     }
-    if (page === "evidencias") {
-      const cover = ctxIn("#studyCover");
-      if (cover)
-        loop(cover, 688, 516, 0, (c) => {
-          c.translate(344, 258);
-          drawShell(c, 1.6, 0, true);
-        });
-    }
+
   }
 
   if (page === "plataforma") makeSlices();

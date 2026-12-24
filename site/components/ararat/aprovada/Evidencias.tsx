@@ -1,3 +1,4 @@
+import { Capas } from "./Capas";
 import { Segmentacao } from "./Segmentacao";
 import type { Idioma } from "@/lib/ararat/conteudo";
 import {
@@ -99,15 +100,11 @@ export function Evidencias({ idioma }: { idioma: Idioma }) {
           "¿Qué se ha evaluado?",
         )}
         texto={t(
-          "Dois estudos independentes em RM de próstata. O artigo publicado trata da classificação ISUP. O manuscrito submetido avalia a segmentação da próstata e das lesões.",
-          "Two independent prostate MRI studies. The published article examines ISUP classification. The submitted manuscript evaluates prostate and lesion segmentation.",
-          "Dos estudios independientes de RM de próstata. El artículo publicado trata de la clasificación ISUP. El manuscrito enviado evalúa la segmentación de la próstata y de las lesiones.",
+          "Dois estudos independentes em RM de próstata. Publicamos o estudo de classificação ISUP e submetemos o de segmentação, que tem coautores do Hospital Israelita Albert Einstein.",
+          "Two independent studies in prostate MRI. Our ISUP classification study is published. Our submitted segmentation study includes coauthors from Hospital Israelita Albert Einstein.",
+          "Dos estudios independientes de RM de próstata. Publicamos el de clasificación ISUP y enviamos el de segmentación, con coautores del Hospital Israelita Albert Einstein.",
         )}
-        arte={t(
-          "Estudo ISUP · Capa ilustrativa",
-          "ISUP study · Illustrative cover",
-          "Estudio ISUP · Portada ilustrativa",
-        )}
+        cena={<Capas idioma={idioma} />}
       >
         <Link destino="#resumo" tipo="btn">
           {rapido}
@@ -263,7 +260,7 @@ export function Evidencias({ idioma }: { idioma: Idioma }) {
                     className="barColumn"
                     style={{ height: (value / 40) * 100 + "%" }}
                   >
-                    <b>{num(value)}%</b>
+                    <b data-count>{num(value)}%</b>
                   </div>
                 </div>
               ))}
@@ -331,7 +328,8 @@ export function Evidencias({ idioma }: { idioma: Idioma }) {
                   <div className="intervalLabel">
                     <span>{label}</span>
                     <span>
-                      <b>{num(score, 2)}</b>　({num(low, 2)}–{num(high, 2)})
+                      <b data-count>{num(score, 2)}</b>　({num(low, 2)}–
+                      {num(high, 2)})
                     </span>
                   </div>
                   <div className="intervalTrack" aria-hidden="true">
@@ -355,12 +353,12 @@ export function Evidencias({ idioma }: { idioma: Idioma }) {
               {metrics.map(([label, value]) => (
                 <div key={label}>
                   <dt>{label}</dt>
-                  <dd>{num(value)}%</dd>
+                  <dd data-count>{num(value)}%</dd>
                 </div>
               ))}
               <div>
                 <dt>F1</dt>
-                <dd>{num(0.75, 2)}</dd>
+                <dd data-count>{num(0.75, 2)}</dd>
               </div>
             </dl>
           </div>

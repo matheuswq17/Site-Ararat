@@ -1139,12 +1139,12 @@ nav .current:after {
   justify-content: center;
   position: relative;
 }
-.gradeBars span,
+.gradeBars > div > span,
 .gradeBars b {
   position: absolute;
   white-space: nowrap;
 }
-.gradeBars span {
+.gradeBars > div > span {
   top: calc(100% + 9px);
   color: var(--dim);
 }

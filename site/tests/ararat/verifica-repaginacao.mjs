@@ -135,6 +135,18 @@ for (const route of ["/platform", "/pt/plataforma", "/es/plataforma"]) {
 for (const route of ["/research", "/pt/pesquisa", "/es/investigacion"]) {
   const { html, ids } = pages.get(route);
   assert(ids.includes("segmentacao"));
+  const deck = html.slice(
+    html.indexOf('id="studyDeck"'),
+    html.indexOf('class="wrap miniNav"'),
+  );
+  assert.match(deck, /href="#estudo-isup"[\s\S]*Clinical Radiology/);
+  assert.match(
+    deck,
+    /href="#segmentacao"[\s\S]*Academic Radiology[\s\S]*einstein.png/,
+  );
+  assert.equal((deck.match(/data-shift=/g) || []).length, 2);
+  assert.equal((html.match(/data-count=/g) || []).length, 19);
+  for (const id of ["sculpt", "segArt", "stopSculpt"]) assert(ids.includes(id));
   const published = html.slice(
     html.indexOf('id="estudo-isup"'),
     html.indexOf('id="segmentacao"'),

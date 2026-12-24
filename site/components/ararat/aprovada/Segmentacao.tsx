@@ -122,13 +122,15 @@ export function Segmentacao({
                   <div>
                     <dt>
                       {t(
-                        "Próstata inteira · 124 pacientes",
-                        "Whole gland · 124 patients",
-                        "Próstata completa · 124 pacientes",
-                      )}
+                        "Próstata inteira",
+                        "Whole gland",
+                        "Próstata completa",
+                      )}{" "}
+                      · <span data-count>124</span>{" "}
+                      {t("pacientes", "patients", "pacientes")}
                     </dt>
                     <dd>
-                      {format(0.912)}{" "}
+                      <span data-count>{format(0.912)}</span>{" "}
                       <small>
                         {t("Dice médio", "Mean Dice", "Dice medio")}
                       </small>
@@ -136,14 +138,12 @@ export function Segmentacao({
                   </div>
                   <div>
                     <dt>
-                      {t(
-                        "Lesões · 57 pacientes",
-                        "Lesions · 57 patients",
-                        "Lesiones · 57 pacientes",
-                      )}
+                      {t("Lesões", "Lesions", "Lesiones")} ·{" "}
+                      <span data-count>57</span>{" "}
+                      {t("pacientes", "patients", "pacientes")}
                     </dt>
                     <dd>
-                      {format(0.431)}{" "}
+                      <span data-count>{format(0.431)}</span>{" "}
                       <small>
                         {t(
                           "Dice mediano por paciente",
@@ -189,7 +189,9 @@ export function Segmentacao({
                     <span>
                       {idioma === "en" ? label.replace(",", ".") : label}
                     </span>
-                    <b>{n} / 66</b>
+                    <b>
+                      <span data-count>{n}</span> / 66
+                    </b>
                     <div aria-hidden="true">
                       <i style={{ width: (n / 66) * 100 + "%" }} />
                     </div>
