@@ -1,3 +1,4 @@
+import { Segmentacao } from "./Segmentacao";
 import type { Idioma } from "@/lib/ararat/conteudo";
 import {
   Abertura,
@@ -27,14 +28,14 @@ export function Evidencias({ idioma }: { idioma: Idioma }) {
     ],
     [
       t(
-        "O que está em revisão?",
-        "What is under review?",
-        "¿Qué está en revisión?",
+        "O que foi submetido?",
+        "What has been submitted?",
+        "¿Qué se ha enviado?",
       ),
       t(
-        "O manuscrito sobre segmentação da próstata e de lesões está em revisão final. Ainda não foi publicado.",
-        "The manuscript on prostate and lesion segmentation is in final review and has yet to be published.",
-        "El manuscrito sobre segmentación de la próstata y de lesiones está en revisión final. Aún no se ha publicado.",
+        "O estudo de segmentação da próstata e de lesões foi submetido à Academic Radiology. A análise usou dados públicos da UCLA e ainda não foi publicada.",
+        "The prostate and lesion segmentation study was submitted to Academic Radiology. It used public UCLA data and has not yet been published.",
+        "El estudio de segmentación de la próstata y de las lesiones se envió a Academic Radiology. Utilizó datos públicos de UCLA y aún no se ha publicado.",
       ),
     ],
     [
@@ -99,7 +100,13 @@ export function Evidencias({ idioma }: { idioma: Idioma }) {
         <Link destino="#resumo" tipo="btn">
           {rapido}
         </Link>
-        <Link destino="#estudo-isup">{ler}</Link>
+        <Link destino="#segmentacao">
+          {t(
+            "Estudo de segmentação",
+            "Segmentation study",
+            "Estudio de segmentación",
+          )}
+        </Link>
       </Abertura>
       <Guia
         itens={[
@@ -156,11 +163,19 @@ export function Evidencias({ idioma }: { idioma: Idioma }) {
                   <p>{r}</p>
                 </div>
               ))}
-              <Link destino="#estudo-isup">{ler}</Link>
+              <div className="researchLinks">
+                <Link destino="#estudo-isup">
+                  {t("Estudo ISUP", "ISUP study", "Estudio ISUP")}
+                </Link>
+                <Link destino="#segmentacao">
+                  {t("Segmentação", "Segmentation", "Segmentación")}
+                </Link>
+              </div>
             </div>
           </div>
         </div>
       </section>
+      <Segmentacao idioma={idioma} completo />
       <article
         id="estudo-isup"
         className="wrap space studyReader"

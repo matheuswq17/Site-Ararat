@@ -1,7 +1,10 @@
+import { Segmentacao } from "./Segmentacao";
 import type { Idioma } from "@/lib/ararat/conteudo";
-import { dados, Pessoas } from "./base";
+import { videoDisponivel } from "@/lib/ararat/midia";
+import { dados, Pessoas, Icon, LinkAcao as Link } from "./base";
 export function Home({ idioma }: { idioma: Idioma }) {
-  const { t, url } = dados(idioma);
+  const { t, url, db } = dados(idioma);
+  const hasVideo = videoDisponivel();
   return (
     <main id="inicio" tabIndex={-1}>
       <section className="first wrap">
@@ -9,32 +12,43 @@ export function Home({ idioma }: { idioma: Idioma }) {
           <div className="intro">
             <h1>
               {t(
-                "IA para revisão de imagens médicas.",
-                "AI for medical image review.",
-                "IA para revisar imágenes médicas.",
+                "IA para revisar a RM de próstata.",
+                "AI for prostate MRI review.",
+                "IA para revisar la RM de próstata.",
               )}
             </h1>
             <div className="hair"></div>
             <p>
               {t(
-                "Na RM de próstata, o radiologista compara as marcações da IA com as imagens originais e decide o que usar.",
-                "In prostate MRI, the radiologist compares AI annotations with the original images and decides what to use.",
-                "En la RM de próstata, el radiólogo compara las marcas de la IA con las imágenes originales y decide cuáles usar.",
+                "O radiologista compara as marcações da IA com as imagens originais e decide o que usar.",
+                "The radiologist compares AI annotations with the original images and decides what to use.",
+                "El radiólogo compara las marcas de la IA con las imágenes originales y decide cuáles usar.",
               )}
             </p>
-            <div className="actions">
-              <a href="#demonstracao" className="btn">
-                {t("Ver como funciona", "See how it works", "Cómo funciona")}{" "}
-                <svg className="down">
-                  <use href="#arr" />
-                </svg>
-              </a>
-              <a className="textlink" href={url("prostate")}>
-                {t("RM de próstata", "Prostate MRI", "RM de próstata")}{" "}
-                <svg>
-                  <use href="#arr" />
-                </svg>
-              </a>
+            <div className="actions demoActions">
+              {hasVideo && (
+                <a className="btn watchDemo" href={url("platform", "video")}>
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M4 2.5v11l9-5.5Z" />
+                  </svg>
+                  {t(
+                    "Ver o software em uso",
+                    "See the software in action",
+                    "Ver el software en uso",
+                  )}
+                  <span>{db.plataforma.video.duracao}</span>
+                </a>
+              )}
+              <Link
+                destino="#demonstracao"
+                tipo={hasVideo ? "textlink" : "btn"}
+              >
+                {t(
+                  "Explorar os cortes",
+                  "Explore slices",
+                  "Explorar los cortes",
+                )}
+              </Link>
             </div>
           </div>
           <div className="artifact">
@@ -148,9 +162,9 @@ export function Home({ idioma }: { idioma: Idioma }) {
             <div className="context">
               <p>
                 {t(
-                  "Percorra os cortes e compare a imagem com e sem os contornos. A lesão e a classificação são fictícias.",
-                  "Scroll through the slices and compare the image with and without contours. The lesion and score are fictional.",
-                  "Recorra los cortes y compare la imagen con y sin contornos. La lesión y la clasificación son ficticias.",
+                  "Vá ao corte 10 e compare a imagem com e sem contornos. A lesão e a classificação são fictícias.",
+                  "Go to slice 10 and compare the image with and without contours. The lesion and score are fictional.",
+                  "Vaya al corte 10 y compare la imagen con y sin contornos. La lesión y la clasificación son ficticias.",
                 )}
               </p>
               <label className="slices" htmlFor="slice">
@@ -158,6 +172,7 @@ export function Home({ idioma }: { idioma: Idioma }) {
                 <input
                   type="range"
                   id="slice"
+                  aria-describedby="sliceInfo"
                   aria-label={t("Corte axial", "Axial slice", "Corte axial")}
                   min="3"
                   max="15"
@@ -166,6 +181,18 @@ export function Home({ idioma }: { idioma: Idioma }) {
                 />
                 <span id="number">10 / 19</span>
               </label>
+              <div className="sliceInfo" id="sliceInfo">
+                <span>
+                  {t(
+                    "13 cortes disponíveis · 03 a 15",
+                    "13 available slices · 03 to 15",
+                    "13 cortes disponibles · 03 a 15",
+                  )}
+                </span>
+                <button type="button" id="sliceTarget">
+                  {t("Ir ao corte 10", "Go to slice 10", "Ir al corte 10")}
+                </button>
+              </div>
               <div className="inrow">
                 <button className="btn black" id="mask" aria-pressed="true">
                   <svg>
@@ -192,26 +219,28 @@ export function Home({ idioma }: { idioma: Idioma }) {
             </div>
           </div>
           <div className="work lift">
-            <img
-              src="/ararat/home-aprovada/monitor.png"
-              alt={t(
-                "Cena ilustrativa de um profissional diante de um monitor.",
-                "Illustration of a professional at a monitor.",
-                "Ilustración de un profesional frente a un monitor.",
-              )}
-            />
-            <div className="monitor">
-              <canvas
-                id="desk"
-                width="1080"
-                height="600"
-                role="img"
-                aria-label={t(
-                  "Exemplo interativo do Viewer, com comparação de camadas.",
-                  "Interactive Viewer example comparing layers.",
-                  "Ejemplo interactivo de Viewer para comparar capas.",
+            <div className="workScene">
+              <img
+                src="/ararat/home-aprovada/monitor.png"
+                alt={t(
+                  "Cena ilustrativa de um profissional diante de um monitor.",
+                  "Illustration of a professional at a monitor.",
+                  "Ilustración de un profesional frente a un monitor.",
                 )}
-              ></canvas>
+              />
+              <div className="monitor">
+                <canvas
+                  id="desk"
+                  width="1080"
+                  height="600"
+                  role="img"
+                  aria-label={t(
+                    "Exemplo interativo do Viewer, com comparação de camadas.",
+                    "Interactive Viewer example comparing layers.",
+                    "Ejemplo interactivo de Viewer para comparar capas.",
+                  )}
+                ></canvas>
+              </div>
             </div>
           </div>
           <div className="below">
@@ -222,16 +251,18 @@ export function Home({ idioma }: { idioma: Idioma }) {
                 "Simulación de Viewer · Datos ilustrativos",
               )}
             </span>
-            <a className="textlink" href={url("platform", "video")}>
-              {t(
-                "Ver gravação do software",
-                "Watch the software recording",
-                "Ver grabación del software",
-              )}{" "}
-              <svg>
-                <use href="#away" />
-              </svg>
-            </a>
+            {hasVideo && (
+              <a className="textlink" href={url("platform", "video")}>
+                {t(
+                  "Ver gravação do software",
+                  "Watch the software recording",
+                  "Ver grabación del software",
+                )}{" "}
+                <svg>
+                  <use href="#away" />
+                </svg>
+              </a>
+            )}
           </div>
           <details className="imageCredit">
             <summary>
@@ -368,7 +399,7 @@ export function Home({ idioma }: { idioma: Idioma }) {
                       "Cada modelo realiza una tarea específica, como delimitar la glándula o identificar sus zonas.",
                     )}
                   </p>
-                  <a href={url("prostate")} className="textlink">
+                  <a href={url("prostate", "componentes")} className="textlink">
                     {t(
                       "Explorar os componentes",
                       "Explore components",
@@ -411,6 +442,18 @@ export function Home({ idioma }: { idioma: Idioma }) {
               </div>
             </article>
           </div>
+        </div>
+        <div className="reportLink">
+          <p>
+            {t(
+              "Após a revisão, a ARARAT gera o laudo com as imagens e os volumes da próstata e das lesões.",
+              "After review, ARARAT generates a report with images and volumes for the prostate and lesions.",
+              "Tras la revisión, ARARAT genera el informe con las imágenes y los volúmenes de la próstata y de las lesiones.",
+            )}
+          </p>
+          <Link destino={url("platform", "laudo")}>
+            {t("Explorar o laudo", "Explore the report", "Explorar el informe")}
+          </Link>
         </div>
       </section>
       <section className="wrap space sol" id="solucoes">
@@ -495,6 +538,7 @@ export function Home({ idioma }: { idioma: Idioma }) {
           </div>
         </details>
       </section>
+      <Segmentacao idioma={idioma} />
       <section id="evidencias" className="light">
         <div className="wrap space">
           <div className="tag">{t("Evidências", "Evidence", "Evidencia")}</div>
@@ -502,9 +546,9 @@ export function Home({ idioma }: { idioma: Idioma }) {
             <div>
               <h2>
                 {t(
-                  "O que a pesquisa mostra?",
-                  "What does research show?",
-                  "¿Qué muestra la investigación?",
+                  "Pesquisa publicada.",
+                  "Published research.",
+                  "Investigación publicada.",
                 )}
               </h2>
               <a href={url("evidence")} className="textlink">
@@ -514,48 +558,42 @@ export function Home({ idioma }: { idioma: Idioma }) {
                 </svg>
               </a>
             </div>
-            <div>
-              <div className="tag">Clinical Radiology　/　2026</div>
-              <h3>
-                {t(
-                  "Classificação ISUP por radiômica em T2",
-                  "ISUP classification using T2 radiomics",
-                  "Clasificación ISUP por radiómica en T2",
-                )}
-              </h3>
-              <p>
-                {t(
-                  "O estudo avaliou internamente um modelo de classificação com imagens da coleção pública PROSTATEx.",
-                  "The study internally evaluated a classification model using images from the public PROSTATEx collection.",
-                  "El estudio evaluó internamente un modelo de clasificación con imágenes de la colección pública PROSTATEx.",
-                )}
-              </p>
-              <p>
-                <strong>
+            <div className="researchList">
+              <div>
+                <div className="tag">
+                  {t("Publicado", "Published", "Publicado")}　/　Clinical
+                  Radiology · 2026
+                </div>
+                <h3>
                   {t(
-                    "Limite do estudo",
-                    "Study limitation",
-                    "Límite del estudio",
+                    "Classificação ISUP por radiômica em T2",
+                    "ISUP classification using T2 radiomics",
+                    "Clasificación ISUP por radiómica en T2",
                   )}
-                </strong>
-                <br />
-                {t(
-                  "Essa avaliação não valida a plataforma, o classificador PI-RADS ou os componentes de segmentação.",
-                  "This evaluation does not validate the platform, the PI-RADS classifier or the segmentation components.",
-                  "Esta evaluación no valida la plataforma, el clasificador PI-RADS ni los componentes de segmentación.",
-                )}
-              </p>
-              <a
-                className="textlink"
-                href="https://doi.org/10.1016/j.crad.2026.107417"
-                target="_blank"
-                rel="noopener"
-              >
-                {t("Ler o artigo", "Read article", "Leer artículo")}{" "}
-                <svg>
-                  <use href="#away" />
-                </svg>
-              </a>
+                </h3>
+                <p>
+                  {t(
+                    "O estudo avaliou a classificação de lesões conhecidas em imagens da coleção pública PROSTATEx. O teste interno não valida a plataforma, o PI-RADS ou a segmentação.",
+                    "The study evaluated the classification of known lesions on images from the public PROSTATEx collection. This internal test does not validate the platform, PI-RADS or segmentation.",
+                    "El estudio evaluó la clasificación de lesiones conocidas en imágenes de la colección pública PROSTATEx. La prueba interna no valida la plataforma, PI-RADS ni la segmentación.",
+                  )}
+                </p>
+                <div className="researchLinks">
+                  <Link destino={url("evidence", "estudo-isup")}>
+                    {t(
+                      "Explorar o estudo",
+                      "Explore the study",
+                      "Explorar el estudio",
+                    )}
+                  </Link>
+                  <Link
+                    destino={"https://doi.org/" + db.publicacao.doi}
+                    externo
+                  >
+                    {t("Ler o artigo", "Read article", "Leer artículo")}
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -585,12 +623,24 @@ export function Home({ idioma }: { idioma: Idioma }) {
         <canvas id="mountain" aria-hidden="true"></canvas>
         <div className="wrap lift">
           <h2>{t("Vamos conversar?", "Let’s talk.", "¿Hablamos?")}</h2>
-          <button className="btn contact">
-            {t("Fale com a ARARAT", "Contact ARARAT", "Contactar con ARARAT")}{" "}
-            <svg>
-              <use href="#away" />
-            </svg>
-          </button>
+          <div className="actions">
+            <button className="btn contact" data-why="1">
+              {t(
+                "Conhecer a plataforma",
+                "Explore the platform",
+                "Conocer la plataforma",
+              )}{" "}
+              <Icon id="away" />
+            </button>
+            <button className="textlink contact" data-why="2">
+              {t(
+                "Propor uma pesquisa",
+                "Propose a study",
+                "Proponer un estudio",
+              )}{" "}
+              <Icon id="away" />
+            </button>
+          </div>
         </div>
         <button
           className="pause round"

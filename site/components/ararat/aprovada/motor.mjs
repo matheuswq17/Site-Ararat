@@ -818,7 +818,10 @@ export function montar(raiz, route, lang) {
     for (let i = 0; i < 3; i++) {
       let y = 294 + 67 * i;
       line(c, 97, y, 883, y, "#393939");
-      text(c, "RM de próstata", 105, y + 42, 24);
+      if (page === "plataforma" && i === 0) {
+        rect(c, 97, y + 4, 786, 59, 6, "#252525");
+        text(c, "01   /   " + tr("RM de próstata"), 105, y + 42, 24);
+      } else text(c, "RM de próstata", 105, y + 42, 24);
       text(
         c,
         ["T2 · ADC · DWI", "T2 · ADC", "T2 · DWI"][i],
@@ -1105,7 +1108,7 @@ export function montar(raiz, route, lang) {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       const select = dialog.querySelector("#why");
-      if (film?.open) film.querySelector("video")?.pause();
+      film?.querySelector("video")?.pause();
       select.selectedIndex = Number(button.dataset.why || 0);
       select.dispatchEvent(new Event("input", { bubbles: true }));
       dialog.showModal();
@@ -1116,10 +1119,40 @@ export function montar(raiz, route, lang) {
   ouvir($(".close"), "click", () => dialog.close());
   ouvir(dialog, "close", wake);
 
-  if (film)
-    ouvir(film, "toggle", () => {
-      if (!film.open) film.querySelector("video")?.pause();
+  const reportButtons = raiz.querySelectorAll(".reportNav button");
+  for (const choice of reportButtons) {
+    ouvir(choice, "click", () => {
+      for (const button of reportButtons) {
+        const active = choice === button;
+        button.setAttribute("aria-pressed", String(active));
+        $("#" + button.getAttribute("aria-controls")).hidden = !active;
+      }
     });
+  }
+
+  if (film) {
+    const video = film.querySelector("video");
+    const chapters = Array.from(film.querySelectorAll("[data-time]")).map(button => {
+      const [m, s] = button.dataset.time.split(":").map(Number);
+      return { button, start: m * 60 + s };
+    });
+    if (matchMedia(video.querySelector("source").media).matches)
+      video.poster = video.dataset.portrait;
+    for (const { button, start } of chapters) {
+      ouvir(button, "click", () => {
+        video.currentTime = start;
+        video.play().catch(() => video.focus({ preventScroll: true }));
+      });
+    }
+    const highlight = () => {
+      chapters.forEach(({ button, start }, i) => {
+        const active = video.currentTime >= start && video.currentTime < (chapters[i + 1]?.start ?? Infinity);
+        if (active) button.setAttribute("aria-current", "true");
+        else button.removeAttribute("aria-current");
+      });
+    };
+    ouvir(video, "timeupdate", highlight);
+  }
   if (location.hash === "#contato" || location.hash === "#contact")
     $(".nav .contact").click();
   const showItems = new IntersectionObserver(
@@ -1852,6 +1885,11 @@ export function montar(raiz, route, lang) {
       manual = Number(scrub.value) - 3;
       maskManual ??= true;
       deskPlayer.pause(4.2);
+    };
+    $("#sliceTarget").onclick = () => {
+      scrub.value = "10";
+      maskManual = true;
+      scrub.dispatchEvent(new Event("input"));
     };
     $("#mask").onclick = () => {
       manual = Number(scrub.value) - 3;

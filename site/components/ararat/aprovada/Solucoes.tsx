@@ -475,9 +475,16 @@ export function Prostata({ idioma }: Props) {
                 <br />
                 {v.papel}
               </p>
-              <Link destino={url("evidence", "estudos")}>
+              <Link
+                destino={url(
+                  "evidence",
+                  ["glandula", "lesoes"].includes(v.id)
+                    ? "segmentacao"
+                    : "estudos",
+                )}
+              >
                 {t(
-                  "Consultar a evidência",
+                  "Consultar a pesquisa",
                   "See evidence",
                   "Consultar evidencia",
                 )}
@@ -516,16 +523,16 @@ export function Prostata({ idioma }: Props) {
               </p>
               <p>
                 {t(
-                  "O software não recomenda biópsia ou tratamento.",
-                  "The software does not recommend biopsy or treatment.",
-                  "El software no recomienda biopsias ni tratamientos.",
+                  "A indicação de biópsia ou tratamento cabe à equipe médica.",
+                  "The medical team decides whether to recommend biopsy or treatment.",
+                  "El equipo médico decide si recomienda una biopsia o un tratamiento.",
                 )}
               </p>
-              <Link destino={url("platform", "documentar")}>
+              <Link destino={url("platform", "laudo")}>
                 {t(
-                  "Como o Viewer documenta a revisão",
-                  "How Viewer documents the review",
-                  "Cómo documenta Viewer la revisión",
+                  "Explorar o laudo automático",
+                  "Explore the automated report",
+                  "Explorar el informe automático",
                 )}
               </Link>
             </div>

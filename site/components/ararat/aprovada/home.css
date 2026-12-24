@@ -484,6 +484,11 @@ strong {
   position: relative;
   overflow: hidden;
   border-radius: 8px;
+  aspect-ratio: 2.32;
+}
+.workScene {
+  position: relative;
+  aspect-ratio: 1672 / 941;
 }
 .work img {
   width: 100%;
@@ -1156,16 +1161,13 @@ h1,
   }
   .work {
     width: 100%;
-    aspect-ratio: 1.24;
+    aspect-ratio: 1.64;
   }
-  .work img {
+  .workScene {
     width: 143%;
     max-width: none;
   }
-  .monitor {
-    width: 90.57%;
-    left: 3.43%;
-  }
+
   .below {
     font-size: 14px;
   }

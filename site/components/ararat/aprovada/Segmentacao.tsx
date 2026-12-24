@@ -1,0 +1,231 @@
+import type { Idioma } from "@/lib/ararat/conteudo";
+import { dados, Icon, LinkAcao as Link } from "./base";
+
+export function Segmentacao({
+  idioma,
+  completo = false,
+}: {
+  idioma: Idioma;
+  completo?: boolean;
+}) {
+  const { t, url } = dados(idioma);
+  const format = (n: number) =>
+    n.toLocaleString(idioma, { minimumFractionDigits: 3 });
+  const titulo = t(
+    "Localizar uma lesão é só o primeiro passo.",
+    "Finding a lesion is only the first step.",
+    "Localizar una lesión es solo el primer paso.",
+  );
+  const thresholds = [
+    [t("Qualquer sobreposição", "Any overlap", "Cualquier superposición"), 48],
+    ["IoU ≥ 0,10", 40],
+    ["IoU ≥ 0,25", 31],
+    ["IoU ≥ 0,50", 11],
+  ] as const;
+  return (
+    <section
+      className="light segmentation"
+      id="segmentacao"
+      aria-labelledby="segTitle"
+    >
+      <div className="wrap space">
+        <div className="segHead lift">
+          <div>
+            <div className="tag">
+              {t(
+                "Pesquisa em RM de próstata",
+                "Prostate MRI research",
+                "Investigación en RM de próstata",
+              )}
+            </div>
+            <h2 id="segTitle">{titulo}</h2>
+            <p>
+              {t(
+                "Até onde vai o contorno de uma lesão? A equipe da ARARAT investigou como a precisão da IA varia com o tamanho da próstata e das lesões.",
+                "Where does a lesion end? ARARAT researchers studied how segmentation performance varies with prostate and lesion size.",
+                "¿Dónde termina una lesión? El equipo de ARARAT estudió cómo varía la precisión de la segmentación según el tamaño de la próstata y de las lesiones.",
+              )}
+            </p>
+            <div className="journalStatus">
+              <strong>Academic Radiology</strong> ·{" "}
+              {t(
+                "Manuscrito submetido, ainda não publicado",
+                "Submitted manuscript, not yet published",
+                "Manuscrito enviado, aún no publicado",
+              )}
+            </div>
+          </div>
+          <div className="affiliation">
+            <img
+              src="/ararat/pesquisa/einstein.png"
+              loading="lazy"
+              alt="Einstein Hospital Israelita"
+              width="172"
+              height="172"
+            />
+            <p>
+              {t(
+                "Entre os autores estão pesquisadores do Hospital Israelita Albert Einstein.",
+                "The authors include researchers affiliated with Hospital Israelita Albert Einstein.",
+                "Entre los autores hay investigadores del Hospital Israelita Albert Einstein.",
+              )}
+            </p>
+            <small>
+              {t(
+                "Imagens da coleção pública Prostate-MRI-US-Biopsy, da UCLA.",
+                "Images from UCLA’s public Prostate-MRI-US-Biopsy collection.",
+                "Imágenes de la colección pública Prostate-MRI-US-Biopsy de UCLA.",
+              )}
+            </small>
+          </div>
+        </div>
+        {completo ? (
+          <>
+            <div className="segBody lift">
+              <div>
+                <div className="tag">
+                  {t("Teste interno", "Internal testing", "Prueba interna")}
+                </div>
+                <h3>
+                  {t(
+                    "O quanto os contornos coincidem?",
+                    "How closely do the outlines match?",
+                    "¿Cuánto coinciden los contornos?",
+                  )}
+                </h3>
+                <p>
+                  {t(
+                    "Dois modelos foram avaliados separadamente. O índice Dice mede a sobreposição entre a segmentação da IA e a referência. Um valor de 1 indica coincidência perfeita.",
+                    "Two models were tested separately. The Dice score measures overlap between the AI segmentation and the reference. A score of 1 means a perfect match.",
+                    "Se evaluaron dos modelos por separado. El índice Dice mide la superposición entre la segmentación de la IA y la referencia. Un valor de 1 indica coincidencia perfecta.",
+                  )}
+                </p>
+                <dl className="segStats">
+                  <div>
+                    <dt>
+                      {t(
+                        "Próstata inteira · 124 pacientes",
+                        "Whole gland · 124 patients",
+                        "Próstata completa · 124 pacientes",
+                      )}
+                    </dt>
+                    <dd>
+                      {format(0.912)}{" "}
+                      <small>
+                        {t("Dice médio", "Mean Dice", "Dice medio")}
+                      </small>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>
+                      {t(
+                        "Lesões · 57 pacientes",
+                        "Lesions · 57 patients",
+                        "Lesiones · 57 pacientes",
+                      )}
+                    </dt>
+                    <dd>
+                      {format(0.431)}{" "}
+                      <small>
+                        {t(
+                          "Dice mediano por paciente",
+                          "Median patient-level Dice",
+                          "Dice mediano por paciente",
+                        )}
+                      </small>
+                    </dd>
+                  </div>
+                </dl>
+                <p>
+                  {t(
+                    "Os contornos coincidiram mais em próstatas maiores. Para as lesões, a diferença entre faixas de volume só foi significativa na análise exploratória que reuniu os grupos de validação e teste.",
+                    "Outlines matched more closely in larger prostates. For lesions, the difference between volume groups was significant only in an exploratory analysis pooling validation and test data.",
+                    "Los contornos coincidieron más en próstatas de mayor tamaño. Para las lesiones, la diferencia entre grupos de volumen solo fue significativa en el análisis exploratorio que combinó validación y prueba.",
+                  )}
+                </p>
+              </div>
+              <figure className="overlapPlot">
+                <figcaption>
+                  {t(
+                    "Lesões que atendem a cada critério",
+                    "Lesions meeting each criterion",
+                    "Lesiones que cumplen cada criterio",
+                  )}
+                </figcaption>
+                <p>
+                  {t(
+                    "A IA marcou parte de 48 das 66 lesões de referência. Em 11, a sobreposição atingiu pelo menos 50% do volume combinado dos dois contornos.",
+                    "Of 66 reference lesions, 48 overlapped a prediction. Only 11 met the 50% intersection over union threshold.",
+                    "De 66 lesiones de referencia, 48 coincidieron en alguna medida con la predicción. Solo 11 alcanzaron una superposición de al menos el 50% según la IoU.",
+                  )}
+                </p>
+                {thresholds.map(([label, n]) => (
+                  <div className="overlapRow" key={n}>
+                    <span>
+                      {idioma === "en" ? label.replace(",", ".") : label}
+                    </span>
+                    <b>{n} / 66</b>
+                    <div aria-hidden="true">
+                      <i style={{ width: (n / 66) * 100 + "%" }} />
+                    </div>
+                  </div>
+                ))}
+                <small>
+                  {t(
+                    "IoU é o volume em comum dividido pelo volume total da união. No primeiro critério, bastava um voxel em comum com uma previsão de pelo menos 20 voxels.",
+                    "IoU is the intersection volume divided by the union volume. The first criterion required one shared voxel with a predicted component of at least 20 voxels.",
+                    "IoU es el volumen de intersección dividido por el volumen de la unión. El primer criterio exigió un vóxel compartido con una predicción de al menos 20 vóxeles.",
+                  )}
+                </small>
+              </figure>
+            </div>
+            <div className="segFoot">
+              <h3 lang="en">
+                Beyond Global Dice: How Does Deep Learning Segmentation
+                Performance Vary on Prostate MRI?
+              </h3>
+              <div>
+                <p>
+                  {t(
+                    "Estudo retrospectivo de uma única instituição, sem teste externo. Todos os pacientes do teste de lesões tinham câncer clinicamente significativo. Os resultados não estimam o desempenho em pacientes sem a doença nem validam a plataforma para uso clínico.",
+                    "This retrospective, single-center study had no external test. All patients in the lesion test set had clinically significant cancer. The results do not estimate performance in patients without the disease or validate the platform for clinical use.",
+                    "Estudio retrospectivo de un único centro, sin prueba externa. Todos los pacientes de la prueba de lesiones tenían cáncer clínicamente significativo. Los resultados no estiman el rendimiento en pacientes sin la enfermedad ni validan la plataforma para uso clínico.",
+                  )}
+                </p>
+                <Link
+                  destino="https://doi.org/10.7937/TCIA.2020.A61IOC1A"
+                  externo
+                >
+                  {t(
+                    "Consultar a base de imagens",
+                    "View the dataset",
+                    "Consultar la base de imágenes",
+                  )}
+                </Link>
+              </div>
+            </div>
+          </>
+        ) : null}
+        <div className="researchLinks">
+          {!completo && (
+            <Link destino={url("evidence", "segmentacao")}>
+              {t(
+                "Explorar os resultados",
+                "Explore the results",
+                "Explorar los resultados",
+              )}
+            </Link>
+          )}
+          <button className="textlink contact" data-why="2">
+            {t(
+              "Falar com a equipe de pesquisa",
+              "Contact the research team",
+              "Contactar al equipo de investigación",
+            )}{" "}
+            <Icon id="away" />
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}

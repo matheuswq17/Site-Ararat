@@ -107,14 +107,54 @@ for (const route of ["/", "/pt", "/es"])
     "pauseMount",
     "mask",
     "slice",
+    "sliceTarget",
+    "segmentacao",
     "number",
   ])
     assert(pages.get(route).ids.includes(id));
 for (const route of ["/", "/pt", "/es"]) {
   const { html } = pages.get(route);
+  assert(html.includes('class="workScene"'));
+  assert(html.includes('#laudo"'));
+  assert(html.includes("einstein.png"));
   assert.match(html, /id="slice"[^>]*min="3"[^>]*max="15"/);
   assert(html.includes("https://doi.org/10.7937/K9TCIA.2017.MURS5CL"));
   assert(html.includes("https://creativecommons.org/licenses/by/3.0/"));
+}
+for (const route of ["/platform", "/pt/plataforma", "/es/plataforma"]) {
+  const { html, ids } = pages.get(route);
+  assert(ids.includes("laudo"));
+  assert.equal((html.match(/aria-controls="report[0-3]"/g) || []).length, 4);
+  for (const id of ["report0", "report1", "report2", "report3"])
+    assert(ids.includes(id));
+  assert.doesNotMatch(html, /ARARAT-03|41[.,]5 cm|35[.,]6 cm/);
+  if (ids.includes("video"))
+    assert.equal((html.match(/data-time="/g) || []).length, 5);
+}
+for (const route of ["/research", "/pt/pesquisa", "/es/investigacion"]) {
+  const { html, ids } = pages.get(route);
+  assert(ids.includes("segmentacao"));
+  for (const token of [
+    "Academic Radiology",
+    "UCLA",
+    "Hospital Israelita Albert Einstein",
+    "Prostate-MRI-US-Biopsy",
+  ])
+    assert(html.includes(token));
+  assert.equal((html.match(/class="overlapRow"/g) || []).length, 4);
+}
+for (const name of [
+  "series",
+  "glandula",
+  "foco-1",
+  "foco-2",
+  "mapas",
+  "sinais",
+]) {
+  const image = readFileSync("public/ararat/laudo/" + name + ".webp");
+  assert.equal(image.toString("ascii", 8, 16), "WEBPVP8 ");
+  const size = image.readUInt32LE(16);
+  assert.equal(image.length, 20 + size + (size % 2));
 }
 for (let n = 3; n <= 15; n++) {
   const frame = readFileSync(

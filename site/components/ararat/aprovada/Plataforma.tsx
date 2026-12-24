@@ -1,3 +1,4 @@
+import { Laudo } from "./Laudo";
 import type { Idioma } from "@/lib/ararat/conteudo";
 import {
   srcVideo,
@@ -16,17 +17,18 @@ import {
   dados,
 } from "./base";
 export function Plataforma({ idioma }: { idioma: Idioma }) {
-  const { db, t } = dados(idioma),
+  const { db, t, url } = dados(idioma),
     p = db.plataforma,
     v = p.video;
+  const hasVideo = videoDisponivel();
   const etapas = [
     [
       t("Receber", "Receive", "Recibir"),
       "Hub",
       t(
-        "O Hub recebe as séries DICOM por importação manual ou pasta monitorada e organiza os exames na fila.",
-        "Hub receives DICOM series via manual import or a watched folder and queues the exams.",
-        "Hub recibe las series DICOM por importación manual o carpeta supervisada y organiza los exámenes en la cola.",
+        "O Hub reúne as séries T2, ADC e DWI do exame de próstata e coloca o caso na fila de revisão.",
+        "Hub groups the T2, ADC and DWI series from the prostate MRI and adds the case to the review queue.",
+        "Hub agrupa las series T2, ADC y DWI de la RM de próstata y añade el caso a la cola de revisión.",
       ),
       "receber",
     ],
@@ -34,19 +36,19 @@ export function Plataforma({ idioma }: { idioma: Idioma }) {
       t("Preparar", "Prepare", "Preparar"),
       t("Hub e Model", "Hub and Model", "Hub y Model"),
       t(
-        "Enquanto o Hub prepara o caso, os modelos disponíveis geram as saídas que o radiologista vai revisar.",
-        "As Hub prepares the case, available models generate outputs for the radiologist to review.",
-        "Mientras Hub prepara el caso, los modelos disponibles generan resultados para que el radiólogo los revise.",
+        "Na série T2, o Model propõe os contornos da próstata e das zonas. O Hub sinaliza quando o exame está pronto para revisão.",
+        "Model outlines the prostate and its zones on T2. Hub signals when the exam is ready for review.",
+        "Model propone los contornos de la próstata y sus zonas en T2. Hub indica cuándo el estudio está listo para revisión.",
       ),
-      "receber",
+      "mascaras",
     ],
     [
       t("Revisar", "Review", "Revisar"),
       "Viewer",
       t(
-        "O radiologista compara as séries e pode confirmar, corrigir ou rejeitar cada saída.",
-        "The radiologist compares series and can confirm, correct or reject each output.",
-        "El radiólogo compara las series y puede confirmar, corregir o rechazar cada resultado.",
+        "O radiologista alterna entre o corte original e a imagem com os contornos. Pode confirmar, corrigir ou rejeitar cada marcação.",
+        "The radiologist switches between the original slice and the overlay and can confirm, edit or reject each annotation.",
+        "El radiólogo alterna entre el corte original y la imagen con contornos. Puede confirmar, corregir o rechazar cada marca.",
       ),
       "revisar",
     ],
@@ -54,12 +56,19 @@ export function Plataforma({ idioma }: { idioma: Idioma }) {
       t("Documentar", "Document", "Documentar"),
       "Viewer",
       t(
-        "O radiologista seleciona imagens-chave e medidas para o relatório e confere a prévia antes de exportar.",
-        "The radiologist selects key images and measurements for the report and checks the preview before exporting.",
-        "El radiólogo selecciona imágenes clave y medidas para el informe y revisa la vista previa antes de exportar.",
+        "O radiologista escolhe quais imagens e medidas do caso entram no relatório e confere a prévia antes de exportar.",
+        "The radiologist selects images and measurements for the report and checks the preview before exporting.",
+        "El radiólogo elige las imágenes y medidas del caso que se incluyen en el informe y revisa la vista previa antes de exportarlo.",
       ),
       "documentar",
     ],
+  ];
+  const capitulos = [
+    ["0:03", t("Fila do Hub", "Hub queue", "Cola de Hub")],
+    ["0:18", t("Preparo", "Processing", "Preparación")],
+    ["0:39", t("Séries e 3D", "Series and 3D", "Series y 3D")],
+    ["1:00", t("Lesões", "Lesions", "Lesiones")],
+    ["1:21", t("Relatório", "Report", "Informe")],
   ];
   const local = t(
     "Instalação local",
@@ -89,20 +98,80 @@ export function Plataforma({ idioma }: { idioma: Idioma }) {
           "Hub y Viewer · Simulación",
         )}
       >
-        <Link destino="#fluxo" tipo="btn">
+        {hasVideo && (
+          <Link destino="#video" tipo="btn">
+            {t("Ver o vídeo", "Watch video", "Ver el vídeo")} · {v.duracao}
+          </Link>
+        )}
+        <Link destino="#fluxo" tipo={hasVideo ? "textlink" : "btn"}>
           {t("Percorrer o fluxo", "Explore workflow", "Recorrer el flujo")}
-        </Link>
-        <Link destino="#adocao">
-          {t("Instalação", "Installation", "Instalación")}
         </Link>
       </Abertura>
       <Guia
         itens={[
           ["fluxo", t("Fluxo", "Workflow", "Flujo")],
           ["recursos", t("Recursos", "Features", "Funciones")],
+          ["laudo", t("Laudo", "Report", "Informe")],
           ["adocao", local],
         ]}
       />
+      {hasVideo && (
+        <section
+          className="wrap recording"
+          id="video"
+          aria-labelledby="filmTitle"
+        >
+          <div className="filmHead">
+            <h2 id="filmTitle">{v.titulo}</h2>
+            <span>
+              {v.rotulo} · {v.duracao}
+            </span>
+          </div>
+          <div className="film">
+            <video
+              controls
+              playsInline
+              preload="none"
+              aria-label={v.rotulo_video}
+              poster={srcVideo(video.quadroViewer + "1600.webp")}
+              data-portrait={srcVideo(video.vertical.capa)}
+            >
+              <source
+                media={"(max-width: " + video.verticalAte + "px)"}
+                src={srcVideo(video.vertical.arquivo)}
+                type="video/mp4"
+              />
+              <source
+                src={srcVideo(video.horizontal.arquivo)}
+                type="video/mp4"
+              />
+              {v.falha}
+            </video>
+            <div
+              className="chaptersVideo"
+              role="group"
+              aria-label={v.resumo_titulo}
+            >
+              {capitulos.map(([time, label]) => (
+                <button key={time} data-time={time}>
+                  <span>{time}</span> {label}
+                </button>
+              ))}
+            </div>
+            <p>{v.nota}</p>
+            <details className="filmLink">
+              <summary>{v.resumo_titulo}</summary>
+              <p>{v.lead}</p>
+              <p>{v.limite}</p>
+              {v.resumo.map(([tempo, x]) => (
+                <p key={tempo}>
+                  <b>{tempo}</b> {x}
+                </p>
+              ))}
+            </details>
+          </div>
+        </section>
+      )}
       <section className="light" id="fluxo">
         <div className="wrap space">
           <div className="tag">
@@ -120,9 +189,9 @@ export function Plataforma({ idioma }: { idioma: Idioma }) {
             )}
           >
             {t(
-              "Acompanhe a sequência ou escolha uma etapa para ver o que acontece com o exame.",
-              "Follow the sequence or select a stage to see what happens to the exam.",
-              "Siga la secuencia o elija una etapa para ver qué ocurre con el examen.",
+              "Acompanhe um exemplo ilustrativo de RM de próstata. Selecione uma etapa para pausar e explorar o caso.",
+              "Follow an illustrative prostate MRI case. Select a stage to pause and explore it.",
+              "Siga un ejemplo ilustrativo de RM de próstata. Seleccione una etapa para pausar y explorar el caso.",
             )}
           </Lead>
           <div className="stepTabs lift">
@@ -154,9 +223,9 @@ export function Plataforma({ idioma }: { idioma: Idioma }) {
               <div className="readout">
                 <small>
                   {t(
-                    "Exemplo ilustrativo",
-                    "Illustrative example",
-                    "Ejemplo ilustrativo",
+                    "Caso 01 · RM de próstata · Simulação",
+                    "Case 01 · Prostate MRI · Simulation",
+                    "Caso 01 · RM de próstata · Simulación",
                   )}
                 </small>
                 <Pausa id="stopFlow" idioma={idioma} />
@@ -170,56 +239,38 @@ export function Plataforma({ idioma }: { idioma: Idioma }) {
                   </div>
                   <h3>{n}</h3>
                   <p>{d}</p>
-                  <Link destino={"#" + k}>
-                    {t("Ver recursos", "View features", "Ver funciones")}
+                  <Link destino={k === "documentar" ? "#laudo" : "#" + k}>
+                    {k === "documentar"
+                      ? t(
+                          "Explorar o laudo",
+                          "Explore the report",
+                          "Explorar el informe",
+                        )
+                      : t("Ver recursos", "View features", "Ver funciones")}
                   </Link>
                 </div>
               ))}
             </div>
           </div>
-          {videoDisponivel() && (
-            <details className="filmLink" id="video">
-              <summary>
-                {t(
-                  "Ver a gravação original",
-                  "Watch the recording",
-                  "Ver la grabación original",
-                )}{" "}
-                · {v.duracao}
-              </summary>
-              <div className="film">
-                <p>{v.lead}</p>
-                <video
-                  controls
-                  playsInline
-                  preload="none"
-                  aria-label={v.rotulo_video}
-                  poster={srcVideo(video.horizontal.capa)}
-                >
-                  <source
-                    media={"(max-width: " + video.verticalAte + "px)"}
-                    src={srcVideo(video.vertical.arquivo)}
-                    type="video/mp4"
-                  />
-                  <source
-                    src={srcVideo(video.horizontal.arquivo)}
-                    type="video/mp4"
-                  />
-                  {v.falha}
-                </video>
-                <p>{v.nota}</p>
-                <p>{v.limite}</p>
-                <details>
-                  <summary>{v.resumo_titulo}</summary>
-                  {v.resumo.map(([tempo, x]) => (
-                    <p key={tempo}>
-                      <b>{tempo}</b> {x}
-                    </p>
-                  ))}
-                </details>
-              </div>
-            </details>
-          )}
+          <div className="caseLinks">
+            <Link destino={url("prostate", "cortes")}>
+              {t("Comparar as zonas", "Compare zones", "Comparar las zonas")}
+            </Link>
+            <Link destino={url("prostate", "componentes")}>
+              {t(
+                "Estágio de cada componente",
+                "Component status",
+                "Estado de cada componente",
+              )}
+            </Link>
+            <Link destino={url("evidence", "resumo")}>
+              {t(
+                "O que foi avaliado",
+                "What has been evaluated",
+                "Qué se ha evaluado",
+              )}
+            </Link>
+          </div>
         </div>
       </section>
       <section id="recursos" className="wrap space">
@@ -253,6 +304,7 @@ export function Plataforma({ idioma }: { idioma: Idioma }) {
           ))}
         </div>
       </section>
+      <Laudo idioma={idioma} />
       <section id="adocao" className="light">
         <div className="wrap space">
           <div className="tag">{local}</div>

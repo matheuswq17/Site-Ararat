@@ -71,6 +71,7 @@ export function Site({ idioma, pagina }: { idioma: Idioma; pagina: Rota }) {
     return (
       <>
         {alternates}
+        <Movimento idioma={idioma} pagina={pagina} />
         <main>
           <Contato idioma={idioma} />
         </main>
