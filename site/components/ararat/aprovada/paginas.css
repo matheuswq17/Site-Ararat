@@ -589,14 +589,15 @@ nav .current:after {
 }
 .portraitFrame {
   overflow: hidden;
-  max-height: 760px;
+  width: min(100%, 560px);
+  justify-self: center;
   border-radius: 8px;
   animation: rise 0.7s ease both;
 }
 .portraitFrame img {
   width: 100%;
   display: block;
-  filter: grayscale(1);
+  height: auto;
   animation: portrait 1.4s cubic-bezier(0.21, 0.7, 0.3, 1) both;
 }
 @keyframes portrait {
@@ -800,8 +801,7 @@ nav .current:after {
   }
   .portraitFrame {
     order: 2;
-    max-width: 440px;
-    width: 100%;
+    width: min(100%, 440px);
   }
 }
 @media (max-width: 560px) {
@@ -941,9 +941,6 @@ nav .current:after {
   }
   .profileText h1 {
     font-size: 42px;
-  }
-  .portraitFrame {
-    max-width: 100%;
   }
 }
 @media (max-width: 380px) {

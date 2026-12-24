@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Idioma } from "@/lib/ararat/conteudo";
 import { contato } from "@/lib/ararat/conteudo/contato";
 import { href } from "@/lib/ararat/rotas";
-import { CONTATOS, redes } from "./canais";
+import { destinatario, redes } from "./canais";
 import { relevo } from "./relevo";
 export function Redes() {
   return (
@@ -37,11 +37,12 @@ export function Contato({
   function mensagem(form: HTMLFormElement) {
     const values = new FormData(form),
       campo = (nome: string) => String(values.get(nome) || "").trim();
-    const assunto = campo("assunto"),
+    const chave = campo("assunto") as keyof typeof c.assuntos,
+      assunto = c.assuntos[chave],
       corpo = [campo("mensagem"), campo("nome"), campo("org"), campo("email")]
         .filter(Boolean)
         .join("\r\n");
-    return { dest: CONTATOS[Number(campo("para"))], assunto, corpo };
+    return { dest: destinatario(chave), assunto, corpo };
   }
   function preparar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -62,6 +63,7 @@ export function Contato({
       encodeURIComponent(corpo);
   }
   async function copiar(form: HTMLFormElement) {
+    if (!form.querySelector("select")?.reportValidity()) return;
     const { dest, assunto, corpo } = mensagem(form);
     const texto = [assunto, corpo].join("\r\n\r\n");
     try {
@@ -105,24 +107,6 @@ export function Contato({
           </div>
           <canvas ref={canvas} aria-hidden="true" />
           <div className="contacts">
-            <div className="linksDirect">
-              {CONTATOS.map((p) => (
-                <a
-                  key={p.tel}
-                  href={"https://wa.me/" + p.tel.slice(1)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={p.telVisivel}
-                >
-                  WhatsApp · {p.nome.split(" ")[0]} ↗
-                </a>
-              ))}
-            </div>
-            {CONTATOS.map((p) => (
-              <p key={p.email}>
-                <a href={"mailto:" + p.email}>{p.email}</a>
-              </p>
-            ))}
             <div className="network">
               <Redes />
             </div>
@@ -143,8 +127,10 @@ export function Contato({
               <label htmlFor="why">{c.assunto}</label>
               <select name="assunto" id="why" required defaultValue="">
                 <option value="">{c.escolha}</option>
-                {Object.values(c.assuntos).map((a) => (
-                  <option key={a}>{a}</option>
+                {Object.entries(c.assuntos).map(([chave, texto]) => (
+                  <option key={chave} value={chave}>
+                    {texto}
+                  </option>
                 ))}
               </select>
               <div className="row">
@@ -172,31 +158,15 @@ export function Contato({
                   />
                 </div>
               </div>
-              <div className="row">
-                <div>
-                  <label htmlFor="org">
-                    {c.instituicao} <span> · {c.opcional}</span>
-                  </label>
-                  <input
-                    id="org"
-                    name="org"
-                    autoComplete="organization"
-                    maxLength={125}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="para">
-                    {t("Destinatário", "Recipient", "Destinatario")}
-                  </label>
-                  <select id="para" name="para">
-                    {CONTATOS.map((p, i) => (
-                      <option key={p.email} value={i}>
-                        {p.nome}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
+              <label htmlFor="org">
+                {c.instituicao} <span> · {c.opcional}</span>
+              </label>
+              <input
+                id="org"
+                name="org"
+                autoComplete="organization"
+                maxLength={125}
+              />
               <label htmlFor="msg">
                 {c.mensagem} <span> · {c.opcional}</span>
               </label>

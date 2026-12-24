@@ -124,11 +124,20 @@ export function Empresa({ idioma }: { idioma: Idioma }) {
     </>
   );
 }
+const larguras: Record<string, number> = {
+  matheus: 746,
+  miguel: 880,
+  hartmann: 880,
+  rodrigo: 552,
+  victor: 304,
+};
+
 export function Pessoa({ idioma, id }: { idioma: Idioma; id: string }) {
   const { db, t, url } = dados(idioma),
     n = db.equipe.findIndex((p) => p[0] === id);
   if (n === -1) notFound();
   const [, nome, foto, cargo, bio] = db.equipe[n],
+    largura = larguras[id],
     next = db.equipe[(n + 1) % db.equipe.length];
   return (
     <>
@@ -145,8 +154,17 @@ export function Pessoa({ idioma, id }: { idioma: Idioma; id: string }) {
             <p key={v}>{v}</p>
           ))}
         </div>
-        <div className="portraitFrame">
-          <img alt={nome} src={"/ararat/time/" + foto} />
+        <div className="portraitFrame" style={{ maxWidth: largura }}>
+          <img
+            alt={nome}
+            width={largura}
+            height={largura ? Math.round(largura * 1.25) : undefined}
+            src={
+              largura
+                ? `/ararat/time/perfil-${id}-${largura}.webp`
+                : "/ararat/time/" + foto
+            }
+          />
         </div>
       </section>
       <section className="wrap nextBio">

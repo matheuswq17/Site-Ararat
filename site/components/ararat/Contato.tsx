@@ -1,4 +1,4 @@
-import { conteudo, type Idioma } from "@/lib/ararat/conteudo";
+import type { Idioma } from "@/lib/ararat/conteudo";
 import { contato } from "@/lib/ararat/conteudo/contato";
 import { CONTATOS } from "./Empresa";
 import { Seta } from "./base";
@@ -83,11 +83,10 @@ export function PaginaContato({ idioma }: { idioma: Idioma }) {
         <h1 id="ct-h1">{t.acao}.</h1>
         <p>{t.apoio}</p>
         <ul className="ct-canais">
-          {CONTATOS.map(({ nome, email, tel }) => (
+          {CONTATOS.map(({ nome, email }) => (
             <li key={email}>
               <h2>{nome}</h2>
               <a href={`mailto:${email}`}>{email}</a>
-              <a href={`https://wa.me/${tel.slice(1)}`}>WhatsApp<span className="sr"> {conteudo(idioma).contatoSec.whatsapp_de} {nome}</span></a>
             </li>
           ))}
         </ul>

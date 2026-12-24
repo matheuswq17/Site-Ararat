@@ -99,7 +99,6 @@ export function PaginaEmpresa({ idioma }: { idioma: Idioma }) {
             <div className="conversa-card">
               <p className="tr-rot">{Pr.conversa_rotulo}</p>
               <p><Lk className="link-seta" href="#contato-pessoas">{Pr.conversa_link}<Seta /></Lk></p>
-              <p className="cc-meios">{Pr.conversa_meios}</p>
             </div>
           </div>
           <div className="contato-corpo">
@@ -110,8 +109,6 @@ export function PaginaEmpresa({ idioma }: { idioma: Idioma }) {
                   <h3>{p.nome}</h3>
                   <ul>
                     <li><a href={`mailto:${p.email}`}>{p.email}</a></li>
-                    <li><a href={`tel:${p.tel}`}>{p.telVisivel}</a></li>
-                    <li><a href={`https://wa.me/${p.tel.slice(1)}`}>WhatsApp<span className="sr"> {c.contatoSec.whatsapp_de} {p.nome}</span></a></li>
                   </ul>
                 </div>
               ))}

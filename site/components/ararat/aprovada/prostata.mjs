@@ -6,6 +6,25 @@ const widths = [
 const depths = [
   0.58, 0.72, 0.84, 0.93, 0.98, 1, 1, 0.98, 0.94, 0.89, 0.81, 0.72, 0.59,
 ];
+const zones = [
+  0.57, 0.72, 0.84, 0.96, 0.97, 0.96, 0.9, 0.81, 0.68, 0.51, 0.32, 0.15, 0,
+];
+// Uso tangentes monotônicas para passar pelas 13 medidas sem ultrapassar os extremos.
+function measure(values, i) {
+  const k = Math.min(11, Math.floor(i)),
+    u = i - k;
+  function slope(j) {
+    if (j === 0) return values[1] - values[0];
+    if (j === 12) return values[12] - values[11];
+    const a = values[j] - values[j - 1],
+      b = values[j + 1] - values[j];
+    return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
+  }
+  return (
+    mix(values[k], values[k + 1], smooth(u)) +
+    u * (1 - u) * ((1 - u) * slope(k) - u * slope(k + 1))
+  );
+}
 const mix = (a, b, u) => a + (b - a) * u;
 const smooth = (x) => {
   const u = Math.max(0, Math.min(1, x));
@@ -19,6 +38,8 @@ const blue = "#91d9ff",
 function section(i) {
   const tip = smooth((i - 5) / 7),
     base = 1 - smooth(i / 6);
+  const w = measure(widths, i),
+    d = measure(depths, i);
   const outline = [
     [0, -176],
     [82, -166],
@@ -40,17 +61,14 @@ function section(i) {
     [-85, -165],
   ];
   const capsule = outline.map(([x, y], k) => [
-    (x * (1 + (0.047 * y) / 175) + 4 * Math.sin(0.31 * i + k * 1.7)) *
-      widths[i],
+    (x * (1 + (0.047 * y) / 175) + 4 * Math.sin(0.31 * i + k * 1.7)) * w,
     (y +
       (k === 9 ? tip * 17 - base * 14 : 0) +
       4 * Math.sin(k * 1.27 + 0.23 * i) -
       x * 0.016) *
-      depths[i],
+      d,
   ]);
-  const zoneScale = [
-    0.57, 0.72, 0.84, 0.96, 0.97, 0.96, 0.9, 0.81, 0.68, 0.51, 0.32, 0.15, 0,
-  ][i];
+  const zoneScale = measure(zones, i);
   const uy = 9 * base - 31 * tip - 5;
   const tx = zoneScale,
     ty = zoneScale * 0.94;
@@ -75,7 +93,7 @@ function section(i) {
     (x + Math.sin(0.45 * i + j) * 4) * tx,
     uy + (y + Math.sin(0.35 * i - j) * 3) * ty,
   ]);
-  return { capsule, transition, tx, ty, uy, base, tip };
+  return { w, d, capsule, transition, tx, ty, uy, base, tip };
 }
 
 function curve(points) {
@@ -113,10 +131,7 @@ function gradient(c, x, y, r, ...colors) {
   return g;
 }
 // Linhas de relevo acompanhando o contorno de cada região.
-function relief(c, points, x, y, count, phase, light) {
-  const path = curve(points);
-  c.save();
-  c.clip(path);
+function drawLines(c, points, x, y, count, phase, light) {
   for (let k = 1; k <= count; k++) {
     const u = k / count;
     const pts = points.map(([a, b], j) => {
@@ -129,21 +144,57 @@ function relief(c, points, x, y, count, phase, light) {
     const l = (0.16 + 0.6 * u + 0.24 * Math.sin(15 * u + phase)) * light;
     edge(c, curve(pts), "rgba(240,246,249," + l + ")", 0.82);
   }
-  c.restore();
 }
-function locator(c, i) {
+
+// Reaproveito as linhas de cada tecido. Os limites e as máscaras continuam vetoriais.
+const textures = new WeakMap();
+function relief(c, key, points, x, y, sx, sy, count, phase, light) {
+  if (!textures.has(c)) textures.set(c, new Map());
+  const cache = textures.get(c);
+  if (!cache.has(key)) {
+    const surface = document.createElement("canvas");
+    const rx =
+      Math.ceil(Math.max(...points.map(([a]) => Math.abs(a - x))) / sx) + 10;
+    const ry =
+      Math.ceil(Math.max(...points.map(([, b]) => Math.abs(b - y))) / sy) + 10;
+    surface.width = 4 * rx;
+    surface.height = 4 * ry;
+    const ctx = surface.getContext("2d");
+    ctx.scale(2, 2);
+    ctx.translate(rx, ry);
+    drawLines(
+      ctx,
+      points.map(([a, b]) => [(a - x) / sx, (b - y) / sy]),
+      0,
+      0,
+      count,
+      phase,
+      light,
+    );
+    cache.set(key, surface);
+  }
+  const image = cache.get(key);
+  const width = (image.width * sx) / 2,
+    height = (image.height * sy) / 2;
+  c.drawImage(image, x - width / 2, y - height / 2, width, height);
+}
+
+let levels;
+function locator(c, i, rim) {
+  levels ??= widths.map((_, k) => curve(section(k).capsule));
   c.save();
   c.translate(136, 480);
   c.rotate(-0.19);
-  for (let k = 0; k < 13; k++) {
+  function plane(path, k, selected) {
     c.save();
     c.translate(0, (k - 6) * 6.6);
     c.scale(0.225, 0.078);
-    const path = curve(section(k).capsule);
-    wash(c, path, k === i ? "#f5f7ffad" : "#10101121");
-    edge(c, path, k === i ? white : "#bbbbbb88", k === i ? 11 : 5);
+    wash(c, path, selected ? "#f5f7ffad" : "#10101121");
+    edge(c, path, selected ? white : "#bbbbbb88", selected ? 11 : 5);
     c.restore();
   }
+  levels.forEach((path, k) => plane(path, k, false));
+  plane(rim, i, true);
   c.restore();
 }
 function label(c, point, upper, title, color) {
@@ -151,8 +202,7 @@ function label(c, point, upper, title, color) {
     y = upper ? 158 : 540,
     elbow = upper ? 256 : 598;
   c.save();
-  c.shadowColor = "#080808";
-  c.shadowBlur = 6;
+
   c.lineJoin = "round";
   const line = new Path2D();
   line.moveTo(...point);
@@ -175,11 +225,9 @@ function label(c, point, upper, title, color) {
 }
 
 export function axial(c, i, mode, tr) {
-  const { capsule, transition, tx, ty, uy, base, tip } = section(i);
+  const { w, d, capsule, transition, tx, ty, uy, base, tip } = section(i);
   const rim = curve(capsule),
     tz = curve(transition);
-  const w = widths[i],
-    d = depths[i];
   const zones = mode === 2;
   c.save();
   c.translate(430, 311);
@@ -188,7 +236,7 @@ export function axial(c, i, mode, tr) {
     c.save();
     c.translate(0, 1.65 * k);
     c.scale(1 - k * 0.004, 1 - k * 0.005);
-    wash(c, rim, "#141618");
+    if (k === 11) wash(c, rim, "#141618");
     edge(c, rim, "rgba(206,214,219," + (0.32 - 0.024 * k) + ")", 1);
     c.restore();
   }
@@ -208,7 +256,7 @@ export function axial(c, i, mode, tr) {
   );
   c.save();
   c.clip(rim);
-  relief(c, capsule, 0, uy, Math.round(w * 64), i * 0.15, 0.58);
+  relief(c, "peripheral", capsule, 0, 0, w, d, 64, 0.9, 0.58);
   // A zona periférica envolve as faces posterior e laterais.
   const pz = new Path2D();
   const h = (75 + base * 57 - tip * 73) * d,
@@ -239,7 +287,7 @@ export function axial(c, i, mode, tr) {
     rim,
     gradient(c, 14, -30 * d, 204 * w, "#64676b", "#313538", "#17191b"),
   );
-  relief(c, capsule, 0, uy, Math.round(w * 53), i * 0.13, 0.42);
+  relief(c, "anterior", capsule, 0, 0, w, d, 53, 0.78, 0.42);
   if (i < 6) {
     const wedge = [
       [-143 * w, -24 * d],
@@ -252,8 +300,10 @@ export function axial(c, i, mode, tr) {
       [-91 * w, h],
     ];
     const cz = curve(wedge);
+    c.globalAlpha = smooth(6 - i);
+    c.clip(cz);
     wash(c, cz, "#35373a");
-    relief(c, wedge, 0, uy, 28, i * 0.22, 0.32);
+    relief(c, "central", wedge, 0, uy, w, h / 80, 28, 0.75, 0.32);
   }
   c.restore();
   c.save();
@@ -301,9 +351,10 @@ export function axial(c, i, mode, tr) {
       ]);
       const center = sign * 77 * tx,
         level = uy - 23 * ty;
+      const path = curve(lobe);
       wash(
         c,
-        curve(lobe),
+        path,
         gradient(
           c,
           center - 12 * tx,
@@ -315,15 +366,10 @@ export function axial(c, i, mode, tr) {
           "#121416",
         ),
       );
-      relief(
-        c,
-        lobe,
-        center,
-        level,
-        Math.max(9, Math.round(31 * tx)),
-        i * 0.13 + sign,
-        0.42,
-      );
+      c.save();
+      c.clip(path);
+      relief(c, sign, lobe, center, level, tx, ty, 31, 0.78 + sign, 0.42);
+      c.restore();
       for (let j = 0; j < 6; j++) {
         const a = j * 1.7 + 0.28 * i + sign,
           r = (13 + j * 3) * tx;
@@ -359,7 +405,9 @@ export function axial(c, i, mode, tr) {
     c.restore();
     edge(c, tz, zones ? sand : "#a8aaac99", zones ? 2.6 : 1.4);
   }
-  if (base > 0.03) {
+  if (base > 0) {
+    c.save();
+    c.globalAlpha = smooth(base / 0.08);
     for (const s of [-1, 1]) {
       const duct = new Path2D();
       duct.ellipse(
@@ -374,6 +422,7 @@ export function axial(c, i, mode, tr) {
       wash(c, duct, "#161819");
       edge(c, duct, "#aaaaaa", 1);
     }
+    c.restore();
   }
   const urethra = curve([
     [-10, uy - 5],
@@ -388,12 +437,11 @@ export function axial(c, i, mode, tr) {
   c.restore();
   if (mode === 1) {
     wash(c, rim, "#ebf5ff12");
-    c.shadowBlur = 10;
-    c.shadowColor = "#d1edffb0";
+    edge(c, rim, "#d1edff38", 8);
   }
   edge(c, rim, mode === 1 ? white : "#cccfd0", mode === 1 ? 3.6 : 1.5);
   c.restore();
-  locator(c, i);
+  locator(c, i, rim);
   if (mode === 1)
     label(
       c,
@@ -403,7 +451,9 @@ export function axial(c, i, mode, tr) {
       white,
     );
   if (zones) {
-    if (tx > 0)
+    if (tx > 0) {
+      c.save();
+      c.globalAlpha = smooth(tx / 0.14);
       label(
         c,
         [430 - 75 * tx, 311 + uy - 41 * ty],
@@ -411,6 +461,8 @@ export function axial(c, i, mode, tr) {
         tr("Zona de transição"),
         sand,
       );
+      c.restore();
+    }
     label(
       c,
       [430 + 130 * w, 311 + 0.52 * (h + 164 * d)],

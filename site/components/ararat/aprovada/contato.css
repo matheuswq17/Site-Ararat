@@ -275,45 +275,20 @@
   .formBody {
     min-width: 0;
   }
-  .formIntro .linksDirect {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px 22px;
-    font-size: 16px;
-    margin: 0;
-  }
-  .formIntro .linksDirect a {
-    background: #090909c9;
-    padding: 6px 8px;
-    border: 1px solid #ffffff44;
-    border-radius: 6px;
-  }
-  .formIntro .linksDirect a:hover {
-    border-color: white;
-  }
-  .formIntro .network {
-    margin-top: 18px;
-  }
   .formIntro .socialList {
     gap: 16px;
-  }
-  .formIntro .contacts {
-    margin: 0;
-  }
-  .formIntro .contacts p {
-    font-size: 15px;
-    margin: 10px 0;
   }
   .formIntro .contacts a:hover {
     text-decoration: underline;
   }
   .formIntro .contacts {
+    margin: 0;
     background: linear-gradient(transparent, #090909 55%);
     padding-top: 22px;
   }
   .formIntro canvas {
-    bottom: 15%;
-    height: 46%;
+    bottom: 7%;
+    height: 49%;
   }
   .formBody .prepare {
     display: flex;
@@ -336,13 +311,6 @@
     }
     .formIntro canvas {
       bottom: 22%;
-    }
-    .formIntro .linksDirect {
-      font-size: 14px;
-      gap: 8px;
-    }
-    .formIntro .contacts p {
-      margin: 4px 0;
     }
     .formIntro .socialList {
       font-size: 14px;

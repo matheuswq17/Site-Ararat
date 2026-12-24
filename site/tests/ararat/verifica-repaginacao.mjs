@@ -34,11 +34,20 @@ for (const route of Object.keys(manifest.routes).filter((p) =>
     /Simular envio|Simulate submission|Simular envío|\/privado\/|#p-/,
     route,
   );
+  assert.doesNotMatch(html, /wa\.me\/|whatsapp|href="tel:|name="para"/i, route);
+  for (const id of [
+    "plataforma",
+    "pesquisa",
+    "implantacao",
+    "tecnica",
+    "modelo",
+    "outro",
+  ])
+    assert(
+      html.includes('<option value="' + id + '">'),
+      route + " sem assunto " + id,
+    );
   for (const token of [
-    "wa.me/5511939011304",
-    "wa.me/5511953605911",
-    "matheus.xavier@araratdx.com",
-    "victor.ohannesian@araratdx.com",
     "instagram.com/ararat.dx/",
     "youtube.com/@araratdx",
     "linkedin.com/company/araratdx/",
@@ -83,7 +92,9 @@ for (const route of ["/", "/pt", "/es"]) {
 }
 for (let n = 3; n <= 15; n++) {
   const frame = readFileSync(
-    "public/ararat/home-aprovada/prostatex/t2-" + String(n).padStart(2, "0") + ".webp",
+    "public/ararat/home-aprovada/prostatex/t2-" +
+      String(n).padStart(2, "0") +
+      ".webp",
   );
   assert.equal(frame.toString("ascii", 8, 16), "WEBPVP8 ");
   // Aceito apenas um bloco VP8, sem EXIF, XMP ou dados extras.

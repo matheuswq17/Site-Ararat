@@ -1052,7 +1052,7 @@ export function montar(raiz, route, lang) {
     if (document.hidden || dialog.open) return;
     let o = best();
     if (!o || o.paused) return;
-    if (now - o.last > 32) {
+    if (now - o.last > (o.el.id === "sliceCanvas" ? 0 : 32)) {
       let dt = (now - o.last) * 0.001;
       o.t = (o.t + (dt > 0.9 ? 0 : Math.min(0.25, dt))) % o.length;
       o.last = now;
@@ -1107,6 +1107,7 @@ export function montar(raiz, route, lang) {
       const select = dialog.querySelector("#why");
       if (film?.open) film.querySelector("video")?.pause();
       select.selectedIndex = Number(button.dataset.why || 0);
+      select.dispatchEvent(new Event("input", { bubbles: true }));
       dialog.showModal();
       dialog.scrollTop = 0;
       $(".close").focus();
@@ -1542,13 +1543,14 @@ export function montar(raiz, route, lang) {
       c.restore();
     });
   }
-  function crossSection(c, n, mode) {
+  function crossSection(c, position, mode) {
+    const n = Math.round(position);
     loop(c, 860, 660, n, () => {
       corners(c, 59, 50, 742, 525, 17, "#777");
       const level = n < 4 ? "Base" : n < 9 ? "Terço médio" : "Ápice";
       text(c, tr("Vista axial") + "   /   " + tr(level), 88, 99, 23);
       text(c, pad(n + 1) + "  /  13", 772, 99, 23, "#ddd", 400, "right");
-      axial(c, n, mode, tr);
+      axial(c, position, mode, tr);
     });
   }
   function register(selector, id, len, first, draw, label, staticPos) {
@@ -1654,27 +1656,56 @@ export function montar(raiz, route, lang) {
       const canvas = ctxIn("#sliceCanvas"),
         range = $("#sliceRange"),
         labels = $$("[data-layer]");
-      let index = 6,
+      const count = $("#sliceCount"),
+        less = $("#less"),
+        more = $("#more"),
+        description = $("#layerText");
+      let position = 6,
         mode = 1,
-        prev = "";
+        phase = 0,
+        layerStart = 0,
+        firstLayer = 1;
+      let lastIndex = -1,
+        lastMode = -1,
+        pending = null;
+      function sizeCanvas() {
+        const el = canvas.canvas;
+        // Mantenho a proporção 43:33 sem desenhar a 1720 px em telas pequenas.
+        const units = Math.min(
+          24,
+          Math.max(14, Math.ceil((el.clientWidth * devicePixelRatio) / 43)),
+        );
+        if (el.width !== units * 43) {
+          el.width = units * 43;
+          el.height = units * 33;
+        }
+      }
+      sizeCanvas();
       function paint() {
-        if (prev === mode + "-" + index) return;
-        prev = mode + "-" + index;
-        crossSection(canvas, index, mode);
-        range.value = index + 1;
-        $("#sliceCount").value = pad(index + 1) + " / 13";
-        $("#less").disabled = index === 0;
-        $("#more").disabled = index === 12;
-        labels.forEach((b, i) => b.setAttribute("aria-pressed", i === mode));
+        crossSection(canvas, position, mode);
+        range.value = position + 1;
+        const index = Math.round(position);
+        if (index === lastIndex && mode === lastMode) return;
+        const value = pad(index + 1) + " / 13";
+        if (index !== lastIndex) {
+          count.value = value;
+          range.setAttribute("aria-valuetext", value);
+          less.disabled = index === 0;
+          more.disabled = index === 12;
+        }
+        if (lastMode !== mode)
+          labels.forEach((b, i) => b.setAttribute("aria-pressed", i === mode));
         const info =
           mode === 2 && index === 12
             ? labels[mode].dataset.apex
             : labels[mode].dataset.info;
-        $("#layerText").textContent = info;
+        if (description.textContent !== info) description.textContent = info;
         canvas.canvas.setAttribute(
           "aria-label",
-          tr("Corte") + " " + (index + 1) + " / 13 · " + info,
+          tr("Corte") + " " + value + " · " + info,
         );
+        lastMode = mode;
+        lastIndex = index;
       }
       const player = register(
         "#sliceCanvas",
@@ -1682,48 +1713,61 @@ export function montar(raiz, route, lang) {
         12,
         0,
         (t) => {
-          index = Math.round(6 + 6 * Math.sin(rad(t)));
-          mode = [1, 2, 0][Math.floor(t / 4) % 3];
+          position = 6 + 6 * Math.sin(rad(t) + phase);
+          const elapsed = (t - layerStart + 12) % 12;
+          mode = (firstLayer + Math.floor(elapsed / 4)) % 3;
           paint();
         },
         "sequência de cortes",
         0,
       );
-      function freeze() {
-        player.paused = true;
-        player.sync();
-      }
-      labels.forEach(
-        (b, i) =>
-          (b.onclick = () => {
-            freeze();
-            mode = i;
+      function select(next, layer = mode) {
+        if (!player.paused) {
+          player.paused = true;
+          player.sync();
+        }
+        // Ao retomar, parto do mesmo corte, no sentido do último movimento.
+        if (next !== position) {
+          const angle = Math.asin((next - 6) / 6);
+          phase = (next > position ? angle : pi - angle) - rad(player.t);
+          position = next;
+        }
+        firstLayer = mode = layer;
+        layerStart = player.t;
+        if (pending === null)
+          pending = requestAnimationFrame(() => {
+            pending = null;
             paint();
-          }),
-      );
-      range.oninput = () => {
-        freeze();
-        index = +range.value - 1;
-        paint();
-      };
-      $("#less").onclick = () => {
-        freeze();
-        index = Math.max(0, index - 1);
-        paint();
-      };
-      $("#more").onclick = () => {
-        freeze();
-        index = Math.min(12, index + 1);
-        paint();
-      };
-      document.fonts.ready.then(() => {
-        if (!fim.signal.aborted) crossSection(canvas, index, mode);
+          });
+      }
+      fim.signal.addEventListener("abort", () => {
+        if (pending !== null) cancelAnimationFrame(pending);
       });
-      const old = player.render;
-      player.render = (t) => {
-        if (player.paused) paint();
-        else old(t);
+      labels.forEach((b, i) => (b.onclick = () => select(position, i)));
+      const step = (delta) =>
+        select(Math.max(0, Math.min(12, Math.round(position) + delta)));
+      range.oninput = () => select(+range.value - 1);
+      range.onkeydown = (e) => {
+        const delta = {
+          ArrowRight: 1,
+          ArrowUp: 1,
+          ArrowLeft: -1,
+          ArrowDown: -1,
+          PageUp: 3,
+          PageDown: -3,
+          Home: -12,
+          End: 12,
+        }[e.key];
+        if (!delta) return;
+        e.preventDefault();
+        step(delta);
       };
+      less.onclick = () => step(-1);
+      more.onclick = () => step(1);
+      ouvir(window, "resize", () => {
+        sizeCanvas();
+        paint();
+      });
     }
     if (page === "evidencias") {
       const filters = $$("[data-filter]"),

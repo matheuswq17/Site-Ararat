@@ -407,6 +407,7 @@ export function Prostata({ idioma }: Props) {
                 type="range"
                 min="1"
                 max="13"
+                step="any"
                 defaultValue="7"
                 id="sliceRange"
               />
