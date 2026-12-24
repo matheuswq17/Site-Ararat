@@ -1,3 +1,36 @@
+# Site ARARAT • repaginação aprovada
+
+A página inicial e as páginas internas usam os componentes de `components/ararat/aprovada/`. O conteúdo aprovado da repaginação foi integrado sobre a base `699cd94`.
+
+A animação da home dura 15 segundos. O seletor do Viewer percorre os cortes 03 a 15 de uma série de 19. A pasta `public/ararat/home-aprovada/prostatex/` contém apenas os 13 recortes WebP e os créditos da coleção PROSTATEx. Preserve a atribuição e a licença no site e nos arquivos. A lesão, os contornos e a classificação são ilustrações. Nenhum resultado de inferência é exibido.
+
+## Abrir e testar
+
+No Windows, execute `site/Abrir-ARARAT.cmd` com Node.js 22 ou 24 e npm disponíveis. O script instala as dependências se preciso, gera o build, verifica os links e abre a home em português na primeira porta livre entre 3300 e 3310, somente no computador local. O primeiro uso precisa de internet para instalar os pacotes. Encerre com Ctrl+C.
+
+Em qualquer sistema, a partir de `site/`, execute `npm ci`, `npm run typecheck`, `npm run build`, `node tests/ararat/verifica-repaginacao.mjs` e `node scripts/abrir-local.mjs`. Com o servidor no ar, execute `node tests/ararat/verifica-exposicao.mjs http://127.0.0.1:3300 --publico --dist=.next` ajustando a porta se necessário.
+
+## Manutenção da versão aprovada
+
+O caminho base da tabela é `site/components/ararat/aprovada/`.
+
+| Área | Arquivo |
+|---|---|
+| Cabeçalho, rodapé, idiomas e navegação | `Site.tsx`, `base.tsx` |
+| Home e monitor | `Home.tsx`, `home.css`, `site/public/ararat/home-aprovada/monitor.png` |
+| Páginas internas | `Solucoes.tsx`, `Plataforma.tsx`, `Evidencias.tsx`, `Empresa.tsx`, `paginas.css` |
+| Contato, e-mails, WhatsApp e redes | `Contato.tsx`, `canais.ts`, `relevo.ts`, `contato.css` |
+| Animações e interações | `motor.mjs`, `Movimento.tsx`, `ajustes.css` |
+| Textos e idiomas | Chamadas a `t(pt, en, es)` nas páginas e registros em `site/lib/ararat/conteudo/` |
+
+O formulário monta a mensagem para o aplicativo de e-mail do visitante. A ação de copiar funciona como alternativa. O visitante confirma o envio no próprio aplicativo. O site não armazena as respostas. A equipe e os contatos podem ser alterados nos arquivos indicados acima.
+
+O vídeo autorizado é servido pela própria Plataforma. Os materiais privados continuam excluídos. O monitor é a ilustração do protótipo aprovado. Antes de publicar, confirme a liberação editorial dos materiais e os estágios das pesquisas com os responsáveis.
+
+## Referência da integração anterior
+
+As seções a seguir documentam o Atlas e as versões anteriores. Os testes com seletores específicos da antiga interface não são o teste de aceitação da composição atual. As rotas e a política de mídia continuam em `lib/ararat`.
+
 # Guia de edição — site ARARAT integrado (branch `portfolio-site-v1`)
 
 App Next.js em `site/`. A experiência nova ocupa `/` (inglês, principal), `/pt` e `/es`. As versões de comparação continuam em `/previa/…`.
@@ -123,9 +156,14 @@ App Next.js em `site/`. A experiência nova ocupa `/` (inglês, principal), `/pt
   `?editorial=candidato` (guardado na aba; `?editorial=atual` volta ao padrão). Dois momentos da Home: fio cobre e
   título do caso (sobe 8 px, 4 no celular); fio e título da evidência (só aparece). CSS puro (`@keyframes` em
   `site.css`, bloco "Entradas editoriais"); o módulo só marca `data-entrada` (espera/entra) num grupo ainda abaixo da
-  janela. Sem biblioteca. Os conectores do esquema ficam parados. Nada escondido por padrão; nunca na restauração,
+  janela. Sem biblioteca. O esquema tem animação própria (abaixo). Nada escondido por padrão; nunca na restauração,
   com âncora, pausa ou movimento reduzido; uma vez por aba; prazo de 1,5 s se o IntersectionObserver não responder.
   Conferido por `tests/ararat/verifica-entradas-editoriais.mjs`.
+- **Esquema "onde roda" (E14; `lib/ararat/cliente/esquema.ts`, `styles/ararat/esquema.css`):** na Home e na Plataforma, um
+  caso percorre origem → pasta → Hub → nuvem → Viewer → relatório, uma vez por aba e página, em 4,9 s. O CSS já traz o
+  esquema completo; o módulo só prepara a espera. Tempos em `JANELAS` e `ACENDE`; rótulo da volta em
+  `evidHome.saidas_rot`. Se um texto do esquema mudar de número de linhas, atualize as alturas do teste
+  `tests/ararat/verifica-esquema.mjs`.
 - **Montanha: poster OU canvas (19/10/2026):** `site.css` esconde o `picture` do poster com `data-montanha=canvas` e o
   `.hero-host` com `data-montanha=poster` (`visibility`, nunca `display:none`: a composição mede `.hero-arte`). O
   servidor entrega `poster`; `abertura.ts` marca `canvas` dois quadros depois de criar o módulo (o canvas já tem o

@@ -1,0 +1,5 @@
+Litjens, G., Debats, O., Barentsz, J., Karssemeijer, N., & Huisman, H. (2017). SPIE-AAPM PROSTATEx Challenge Data (Version 2) [dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/K9TCIA.2017.MURS5CL
+CC BY 3.0 — https://creativecommons.org/licenses/by/3.0/
+
+ARARAT cropped, resized and enhanced the contrast of 13 axial T2 slices for this demonstration.
+Outlines, the lesion and the PI-RADS score are fictional illustrations, not clinical findings.

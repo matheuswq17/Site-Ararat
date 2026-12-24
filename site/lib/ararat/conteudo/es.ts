@@ -13,7 +13,7 @@ export const es: Conteudo = {
   estagio: {
     validacao: "Validación externa en curso",
     desenv: "En desarrollo",
-    novo: "En perfeccionamiento",
+    novo: "En desarrollo",
     pesquisa: "Manuscrito de investigación en revisión final",
     publicado: "Estudio publicado",
     desenvolvido: "Desarrollado",
@@ -35,7 +35,7 @@ export const es: Conteudo = {
       "Cofundador y líder técnico",
       [
         "Ingeniero de software y responsable técnico del ecosistema ARARAT.",
-        "Lidera el desarrollo de Hub, Viewer, el pipeline de radiómica y la integración de los modelos de IA, transformando investigación en producto, con foco en la explicabilidad y la experiencia clínica.",
+        "Lidera el desarrollo de Hub, de Viewer y de la integración de los modelos de IA, transformando investigación en producto, con foco en la explicabilidad y la experiencia clínica.",
       ],
     ],
     [
@@ -80,6 +80,15 @@ export const es: Conteudo = {
       ],
     ],
   ],
+  demoHero: {
+    titulo: "Demostración esquemática",
+    corte: "RM ilustrativa",
+    model: "ARARAT Model",
+    viewer: "ARARAT Viewer",
+    revisao: "El radiólogo revisa, ajusta y decide.",
+    nota: "Ilustración del flujo · No es un examen ni un resultado.",
+    descricao: "ARARAT Model traza un contorno sobre un corte axial ilustrativo de RM. En ARARAT Viewer, el radiólogo revisa el contorno, hace ajustes y toma la decisión.",
+  },
   abertura: {
     h1: "IA para imagen médica, con revisión del radiólogo.",
     sub: "ARARAT desarrolla modelos de IA y software de revisión para imagen médica. El enfoque actual es la RM de próstata; la ecografía de tiroides está en desarrollo.",
@@ -103,7 +112,7 @@ export const es: Conteudo = {
       [
         "model",
         "ARARAT Model",
-        "Modelos de IA, cada uno con una tarea. En RM de próstata: segmentación de la glándula y de las zonas, localización de lesiones sospechosas y un clasificador PI-RADS en perfeccionamiento.",
+        "Modelos de IA, cada uno con una tarea. En RM de próstata: segmentación de la glándula y de las zonas, localización de lesiones sospechosas y clasificación por lesión en desarrollo.",
         "prostate",
       ],
       [
@@ -137,7 +146,7 @@ export const es: Conteudo = {
       glandula: "Delimita la próstata y da su volumen.",
       zonas: "Separa las zonas de transición y periférica.",
       lesoes: "Localiza y delimita áreas sospechosas para revisión.",
-      pirads: "Propondrá una categoría PI-RADS por lesión.",
+      pirads: "Clasificación por lesión en desarrollo.",
     },
     nao_mostrado: "No se muestra aquí",
     conceito: "Solo el concepto",
@@ -212,8 +221,8 @@ export const es: Conteudo = {
     comp_estado: {
       glandula: "Mostrado en este caso",
       zonas: "Mostrado en este caso",
-      lesoes: "Desarrollado · aún sin salida pública",
-      pirads: "Concepto · clasificador en perfeccionamiento",
+      lesoes: "Desarrollado · aparece en el video del flujo; sin resultados publicados",
+      pirads: "Concepto · en desarrollo",
     },
     validacao: "Hay una validación externa en curso en el frente de RM de próstata. El alcance por componente y el protocolo aún no se han publicado.",
     decisao: "La decisión clínica y el informe siguen siendo del radiólogo.",
@@ -241,8 +250,8 @@ export const es: Conteudo = {
     aqui: {
       glandula: "Se muestra: generado en Hub, revisado en Viewer",
       zonas: "Se muestra: generado en Hub, revisado en Viewer",
-      lesoes: "Aún sin salida pública",
-      pirads: "Aún sin salida: el clasificador está en perfeccionamiento",
+      lesoes: "Aparece en el video del flujo; sin resultados publicados",
+      pirads: "Aún sin salida: en desarrollo",
     },
     frente: [
       [
@@ -298,7 +307,7 @@ export const es: Conteudo = {
         img: null,
         nome: "Localización y segmentación de lesiones",
         texto: "Delimita lesiones sospechosas usando T2, ADC y difusión, para que el radiólogo confirme, ajuste o rechace cada una.",
-        vazio: "No se publica ninguna salida de lesión para este caso. Solo mostramos resultados que podemos documentar.",
+        vazio: "Esta página no muestra máscaras de lesión; la revisión de lesiones aparece en el video del flujo (1:00). Los resultados del componente aún no se han publicado.",
         entrada: "T2, ADC, DWI",
         saida: "Máscaras de lesión para revisión",
         estagio: "validacao",
@@ -306,13 +315,13 @@ export const es: Conteudo = {
       },
       {
         id: "pirads",
-        aba: "Categoría PI-RADS",
+        aba: "Clasificación por lesión",
         img: null,
-        nome: "Clasificación PI-RADS de lesiones",
-        texto: "Propondrá una categoría PI-RADS para cada lesión, como hallazgo revisable. Una primera versión está en perfeccionamiento; su método y sus salidas se publicarán cuando se confirmen.",
-        vazio: "No se muestra ninguna categoría: el clasificador aún no tiene salidas publicadas. PI-RADS es una categoría radiológica; no es el grado ISUP de la patología ni una puntuación de detección.",
+        nome: "Clasificación por lesión",
+        texto: "Clasificación por lesión en desarrollo, como hallazgo revisable. Su método y sus salidas se publicarán cuando se confirmen.",
+        vazio: "No se muestra ninguna clasificación: el componente aún no tiene salidas publicadas. PI-RADS es una categoría radiológica; no es el grado ISUP de la patología ni una puntuación de detección.",
         entrada: "Lesión y series de RM",
-        saida: "Categoría PI-RADS propuesta, revisable",
+        saida: "Clasificación por lesión, revisable",
         estagio: "novo",
         aqui: "Solo el concepto",
       },
@@ -331,7 +340,7 @@ export const es: Conteudo = {
     limites: [
       "Apoyo a la revisión del radiólogo, no un diagnóstico.",
       "Los resultados de un componente o estudio no se transfieren a otro.",
-      "La validación externa del frente se informa por componente; no es evidencia de un componente hasta que se publiquen sus propios resultados.",
+      "La validación externa multicéntrica del área de RM de próstata está en curso. El alcance y los resultados por componente aún no se han publicado.",
     ],
     frente: "Frente de próstata",
     midia_rotulo: "El mismo corte, dos vistas",
@@ -384,8 +393,8 @@ export const es: Conteudo = {
       },
       {
         id: "pirads",
-        nome: "Clasificación PI-RADS de lesiones",
-        tarefa: "Propondrá una categoría PI-RADS para cada lesión, como hallazgo revisable. Clasificador en perfeccionamiento; la integración y la disponibilidad se informarán tras su confirmación.",
+        nome: "Clasificación por lesión",
+        tarefa: "Clasificación por lesión en desarrollo, como hallazgo revisable. La integración y la disponibilidad se informarán tras su confirmación.",
         papel: "Define la categoría final.",
         estagio: "novo",
         mostrado: false,
@@ -405,8 +414,8 @@ export const es: Conteudo = {
     nesta_det: {
       glandula: "Salida real mostrada en esta página (caso público).",
       zonas: "Salida real mostrada en esta página (caso público).",
-      lesoes: "Aún sin salida mostrada: se publicará con permiso y una descripción confirmada de lo que representa.",
-      pirads: "Una primera versión está en perfeccionamiento; su método y sus salidas se publicarán cuando se confirmen.",
+      lesoes: "La revisión de lesiones aparece en el video del flujo (1:00), en un caso público. Los resultados del componente aún no se han publicado; esta página no muestra máscaras de lesión.",
+      pirads: "En desarrollo; su método y sus salidas se publicarán cuando se confirmen.",
     },
     pesquisa: {
       rotulo: "Investigación en curso",
@@ -430,20 +439,21 @@ export const es: Conteudo = {
   solucoes: {
     titulo: "Frentes clínicos, cada uno con su etapa.",
     lead: "ARARAT Model se organiza por frente clínico, cada uno con su etapa. El frente actual es la resonancia magnética de próstata; la ecografía de tiroides está en desarrollo.",
-    ver: "Ver solución",
+    ver_prostata: "Ver componentes de la RM de próstata",
+    ver_tireoide: "Ecografía de tiroides en desarrollo",
     pagina_tireoide: "Página de tiroides (mantenida para revisión)",
   },
   plataforma: {
     video: {
       rotulo: "Demostración en video",
       titulo: "Hub y Viewer en acción",
-      lead: "Conozca el recorrido entre la organización de los casos en Hub y la revisión en Viewer, en grabaciones reales de casos públicos.",
+      lead: "Vea cómo pasan los casos de Hub a la revisión en Viewer. La interfaz está en portugués. El video tiene música instrumental, sin narración. Consulte el resumen con marcas de tiempo en «Qué muestra el video», más abajo.",
       atalho: "Hub y Viewer en acción",
       chamada: "Vea Hub y Viewer en acción",
       reproduzir: "Reproducir el video",
       duracao: "1 min 55 s",
       rotulo_video: "Video: Hub y Viewer en acción",
-      nota: "Grabaciones reales de ARARAT Hub y ARARAT Viewer en casos públicos y desidentificados de la colección ProstateX (TCIA). Datos ilustrativos; los tramos acelerados se indican en pantalla. Los textos en pantalla están en portugués. Música instrumental, sin narración.",
+      nota: "Grabaciones reales de ARARAT Hub y ARARAT Viewer en casos públicos y desidentificados de la colección ProstateX (TCIA). Datos ilustrativos. Los tramos acelerados se indican en pantalla.",
       limite: "El video muestra el software en uso. No indica validación clínica ni disponibilidad de los componentes, que siguen las etapas informadas en RM de próstata y en Evidencia.",
       falha: "El video no se cargó. El resumen siguiente describe lo que muestra.",
       resumo_titulo: "Qué muestra el video",
@@ -461,7 +471,7 @@ export const es: Conteudo = {
       ],
     },
     titulo: "Hub prepara. Viewer revisa. El radiólogo decide.",
-    lead: "ARARAT Hub y ARARAT Viewer se instalan localmente y trabajan juntos en la preparación y la revisión de los estudios: Hub recibe y prepara los casos y mantiene la cola; Viewer es donde el radiólogo revisa las salidas de los modelos, mide y documenta.",
+    lead: "ARARAT Hub y ARARAT Viewer se instalan en un computador Windows o Mac de la institución y trabajan juntos en la preparación y la revisión de los estudios: Hub recibe y prepara los casos y mantiene la cola; Viewer es donde el radiólogo revisa las salidas de los modelos, mide y documenta. Hoy, el procesamiento de los modelos se ejecuta en un servidor en la nube; está previsto un servidor dentro de la institución.",
     grupos: [
       {
         id: "receber",
@@ -540,7 +550,7 @@ export const es: Conteudo = {
     adocao: [
       [
         "Instalación local",
-        "Hub y Viewer funcionan en Windows dentro de la institución, en CPU o GPU NVIDIA, con concurrencia configurable.",
+        "Hub y Viewer se instalan en un computador Windows o Mac de la institución. Hoy, el procesamiento de los modelos se ejecuta en un servidor en la nube; está previsto un servidor dentro de la institución.",
       ],
       [
         "Junto a su PACS",
@@ -559,13 +569,13 @@ export const es: Conteudo = {
     topo_demo_nota: "Siete pasos sobre capturas reales · unos dos minutos · nada avanza solo",
     radiologista_rotulo: "Para radiólogos",
     radiologista: "Cómo entra en la lectura: Hub prepara cada caso; en Viewer usted navega, compara, revisa las salidas de los modelos, mide y documenta.",
-    adocao_lead: "Hub y Viewer funcionan localmente, dentro de la institución. Esto es lo que se puede afirmar hoy sobre requisitos y configuración.",
+    adocao_lead: "Hub y Viewer se instalan en la institución; el procesamiento de los modelos se ejecuta hoy en la nube. Esto es lo que se puede afirmar hoy sobre requisitos y configuración.",
     adocao_cols: [
       [
         "Requisitos",
         [
-          "Computador Windows dentro de la institución",
-          "CPU o GPU NVIDIA; concurrencia configurable",
+          "Computador Windows o Mac de la institución",
+          "Procesamiento de los modelos en un servidor en la nube; servidor en la institución previsto",
           "Series DICOM; Viewer también abre NIfTI",
         ],
       ],
@@ -620,8 +630,8 @@ export const es: Conteudo = {
         "Una categoría o un diagnóstico",
       ],
       [
-        "Clasificación PI-RADS",
-        "¿Qué categoría PI-RADS corresponde a cada lesión?",
+        "Clasificación por lesión",
+        "¿Clasifica cada lesión?",
         ["novo"],
         "Resultados: ninguno publicado aún",
       ],
@@ -655,7 +665,7 @@ export const es: Conteudo = {
     ],
     pub_rotulo: "Estudio publicado",
     pub_pergunta: "¿La radiómica de T2 con aprendizaje automático distingue ISUP < 3 de ISUP ≥ 3 en lesiones con cáncer de próstata confirmado por biopsia?",
-    pub_limite: "Evaluación interna con datos públicos (PROSTATEx). Es una tarea de investigación separada: no valida el clasificador PI-RADS, los componentes de segmentación ni la plataforma.",
+    pub_limite: "Evaluación interna con datos públicos (PROSTATEx). Es una tarea de investigación separada: no valida la clasificación por lesión, los componentes de segmentación ni la plataforma.",
     ext_titulo: "Validación externa en curso",
     ext_texto: "El frente de próstata se está evaluando fuera de los datos de desarrollo. Los componentes, el protocolo y los resultados se informarán por separado; hasta entonces, esta evaluación no es evidencia de ningún componente específico.",
     seg_titulo: "Investigación de segmentación",
@@ -672,7 +682,7 @@ export const es: Conteudo = {
           "Colección pública PROSTATEx (TCIA).",
           "Evaluación interna.",
           "Publicado: Clinical Radiology, 2026.",
-          "Investigación de clasificación ISUP; no valida los modelos actuales de segmentación ni de clasificación PI-RADS.",
+          "Investigación de clasificación ISUP; no valida los modelos actuales de segmentación ni de clasificación por lesión.",
           "Detección o la plataforma.",
         ],
       },
@@ -686,7 +696,7 @@ export const es: Conteudo = {
           "Datos públicos desidentificados.",
           "Prueba interna reservada.",
           "Manuscrito en revisión final; aún no publicado.",
-          "Segmentación de la glándula y de lesiones; no evalúa las zonas ni la clasificación PI-RADS.",
+          "Segmentación de la glándula y de lesiones; no evalúa las zonas ni la clasificación por lesión.",
           "Beneficio clínico, precisión diagnóstica o una categoría.",
         ],
       },
@@ -715,8 +725,12 @@ export const es: Conteudo = {
     fichas_lead: "Cada tarea tiene su pregunta y su etapa. La evidencia de una no se extiende a otra.",
     tireoide_res: "El alcance, los datos y los resultados se publicarán cuando se confirmen.",
     ad_titulo: "Instalación local",
-    ad_lead: "Hub y Viewer funcionan dentro de la institución. El esquema muestra solo lo documentado hoy.",
-    inst: "Dentro de la institución · Windows · CPU o GPU NVIDIA",
+    ad_lead: "Hub y Viewer se instalan en un computador de la institución; el procesamiento de los modelos se ejecuta hoy en un servidor en la nube. El esquema muestra solo lo documentado hoy.",
+    inst: "Computador de la institución · Windows o Mac",
+    nuvem_rot: "Servidor en la nube · hoy",
+    nuvem_no: ["Procesamiento de los modelos", "Hoy, el procesamiento de los modelos se ejecuta en un servidor en la nube."],
+    saidas_rot: "máscaras y salidas",
+    plano: "Previsto: un servidor dentro de la institución. No forma parte del flujo actual.",
     nos: [
       [
         "pacs",
@@ -744,7 +758,7 @@ export const es: Conteudo = {
     conf_titulo: "Quién hace el trabajo",
     equipe_titulo: "Quién hace el trabajo",
     contato_titulo: "Contacto",
-    pub_limite_curto: "Evaluación interna en datos públicos (PROSTATEx). Tarea de investigación separada: no valida el clasificador PI-RADS, los componentes de segmentación ni la plataforma.",
+    pub_limite_curto: "Evaluación interna en datos públicos (PROSTATEx). Tarea de investigación separada: no valida la clasificación por lesión, los componentes de segmentación ni la plataforma.",
     pub_link: "Toda la investigación, tarea por tarea",
     ad_limite: "No afirmamos conexión automática con el PACS. El reparto de responsabilidades y soporte, la disponibilidad y la información regulatoria aún no se han publicado.",
     ad_link: "Requisitos, qué acordar y qué falta publicar",
@@ -771,15 +785,15 @@ export const es: Conteudo = {
       tarefa: "Localización y segmentación de lesiones",
       estagio: "pesquisa",
       pergunta: "¿Delimita lesiones sospechosas?",
-      hoje: "El mismo manuscrito de investigación, en revisión final; aún no publicado. Este sitio no muestra salida de lesiones.",
+      hoje: "El mismo manuscrito de investigación, en revisión final; aún no publicado. La revisión de lesiones aparece en el video del flujo (1:00), en un caso público.",
       nao: "Una categoría o un diagnóstico",
     },
     {
       id: "pirads",
-      tarefa: "Clasificación PI-RADS",
+      tarefa: "Clasificación por lesión",
       estagio: "novo",
-      pergunta: "¿Qué categoría PI-RADS corresponde a cada lesión?",
-      hoje: "Primera versión entrenada y en perfeccionamiento; sin resultados publicados.",
+      pergunta: "¿Clasifica cada lesión?",
+      hoje: "En desarrollo; sin resultados publicados.",
       nao: null,
     },
     {
@@ -814,7 +828,8 @@ export const es: Conteudo = {
     titulo: "Una empresa de IA para imagen médica.",
     lead: "ARARAT lleva la IA para imagen al lugar donde el radiólogo ya trabaja: modelos que hacen, cada uno, una tarea clínica, y un software donde toda salida puede revisarse, corregirse o rechazarse.",
     equipe: "Equipo",
-    nota: "Funciones y currículos informados por el equipo. Las instituciones citadas forman parte de la trayectoria de cada integrante y no indican asociación, patrocinio ni respaldo a ARARAT.",
+    nota: "El equipo facilitó las funciones y los currículos. La sola mención de una institución en la biografía de un integrante no implica colaboración, patrocinio ni respaldo a ARARAT.",
+    parceriaPesquisa: "ARARAT mantiene una colaboración de investigación con el Hospital Israelita Einstein.",
     bio: "Biografía",
     bio_abrir: "Leer biografía",
     fechar: "Cerrar",
@@ -849,7 +864,7 @@ export const es: Conteudo = {
       [
         "platform",
         "Software de revisión",
-        "ARARAT Hub organiza y prepara los casos; ARARAT Viewer es donde el radiólogo revisa las salidas de los modelos, mide y documenta. Ambos funcionan localmente, dentro de la institución.",
+        "ARARAT Hub organiza y prepara los casos; ARARAT Viewer es donde el radiólogo revisa las salidas de los modelos, mide y documenta. Ambos se instalan en un computador de la institución; el procesamiento de los modelos se ejecuta hoy en la nube.",
         "Plataforma",
       ],
       [
@@ -874,7 +889,7 @@ export const es: Conteudo = {
       {
         p: 0.13,
         titulo: "La cola de Hub",
-        texto: "Los estudios llegan a ARARAT Hub y se preparan localmente. Al terminar la preparación, el caso queda listo para la revisión.",
+        texto: "Los estudios llegan a ARARAT Hub, instalado en la institución; el procesamiento de los modelos se ejecuta hoy en un servidor en la nube. Al terminar la preparación, el caso queda listo para la revisión.",
         aviso: "Capturas reales de ARARAT Hub y Viewer · caso público ProstateX-0067.",
         detalhe: "Caso público y desidentificado de la colección PROSTATEx (TCIA, CC BY 3.0), mostrado y recortado en ARARAT Hub y Viewer. Interfaz en portugués.",
         imagens: [
@@ -1058,7 +1073,7 @@ export const es: Conteudo = {
         "platform",
         "#adocao",
         "Gestores hospitalarios",
-        "Cómo evaluar e instalar: instalación local, cómo llegan los estudios, qué se configura en el sitio.",
+        "Cómo evaluar e instalar: instalación local de Hub y Viewer, procesamiento en la nube, cómo llegan los estudios.",
       ],
       [
         "evidence",
@@ -1078,8 +1093,8 @@ export const es: Conteudo = {
       "Frentes clínicos de ARARAT Model: resonancia magnética de próstata, con componentes en etapas distintas, y ecografía de tiroides, en desarrollo.",
     ],
     prostate: [
-      "IA para RM de próstata: segmentación, lesiones y PI-RADS | ARARAT",
-      "Segmentación prostática, localización de lesiones y clasificador PI-RADS en perfeccionamiento en RM de próstata; validación externa en curso.",
+      "IA para RM de próstata: segmentación y lesiones | ARARAT",
+      "Segmentación prostática, localización de lesiones y clasificación por lesión en desarrollo en RM de próstata; validación externa en curso.",
     ],
     thyroid: [
       "Ecografía de tiroides | ARARAT",
@@ -1087,7 +1102,7 @@ export const es: Conteudo = {
     ],
     platform: [
       "Hub y Viewer: preparación y revisión del caso | ARARAT",
-      "Cómo ARARAT Hub prepara los estudios y cómo ARARAT Viewer apoya la revisión por el radiólogo: navegación, máscaras, medidas, documentación e instalación local.",
+      "Cómo ARARAT Hub prepara los estudios y cómo ARARAT Viewer apoya la revisión por el radiólogo: navegación, máscaras, medidas, documentación, instalación local y procesamiento en la nube.",
     ],
     evidence: [
       "Investigación y evidencia en RM de próstata | ARARAT",
@@ -1101,7 +1116,8 @@ export const es: Conteudo = {
   contato: "Contacto",
   contatoSec: {
     titulo: "Contacto",
-    texto: "Nuestro canal institucional de contacto se está preparando y se indicará aquí. Este sitio no envía ni recibe mensajes.",
+    texto: "Agendar una conversación o una demostración del software",
+    whatsapp_de: "de",
   },
   menu: "Menú",
   pular: "Saltar al contenido",
@@ -1111,6 +1127,7 @@ export const es: Conteudo = {
     aviso: "Imágenes: colección PROSTATEx (TCIA), CC BY 3.0, mostradas y recortadas en ARARAT Hub y Viewer. Las salidas las revisa el radiólogo, a quien corresponde la decisión clínica.",
     // variante sem capturas: nenhuma imagem PROSTATEx é exibida; fica só a frase sobre a revisão (mesmo texto aprovado)
     avisoSemImagens: "Las salidas las revisa el radiólogo, a quien corresponde la decisión clínica.",
+    regulatorio: "En validación científica · Sin certificación regulatoria · No disponible para uso clínico",
   },
   fechar: "Cerrar",
   extra: {
@@ -1124,7 +1141,7 @@ export const es: Conteudo = {
     verPlataforma: "Ver la plataforma",
     retratoDe: "Retrato de ",
     estudos: "Estudios",
-    piradsClassificacao: "Clasificación PI-RADS",
+    piradsClassificacao: "Clasificación por lesión",
     comoHubViewer: "Cómo pasa el caso de Hub a Viewer",
     metricasReais: "Métricas reales de ProstateX-0067.",
     soPrevia: "Solo la vista previa: no es un informe emitido ni firmado.",
@@ -1175,5 +1192,37 @@ export const es: Conteudo = {
     prostata_lead: "ARARAT Model reúne cuatro componentes para RM de próstata, cada uno con tarea y etapa propias. Los modelos de segmentación de la glándula y de localización de lesiones fueron desarrollados por el equipo. El flujo está pensado para que toda salida llegue a la revisión del radiólogo en ARARAT Viewer.",
     urologia_texto: "El radiólogo revisa las salidas de los modelos en Viewer y prepara el informe, con imágenes clave y las medidas que registró.",
     ver_documentar: "Cómo documenta Viewer, en la Plataforma",
+  },
+  /** Propuestas visuales del Figma "ARARAT — Home | Rascunho" (23/12/2026): rótulos cortos de tarjetas y esquemas. */
+  propostas: {
+    trilha_rotulo: "De la imagen a la revisión",
+    trilha: ["RM de próstata", "ARARAT Model", "ARARAT Viewer", "Revisión del radiólogo"],
+    esquema: "Esquema",
+    esquema_alt: "Ilustración esquemática de cortes de la próstata; no es una imagen de examen ni una salida de modelo.",
+    relatorio_rotulo: "El informe es del radiólogo",
+    frentes_rotulo: "Dos frentes · etapas distintas",
+    a_confirmar: "Integración y disponibilidad por confirmar",
+    hero_rotulo: "Del Hub al radiólogo",
+    hero_fluxo: [["Hub", "Recibe y prepara"], ["Viewer", "Revisa y documenta"], ["Radiólogo", "Decide y firma"]],
+    hero_nuvem: "Modelos procesados en la nube",
+    adocao_rotulo: "Flujo actual · del origen a la revisión",
+    adocao: [["Origen", "DICOM / PACS", "Carpeta o importación"], ["Hub", "Lee y prepara", "Cola de revisión"], ["Viewer", "Revisión y medidas", "Documentación"], ["Radiólogo", "Decisión e informe", "PDF · NIfTI · JSON"]],
+    adocao_nota: ["Modelos: nube hoy", "Servidor en la institución: planificado"],
+    tarefa_rotulo: "Por tarea",
+    tarefa_fluxo: ["Pregunta", "Evidencia actual", "Límite"],
+    leitura_rotulo: "Lectura rápida",
+    leitura: [
+      ["¿Qué se publicó?", "Un estudio de clasificación ISUP por radiómica en T2, con evaluación interna en la colección pública PROSTATEx."],
+      ["¿Cuál es el límite?", "El estudio no valida la plataforma, la clasificación por lesión ni las segmentaciones. ISUP es un grado de la patología; PI-RADS es una categoría radiológica."],
+      ["¿Qué sigue en curso?", "La validación externa del frente de RM de próstata. El manuscrito de segmentación está en revisión final, aún no publicado."],
+    ],
+    leitura_artigo: "Leer el artículo",
+    leitura_nota: "La evidencia de una tarea no valida otra ni la plataforma.",
+    leitura_link: "Ver la evidencia por tarea",
+    equipe_rotulo: "Equipo multidisciplinario",
+    equipe_areas: ["Imagen", "Software", "Investigación"],
+    conversa_rotulo: "Conversación o demostración",
+    conversa_link: "Elija un contacto",
+    conversa_meios: "Correo · Teléfono · WhatsApp",
   },
 };

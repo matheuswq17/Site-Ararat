@@ -1,8 +1,7 @@
-import { Moldura } from "@/components/ararat/Estrutura";
-import { PaginaProstata } from "@/components/ararat/Solucoes";
+import { Site } from "@/components/ararat/aprovada/Site";
 import { metadados } from "@/lib/ararat/metadados";
 
 export const metadata = metadados("prostate", "es");
 export default function Pagina() {
-  return <Moldura idioma="es" pagina="prostate" modulos={["prostata"]}><PaginaProstata idioma="es" /></Moldura>;
+  return <Site idioma="es" pagina="prostate" />;
 }

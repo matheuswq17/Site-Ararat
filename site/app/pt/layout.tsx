@@ -1,20 +1,10 @@
 import type { ReactNode } from "react";
-import "@/styles/ararat/site.css";
-import "@/styles/ararat/integracao.css";
-import "@/styles/ararat/transicoes.css";
-import { CabecaArarat } from "@/components/ararat/Cabeca";
-import { REVISAO_PRIVADA, TRANSICOES } from "@/lib/ararat/ambiente";
+import "@/components/ararat/aprovada/home.css";
+import "@/components/ararat/aprovada/paginas.css";
+import "@/components/ararat/aprovada/contato.css";
+import "@/components/ararat/aprovada/ajustes.css";
 import { viewportArarat } from "@/lib/ararat/metadados";
-
-/** Layout raiz do site ARARAT em pt-BR (um por idioma: <html lang> estático, páginas estáticas). Navegar para as
- *  rotas preservadas de /previa, que têm outro layout raiz, recarrega a página — os estilos não se misturam. */
-export const viewport = viewportArarat;
-
+export const viewport = { ...viewportArarat, themeColor: "#090909" };
 export default function Layout({ children }: { children: ReactNode }) {
-  return (
-    <html lang="pt-BR" data-revisao={REVISAO_PRIVADA ? "1" : undefined} data-transicao={TRANSICOES ? "candidata" : undefined} suppressHydrationWarning>
-      <head><CabecaArarat /></head>
-      <body className="atlas">{children}</body>
-    </html>
-  );
+ return <html lang="pt-BR"><head><link rel="preload" href="/ararat/fontes/SourceSans3-latin-wght.woff2" as="font" type="font/woff2" crossOrigin="" /></head><body id="topo">{children}</body></html>;
 }

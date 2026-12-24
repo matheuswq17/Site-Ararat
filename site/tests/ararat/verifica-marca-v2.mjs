@@ -19,7 +19,8 @@ try {
   for(const rota of rotas){
    await p.goto(base+rota,{waitUntil:'load'}); await p.evaluate(()=>document.fonts.ready);
    await p.waitForFunction(()=>[...document.querySelectorAll('.cab img,.rodape img,.cap-logo,.plat-produtos img')].every(i=>i.complete&&i.naturalWidth>0));
-   if(['/pt','/','/es'].includes(rota))await p.waitForFunction(()=>document.querySelector('[data-hero]')?.hasAttribute('data-composta'));
+   // hero com a montanha (versões anteriores) espera a composição; o hero com a demonstração esquemática não compõe nada
+   if(['/pt','/','/es'].includes(rota))await p.waitForFunction(()=>{const h=document.querySelector('[data-hero]');return !h||!h.hasAttribute('data-montanha')||h.hasAttribute('data-composta')});
    const x=await p.evaluate(()=>{
     const r=e=>{const b=e.getBoundingClientRect();return [b.x,b.y+scrollY,b.width,b.height]};
     const imgs=[...document.querySelectorAll('.cab img,.rodape img,.cap-logo,.plat-produtos img')];

@@ -6,6 +6,8 @@ import { href } from "@/lib/ararat/rotas";
 import { comCapturas, DEMO_ASSETS, demoDisponivel, exibivel, PACOTES, srcVideo, VIDEO_DEMO, videoDisponivel } from "@/lib/ararat/midia";
 import { AvisoP, BotaoPausa, ImgCaptura, LinkOriginal, Quadro, Seta, Lk } from "./base";
 import type { ArquivoCaptura } from "@/lib/ararat/midia";
+import { EsquemaOndeRoda } from "./Home";
+import { TrilhaHorizontal, TrilhaVertical } from "./Trilhas";
 
 /** Legenda de uma figura: some na variante pública quando repetiria a descrição textual da captura. */
 function Leg({ arquivo, alt, children }: { arquivo: ArquivoCaptura; alt: string; children: ReactNode }) {
@@ -129,7 +131,7 @@ function Tarefa({ g, children, classe }: { g: Grupo; idioma: Idioma; children?: 
 
 /** Topo da Plataforma (comum às duas composições). */
 function TopoPlataforma({ idioma, children }: { idioma: Idioma; children?: ReactNode }) {
-  const c = conteudo(idioma), Pl = c.plataforma;
+  const c = conteudo(idioma), Pl = c.plataforma, V = Pl.video;
   return (
     <section className="sec escura topo-pag plat-topo topo-com-fundo" aria-labelledby="pl-h1">
       <FundoVideo idioma={idioma} />
@@ -139,7 +141,13 @@ function TopoPlataforma({ idioma, children }: { idioma: Idioma; children?: React
           <div className="plat-topo-txt">
             <h1 id="pl-h1" className="titulo-sec" data-texto="h1">{Pl.titulo}</h1>
             <p className="lead">{Pl.lead}</p>
+            {videoDisponivel() ? (
+              <p className="mais video-chamada">
+                <Lk className="link-seta" href="#video">{V.chamada}<span className="vc-dur"> · <time dateTime="PT1M55S">{V.duracao}</time></span></Lk>
+              </p>
+            ) : null}
           </div>
+          <div className="plat-topo-lado">
           <ul className="plat-produtos">
             {(["hub", "viewer"] as const).map((k) => (
               <li key={k}>
@@ -149,6 +157,10 @@ function TopoPlataforma({ idioma, children }: { idioma: Idioma; children?: React
               </li>
             ))}
           </ul>
+          <TrilhaVertical className="tr-topo tr-barra" rotulo={c.propostas.hero_rotulo}
+            itens={c.propostas.hero_fluxo.map(([a, b], i) => <><span className="tr-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span><b>{a}</b> <span className="tr-seta" aria-hidden="true">→</span> {b}</>)}
+            pe={c.propostas.hero_nuvem} />
+          </div>
         </div>
         {children}
       </div>
@@ -323,11 +335,13 @@ export function PaginaPlataforma({ idioma }: { idioma: Idioma }) {
 }
 
 function Adocao({ idioma }: { idioma: Idioma }) {
-  const Pl = conteudo(idioma).plataforma;
+  const Pl = conteudo(idioma).plataforma, Pr = conteudo(idioma).propostas;
   return (
     <section className="sec tom" id="adocao" aria-labelledby="ad-t">
       <div className="w">
         <div className="cabeca-sec"><h2 id="ad-t" className="titulo-sec titulo-medio">{Pl.adocao_titulo}</h2><p className="lead">{Pl.adocao_lead}</p></div>
+        <TrilhaHorizontal className="adocao-fluxo" rotulo={Pr.adocao_rotulo} etapas={Pr.adocao} pe={Pr.adocao_nota.join(" · ")} />
+        <EsquemaOndeRoda idioma={idioma} legenda={conteudo(idioma).extra.esquemaLegendaLonga} id="esq-leg-ad" className="esquema adocao-esquema" />
         <h3 className="sub-adocao">{Pl.conhecido_titulo}</h3>
         <div className="adocao adocao-3">
           {Pl.adocao_cols.map(([a, itens]) => <div key={a}><h4>{a}</h4><ul>{itens.map((x) => <li key={x}>{x}</li>)}</ul></div>)}
@@ -336,7 +350,10 @@ function Adocao({ idioma }: { idioma: Idioma }) {
           <div className="definir"><h3>{Pl.definir_titulo}</h3><ol>{Pl.definir.map((x) => <li key={x}>{x}</li>)}</ol></div>
           <div className="aberto"><h3>{Pl.aberto_titulo}</h3><ul>{Pl.aberto.map((x) => <li key={x}>{x}</li>)}</ul></div>
         </div>
-        <p className="mais"><Lk className="link-seta" href={href("evidence", idioma)}>{conteudo(idioma).nav[2][1]}</Lk></p>
+        <p className="mais adocao-saidas">
+          <Lk className="link-seta contato-link" href={href("company", idioma, "contato")}>{conteudo(idioma).contatoSec.texto}</Lk>
+          <Lk className="link-seta" href={href("evidence", idioma)}>{conteudo(idioma).nav[2][1]}</Lk>
+        </p>
       </div>
     </section>
   );

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Moldura } from "@/components/ararat/Estrutura";
-import { idsEquipe, PaginaPessoa, pessoa } from "@/components/ararat/Empresa";
+import { Site } from "@/components/ararat/aprovada/Site";
+import { idsEquipe, pessoa } from "@/components/ararat/Empresa";
 import { metadados } from "@/lib/ararat/metadados";
 
 /** Página individual de cada pessoa da equipe: destino sem JavaScript dos cartões da Empresa. */
@@ -15,5 +15,5 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function Pagina({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <Moldura idioma="en" pagina={`pessoa:${id}`}><PaginaPessoa idioma="en" id={id} /></Moldura>;
+  return <Site idioma="en" pagina={`pessoa:${id}`} />;
 }

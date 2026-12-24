@@ -1,0 +1,354 @@
+@keyframes appearContact {
+  from {
+    opacity: 0.1;
+    transform: translateY(8px);
+  }
+}
+#contact {
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #fafaf8;
+}
+#contact .close {
+  position: fixed;
+  z-index: 3;
+  top: 14px;
+  right: 18px;
+}
+.formArea {
+  color-scheme: light;
+  * {
+    box-sizing: border-box;
+  }
+  & {
+    margin: 0;
+    background: #fafaf8;
+    color: #121212;
+    font:
+      18px/1.37 Source,
+      sans-serif;
+  }
+  .formCols {
+    display: grid;
+    grid-template-columns: 1fr 1.04fr;
+    min-height: 100svh;
+  }
+  .formIntro {
+    background: #090909;
+    color: #fafafa;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(30px, 4vw, 76px);
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    justify-content: space-between;
+    gap: 72px;
+  }
+  .formIntro > img {
+    width: 140px;
+  }
+  .formIntro > div {
+    margin-bottom: auto;
+  }
+  .formIntro > div > p {
+    font-size: clamp(18px, 1.5vw, 24px);
+    max-width: 33ch;
+    color: #c1c1bf;
+    margin: 22px 0 0;
+  }
+  .formTitle,
+  .formHeading,
+  p {
+    margin: 0;
+  }
+  .formTitle,
+  .formHeading {
+    font-weight: 350;
+    letter-spacing: -0.046em;
+    line-height: 1.03;
+    text-wrap: balance;
+  }
+  .formTitle {
+    font-size: clamp(50px, 5.4vw, 102px);
+  }
+  .formHeading {
+    font-size: clamp(39px, 3.4vw, 64px);
+    margin-bottom: 12px;
+  }
+  canvas {
+    position: absolute;
+    bottom: 3%;
+    left: 0;
+    width: 100%;
+    height: 45%;
+    z-index: -1;
+    mask-image: linear-gradient(transparent, #000 25%, #000 86%, transparent);
+  }
+  .formIntro small {
+    color: #bfbfbb;
+    font-size: 14px;
+  }
+  section {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 44px clamp(28px, 6vw, 128px);
+  }
+  .formBody {
+    width: 100%;
+    max-width: 540px;
+  }
+  .formBody > p {
+    color: #565654;
+    font-size: 17px;
+  }
+  form {
+    margin-top: 35px;
+  }
+  label {
+    display: block;
+    font-size: 16px;
+    font-weight: 550;
+    margin-top: 18px;
+  }
+  label span {
+    font-size: 15px;
+    color: #636362;
+    font-weight: 400;
+  }
+  input,
+  textarea,
+  select,
+  .prepare {
+    font: inherit;
+    color: inherit;
+  }
+  input,
+  textarea,
+  select {
+    border: 1px solid #c4c4bf;
+    border-radius: 6px;
+    padding: 10px 13px;
+    background: #fff;
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+  }
+  select {
+    height: 49px;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 96px;
+  }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: 2px solid #161615;
+    outline-offset: 2px;
+  }
+  #notice,
+  #local {
+    font-size: 15px;
+    color: #575755;
+    margin: 9px 0 0;
+  }
+  .prepare {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 19px;
+    border: 0;
+    cursor: pointer;
+    margin-top: 23px;
+    background: #131313;
+    border-radius: 6px;
+    color: white;
+    width: 100%;
+    font-size: 18px;
+  }
+  .prepare:hover {
+    background: #323232;
+  }
+  .prepare span {
+    transition: transform 0.23s ease;
+  }
+  .prepare:hover span {
+    transform: translateX(4px);
+  }
+  .prepare:focus-visible {
+    outline: 2px solid #101010;
+    outline-offset: 4px;
+  }
+  #local {
+    font-size: 14px;
+    text-align: center;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .formBody,
+    .formIntro > div {
+      animation: appearContact 0.5s ease both;
+    }
+  }
+  @media (max-width: 1100px) {
+    .formCols {
+      grid-template-columns: 0.85fr 1fr;
+    }
+    section {
+      padding: 38px 32px;
+    }
+    .row {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .formIntro {
+      padding: 34px;
+    }
+  }
+  @media (max-width: 800px) {
+    .formCols {
+      display: block;
+    }
+    .formIntro {
+      gap: 32px;
+      padding: 24px 22px 36px;
+    }
+    .formIntro > img {
+      width: 115px;
+    }
+    .formIntro small {
+      display: none;
+    }
+    .formTitle {
+      font-size: 44px;
+    }
+    .formIntro > div > p {
+      font-size: 17px;
+      margin-top: 12px;
+      max-width: 28ch;
+    }
+    canvas {
+      width: 60%;
+      left: 51%;
+      height: 60%;
+      opacity: 0.44;
+      bottom: 0;
+    }
+    section {
+      padding: 32px 22px 45px;
+    }
+    .formHeading {
+      font-size: 36px;
+    }
+    form {
+      margin-top: 27px;
+    }
+  }
+  @media (max-width: 380px) {
+    .formIntro,
+    section {
+      padding: 22px 16px;
+    }
+    .formTitle {
+      font-size: 38px;
+    }
+    .formHeading {
+      font-size: 32px;
+    }
+  }
+
+  .formIntro .formTitle {
+    max-width: 13ch;
+  }
+  .formIntro a img {
+    width: 140px;
+  }
+  .formBody {
+    min-width: 0;
+  }
+  .formIntro .linksDirect {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    font-size: 16px;
+    margin: 0;
+  }
+  .formIntro .linksDirect a {
+    background: #090909c9;
+    padding: 6px 8px;
+    border: 1px solid #ffffff44;
+    border-radius: 6px;
+  }
+  .formIntro .linksDirect a:hover {
+    border-color: white;
+  }
+  .formIntro .network {
+    margin-top: 18px;
+  }
+  .formIntro .socialList {
+    gap: 16px;
+  }
+  .formIntro .contacts {
+    margin: 0;
+  }
+  .formIntro .contacts p {
+    font-size: 15px;
+    margin: 10px 0;
+  }
+  .formIntro .contacts a:hover {
+    text-decoration: underline;
+  }
+  .formIntro .contacts {
+    background: linear-gradient(transparent, #090909 55%);
+    padding-top: 22px;
+  }
+  .formIntro canvas {
+    bottom: 15%;
+    height: 46%;
+  }
+  .formBody .prepare {
+    display: flex;
+  }
+  .formBody .altCopy {
+    font-size: 16px;
+    display: block;
+    margin: 12px auto 0;
+    text-decoration: underline;
+  }
+  .formBody .copyFallback {
+    font-size: 16px;
+  }
+  .formBody #local {
+    font-size: 15px;
+  }
+  @media (max-width: 800px) {
+    .formIntro .contacts {
+      padding-top: 0;
+    }
+    .formIntro canvas {
+      bottom: 22%;
+    }
+    .formIntro .linksDirect {
+      font-size: 14px;
+      gap: 8px;
+    }
+    .formIntro .contacts p {
+      margin: 4px 0;
+    }
+    .formIntro .socialList {
+      font-size: 14px;
+    }
+    .formIntro a img {
+      width: 115px;
+    }
+  }
+}

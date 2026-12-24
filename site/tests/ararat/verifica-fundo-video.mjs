@@ -44,7 +44,9 @@ try {
  await p.goto(BASE+'/pt/plataforma'); await tocando(p);
  for(const rota of ['/pt/solucoes','/pt/empresa','/pt/plataforma']) {
   const antigo=await p.locator('[data-video-fundo] video').elementHandle();
-  await p.locator('.cab .nav .nav-principal[href="'+rota+'"]').click(); await p.waitForURL(u=>u.pathname===rota);
+  // E13: o cabeçalho leva à próstata; a visão geral de Soluções abre pelo rodapé
+  const link=rota==='/pt/solucoes'?'.rodape .rod-link':'.cab .nav .nav-principal';
+  await p.locator(link+'[href="'+rota+'"]').click(); await p.waitForURL(u=>u.pathname===rota);
   await p.waitForFunction(v=>!v.isConnected && v.paused && !v.getAttribute('src'),antigo);
   await tocando(p); ok('menu '+rota+': ativa o fundo sem parâmetro e limpa anterior');
  }

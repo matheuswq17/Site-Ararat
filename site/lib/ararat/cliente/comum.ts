@@ -7,16 +7,29 @@ export function montarMenu(): () => void {
   if (!d) return () => {};
   const sm = d.querySelector("summary")!;
   // ao abrir: foco na página atual da NAVEGAÇÃO (não no idioma atual, que também tem aria-current) ou no 1º link
-  const onToggle = () => { if (d.open) { const c = d.querySelector<HTMLElement>(".painel-menu nav [aria-current=page]") || d.querySelector<HTMLElement>(".painel-menu a"); c?.focus(); } };
+  let seguranca = 0;
+  const onToggle = () => { if (!d.open) clearTimeout(seguranca); if (d.open) { const c = d.querySelector<HTMLElement>(".painel-menu nav [aria-current=page]") || d.querySelector<HTMLElement>(".painel-menu a"); c?.focus(); } };
   // o painel cobre a página: se o foco sai do menu (Tab depois do último item, Shift+Tab antes do botão), o menu fecha,
   // para o foco não ficar num elemento escondido atrás dele
   const onFocusOut = (e: FocusEvent) => { const para = e.relatedTarget as Node | null; if (d.open && para && !d.contains(para)) d.open = false; };
   const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && d.open) { d.open = false; sm.focus(); } };
   const mq = matchMedia("(min-width: 900px)");
   const onMq = (m: MediaQueryListEvent) => { if (m.matches) d.open = false; };
-  const onClick = (e: MouseEvent) => { if ((e.target as Element).closest(".painel-menu a")) d.open = false; };
+  // E12: num link interno para OUTRA página o painel fica aberto até o commit da rota, quando a página nova troca o
+  // cabeçalho inteiro (o <details> novo nasce fechado) — nenhum quadro mostra a página anterior sem o painel. Âncora na
+  // mesma página, idioma (recarga), externo, nova aba: fecha na hora. Se a rota não chegar, fecha em 1000 ms.
+  const onClick = (e: MouseEvent) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>(".painel-menu a");
+    if (!a) return;
+    const u = new URL(a.href, location.href);
+    const outraPagina = e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) && !a.target && !a.hasAttribute("download")
+      && !a.hasAttribute("data-idioma") && u.origin === location.origin && u.pathname !== location.pathname;
+    if (!outraPagina) { d.open = false; return; }
+    clearTimeout(seguranca);
+    seguranca = window.setTimeout(() => { d.open = false; }, 1000);
+  };
   d.addEventListener("toggle", onToggle); document.addEventListener("keydown", onKey); mq.addEventListener?.("change", onMq); d.addEventListener("click", onClick); d.addEventListener("focusout", onFocusOut);
-  return () => { d.removeEventListener("toggle", onToggle); document.removeEventListener("keydown", onKey); mq.removeEventListener?.("change", onMq); d.removeEventListener("click", onClick); d.removeEventListener("focusout", onFocusOut); d.open = false; };
+  return () => { d.removeEventListener("toggle", onToggle); document.removeEventListener("keydown", onKey); mq.removeEventListener?.("change", onMq); d.removeEventListener("click", onClick); d.removeEventListener("focusout", onFocusOut); clearTimeout(seguranca); d.open = false; };
 }
 
 /** Abas (←/→, Home/End). Abas que controlam o MESMO painel (camadas) não o escondem. Emite 'aba' no tablist. */

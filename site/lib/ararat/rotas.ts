@@ -2,7 +2,7 @@ import type { Idioma } from "./conteudo";
 
 /** Páginas do site ARARAT (integração do Atlas clínico, portfolio-site-v1). Inglês é o idioma principal ("/");
  *  português em /pt, espanhol em /es. O seletor de idioma leva sempre à página EQUIVALENTE. */
-export type Pagina = "home" | "solutions" | "prostate" | "thyroid" | "platform" | "evidence" | "company";
+export type Pagina = "home" | "solutions" | "prostate" | "thyroid" | "platform" | "evidence" | "company" | "contact";
 
 export const ROTAS: Record<Pagina, Record<Idioma, string>> = {
   home: { en: "/", pt: "/pt", es: "/es" },
@@ -12,6 +12,7 @@ export const ROTAS: Record<Pagina, Record<Idioma, string>> = {
   platform: { en: "/platform", pt: "/pt/plataforma", es: "/es/plataforma" },
   evidence: { en: "/research", pt: "/pt/pesquisa", es: "/es/investigacion" },
   company: { en: "/company", pt: "/pt/empresa", es: "/es/empresa" },
+  contact: { en: "/contact", pt: "/pt/contato", es: "/es/contacto" },
 };
 
 const PESSOA: Record<Idioma, string> = { en: "/company/team/", pt: "/pt/empresa/equipe/", es: "/es/empresa/equipo/" };

@@ -34,11 +34,17 @@ ul,ol{margin:0;padding:0;list-style:none}
 .nav{display:flex;gap:28px;margin-left:auto}
 .nav a{text-decoration:none;font-size:15px;font-weight:500;padding:6px 0;opacity:.82;border-bottom:1.5px solid transparent}
 .nav a:hover{opacity:1}
-.nav a[aria-current=page]{opacity:1;border-bottom-color:var(--marcador)}
+.nav a[aria-current=page]{opacity:1}
 .idiomas{display:flex;gap:2px;font-size:13px;font-weight:500}
 .idiomas a{text-decoration:none;padding:6px 7px;border-radius:4px;opacity:.7}
 .idiomas a[aria-current=true]{opacity:1;background:var(--cab-chip)}
-.cab-contato{font-size:15px;font-weight:500;text-decoration:none;opacity:.82}
+.cab-contato{font-size:15px;font-weight:500;text-decoration:none;white-space:nowrap}
+.cab .w > .cab-contato{padding:6px 15px;border:1px solid #ffffff80;border-radius:999px}
+.cab .w > .cab-contato:is(:hover,:focus-visible,[aria-current]){color:var(--cab-bg);background:var(--cab-fg)}
+@media (min-width:900px) and (max-width:1040px){
+ .atlas .cab .w{padding-inline:20px;gap:12px}
+ .cab .w > .cab-contato{padding-inline:10px;font-size:14px}
+}
 .menu-btn{display:none;margin-left:auto;align-items:center;justify-content:center;gap:8px;height:44px;min-width:44px;padding:0 12px;border:1px solid var(--cab-linha-forte);border-radius:999px;background:transparent;color:inherit;font:500 15px var(--sans);cursor:pointer;flex:none}
 .menu-btn svg{width:16px;height:16px}
 @media (max-width:899px){.nav,.cab .idiomas,.cab-contato{display:none}.menu-btn{display:inline-flex}}
@@ -47,6 +53,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 .painel-menu ul{display:grid;gap:4px}
 .painel-menu a{display:block;text-decoration:none;font-size:28px;font-weight:500;letter-spacing:-.02em;padding:10px 0;border-bottom:1px solid var(--cab-linha)}
 .painel-menu a[aria-current=page]{text-decoration:underline;text-decoration-color:var(--marcador);text-underline-offset:6px}
+.painel-menu .cab-contato{white-space:normal}
 .painel-menu .idiomas{margin-top:28px;font-size:16px}
 .painel-menu .idiomas a{font-size:16px;border:0;padding:8px 12px}
 
@@ -540,19 +547,45 @@ dialog.demo2 .pausa{border-color:#5E5E5E;color:#F6F6F6}
 .rostos .pessoa .func{font-size:14px;color:#5E5E5E;line-height:1.4}
 .rostos .pessoa .ver{font-size:15px;font-weight:500;text-decoration:underline;text-underline-offset:4px;margin-top:6px;min-height:28px}
 .rostos .pessoa:hover .ver{text-decoration-thickness:2px}
-.bio-dlg{padding:0;border:0;border-radius:12px;background:#F6F6F6;color:#111;width:min(880px,calc(100vw - 48px));max-height:calc(100dvh - 48px);overflow:auto}
-.bio-dlg::backdrop{background:rgba(17,17,17,.72)}
-.bio-barra{position:sticky;top:0;z-index:2;display:flex;justify-content:flex-end;padding:12px 16px;background:#F6F6F6;border-bottom:1px solid #D4D4D4}
-.bio-dlg .btn-2{color:#111;border-color:#5E5E5E}
 .bio-grade{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:32px;padding:24px 28px 32px;align-items:start}
 .bio-foto{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px}
 .bio-nome{font-size:clamp(26px,2.6vw,36px);letter-spacing:-.025em;line-height:1.1;font-weight:500}
 .bio-txt .func{color:#5E5E5E;margin-top:6px}
 .bio-corpo{display:grid;gap:12px;margin-top:20px;max-width:60ch}
 @media (max-width:640px){
- .bio-dlg{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0}
  .bio-grade{grid-template-columns:1fr;gap:18px;padding:16px 16px 40px}
  .bio-foto{max-width:220px}
+}
+/* E15 — janela da biografia: grafite, retrato em cores (só a grade é P&B), linha de terreno e Fechar próprio. Só dentro de
+   .bio-dlg; a página individual usa as regras acima. Movimento em integracao.css. */
+.bio-dlg{width:100%;max-width:100%;height:100vh;height:100dvh;max-height:none;margin:0;padding:0;border:0;background:var(--clin-1);color:var(--clin-fg);overflow:hidden}
+.bio-dlg[open]{display:flex;flex-direction:column}
+.bio-dlg::backdrop{background:rgb(15 18 20/.74)} /* --clin-0; literal porque ::backdrop não herda variáveis em navegadores antigos */
+.bio-dlg :focus-visible{outline:2px solid var(--clin-fg);outline-offset:3px}
+.bio-barra{flex:none;display:flex;align-items:center;gap:16px;padding:calc(6px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 6px calc(20px + env(safe-area-inset-left))}
+.bio-barra::before{content:"";flex:1;min-width:0;height:24px;background:url("/ararat/marca-v2/linha-de-terreno.svg") center/100% auto no-repeat;filter:invert(1);opacity:.5}
+.bio-fechar{flex:none;display:flex;align-items:center;gap:12px;min-width:44px;min-height:44px;padding:0 8px;border:0;border-radius:0;background:transparent;color:inherit;font:500 16px/1.25 var(--sans);cursor:pointer}
+.bio-fechar svg{flex:none}
+@media (hover:hover) and (pointer:fine){.bio-fechar:hover{background:var(--clin-2)}.bio-fechar:hover span{text-decoration:underline 1px;text-underline-offset:4px}}
+.bio-fechar:active{background:var(--clin-linha)}
+.bio-dlg .bio-grade{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:24px 16px;padding:20px calc(20px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
+.bio-dlg .bio-grade:focus-visible{outline-offset:-3px}
+.bio-dlg .bio-foto{flex:none;width:clamp(88px,28vw,144px);height:auto;border-radius:0}
+.bio-id{flex:1 1 0;min-width:min-content;align-self:center} /* se uma palavra não couber ao lado da foto, desce inteiro */
+.bio-dlg .bio-nome{font-weight:300;font-size:clamp(25px,7vw,34px);line-height:1.1;overflow-wrap:break-word}
+.bio-id .func{margin-top:8px;color:var(--clin-suave);font-size:15px;line-height:1.4}
+.bio-dlg .bio-corpo{flex:0 0 100%;max-width:none;margin:0;font-size:17px;line-height:1.52}
+.bio-dlg .bio-corpo p{max-width:62ch}
+@media (min-width:900px){
+ .bio-dlg{width:min(880px,calc(100vw - 80px));height:fit-content;max-height:calc(100dvh - 80px);margin:auto;box-shadow:inset 0 0 0 1px var(--clin-linha)}
+ .bio-barra{gap:24px;padding:14px 32px 14px 40px}
+ .bio-dlg .bio-grade{display:grid;grid-template:"foto id" auto "foto corpo" 1fr/232px minmax(0,1fr);gap:24px 36px;align-items:start;padding:8px 40px 40px}
+ .bio-dlg .bio-foto{grid-area:foto;width:100%}
+ .bio-id{grid-area:id;align-self:start}
+ .bio-dlg .bio-nome{font-size:38px;line-height:1.08}
+ .bio-id .func{font-size:17px}
+ .bio-dlg .bio-corpo{grid-area:corpo;line-height:1.55}
+ .bio-dlg .bio-corpo p{max-width:58ch}
 }
 .bio-pagina{padding:24px 0 0}
 .pessoa-pag .voltar{font-size:16px}
@@ -569,7 +602,6 @@ dialog.demo2 .pausa{border-color:#5E5E5E;color:#F6F6F6}
 @media (max-width:899px){.cab .w{gap:12px}.marca{flex:0 1 auto;min-width:120px}.marca img{width:100%;max-width:156px;height:auto}}
 @media (max-width:374px){.pausa-cab:not([hidden]){margin-right:0}}
 dialog.demo2{width:100%;max-width:100%}
-@media (max-width:640px){.bio-dlg{width:100%;max-width:100%}}
 html:has(dialog[open]){overflow:hidden} /* trava a rolagem do fundo só com diálogo modal aberto: a barra sai e o diálogo usa a largura toda */
 /* aviso M1 colado na imagem: com o módulo, logo abaixo do palco; sem JS/falha, dentro da legenda de cada figura */
 .aviso-colado{margin:0}
@@ -739,6 +771,24 @@ body.atlas{
 .atlas .escura{background:var(--clin-0);color:var(--clin-fg)}
 .atlas .hero{background:var(--clin-0)}
 .atlas .rodape{background:var(--rod-bg)}
+/* D03-D09: o aviso regulatório lidera (16/24, opacidade 1); a nota vem 8 px abaixo, menor. Gap da grade = 28 px. */
+.atlas .rodape .cols + .aviso{color:var(--rod-fg);font-size:16px;line-height:24px;font-weight:400;opacity:1;max-width:80ch}
+.atlas .rodape .aviso + .aviso{margin-top:-20px;color:var(--rod-fg);font-size:14.5px;line-height:23.2px;font-weight:400;opacity:.7;max-width:80ch}
+@media (max-width:899px){.atlas .rodape .cols + .aviso{text-wrap:balance}}
+.atlas .rodape a:focus-visible{outline:2px solid var(--clin-fg);outline-offset:3px;opacity:1}
+.atlas .rodape .idiomas{gap:8px}
+/* D04: alvos de 44 × 44 px no celular, só no conteúdo e no rodapé (cabeçalho e menu intocados). O sublinhado passa
+   de borda da caixa a sublinhado do texto, para ficar junto às letras numa caixa mais alta e em duas linhas. */
+@media (max-width:899px){
+ #conteudo .link-seta{min-height:44px;border-bottom:0;padding-bottom:0;text-decoration:underline 1px;text-underline-offset:4px}
+ #conteudo .pub-atlas .ref a,#conteudo .cite-est .doi{display:flex;align-items:center;width:fit-content;max-width:100%;min-width:44px;min-height:44px;font-size:14px;overflow-wrap:anywhere}
+ #conteudo .video-resumo>summary{min-height:44px;padding-block:calc((44px - 1lh) / 2)}
+ .atlas .rodape .cols{gap:8px 24px}
+ .atlas .rodape .rod-marca{display:inline-flex;align-items:center;min-height:44px}
+ .atlas .rodape .rod-link{display:inline-flex;align-items:center;min-width:44px;min-height:44px;font-size:14.5px}
+ .atlas .rodape .rod-link::after{bottom:calc((100% - 1lh) / 2 - 4px)}
+ .atlas .rodape .idiomas a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0;font-size:13px}
+}
 .atlas .hero .base{border-top-color:var(--clin-linha)}
 .atlas .escura .estagios,.atlas .hero .estagios{color:#C9CCCD;--estagio-cor:var(--clin-fg)}
 
@@ -753,6 +803,8 @@ body.atlas{
 @media (max-width:899px){.atlas .hero h1{font-size:clamp(30px,8.9vw,46px);line-height:1.04}}
 @media (max-width:359px){.atlas .hero h1{font-size:29px;line-height:1.02}}
 @media (max-width:359px),(max-width:899px) and (max-height:700px){.atlas .hero h1{line-height:1}}
+/* E03: no celular a abertura termina 40 px depois das ações, sem completar a altura da janela. */
+@media (max-width:899px){.atlas .hero{min-height:0;padding-bottom:40px}.atlas #caso{padding-top:40px}}
 .atlas .titulo-sec{letter-spacing:-.02em;line-height:1.06;font-size:clamp(32px,4vw,56px);max-width:20ch}
 .atlas .titulo-medio{font-size:clamp(28px,3vw,42px)!important}
 .atlas .lead{font-size:clamp(17px,1.35vw,19px);line-height:1.6}
@@ -762,11 +814,13 @@ body.atlas{
 .atlas .cap-nav a,.atlas .d-leituras button,.atlas .rostos summary,
 .atlas .demo-topo .demo-semjs>summary,.atlas .demo-texto>summary{font-weight:400}
 
-/* ---------- cabeçalho: item ativo e foco/hover com cobre ---------- */
+/* ---------- cabeçalho monocromático (E06): traço curto na página atual, inteiro no hover e no item de submenu aberto ---------- */
 .atlas .nav a{position:relative;transition:color 120ms cubic-bezier(.2,0,0,1)}
-.atlas .nav a::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;background:var(--cobre-claro);transform:scaleX(0);transform-origin:left;transition:transform 200ms cubic-bezier(.2,0,0,1)}
-.atlas .nav a[aria-current]::after{transform:scaleX(.4)}
-@media (hover:hover) and (pointer:fine){.atlas .nav a:hover::after{transform:scaleX(1)}}
+.atlas .nav a::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;background:var(--clin-fg);transform:scaleX(0);transform-origin:left;transition:transform 200ms cubic-bezier(.2,0,0,1)}
+.atlas .nav a[aria-current]::after{transform:scaleX(.6)}
+/* E06: com foco, o traço sobe para dentro do contorno (o contorno de 2 px a 3 px cobriria o traço) */
+.atlas .nav a:focus-visible::after{bottom:-1px}
+@media (hover:hover) and (pointer:fine){.atlas .nav a:not([aria-current]):hover::after{transform:scaleX(1)}}
 .atlas .link-seta{transition:border-color 120ms cubic-bezier(.2,0,0,1),color 120ms}
 @media (hover:hover) and (pointer:fine){.atlas .clara .link-seta:hover,.atlas .tom .link-seta:hover{color:var(--cobre);border-color:var(--cobre)}.atlas .escura .link-seta:hover,.atlas .hero .link-seta:hover{color:var(--cobre-claro);border-color:var(--cobre-claro)}}
 .atlas .btn{transition:transform 100ms cubic-bezier(.2,0,0,1),background-color 120ms}
@@ -778,7 +832,7 @@ body.atlas{
 /* Entradas editoriais (candidato da revisão privada; entradas.ts decide quando). Sem a marca data-entrada, que só o
    JS põe num grupo ainda abaixo da janela, nada disto vale: sem JS, com falha, pausa ou movimento reduzido, tudo
    completo e parado. Valores do Motion: fio 340 ms; título 380 ms, 60 ms depois; caso sobe 8 px (4 no celular);
-   evidência só aparece. Curva da identidade. Os conectores do esquema não se movem. */
+   evidência só aparece. Curva da identidade. */
 .atlas .rotulo-sec::before{transform-origin:0 50%}
 .cabeca-sec[data-entrada=espera] .rotulo-sec::before{transform:scaleX(0)}
 #caso .cabeca-sec[data-entrada=espera] #caso-t,#evidencia .cabeca-sec[data-entrada=espera] #ev-t{opacity:0}
@@ -918,13 +972,9 @@ html[data-texto-entrada] [data-texto=h1]{opacity:0;animation:texto-seguranca 0s 
 .no-pacs{border-style:dashed;background:transparent}
 .esq{display:grid;gap:10px}
 .no-pacs{align-self:start}
-.nos .no:not(:first-child)::before{content:"";position:absolute;left:28px;top:-10px;width:2px;height:10px;background:var(--cobre)}
-.inst::before{content:"";position:absolute;left:28px;top:-11px;width:2px;height:10px;background:var(--cobre)}
 @media (min-width:1024px){
  .esq{grid-template-columns:minmax(0,1fr) minmax(0,4fr);gap:16px;align-items:center}
  .nos{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
- .nos .no:not(:first-child)::before{left:-12px;top:50%;width:12px;height:2px}
- .inst::before{left:-17px;top:50%;width:16px;height:2px}
 }
 .tres-col{display:grid;gap:28px;margin-top:clamp(32px,4vw,48px)}
 @media (min-width:900px){.tres-col{grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}}
@@ -946,15 +996,14 @@ html[data-texto-entrada] [data-texto=h1]{opacity:0;animation:texto-seguranca 0s 
 @media (hover:hover) and (pointer:fine){.rostos-mini a:hover .r-nome{color:var(--cobre)}}
 .conf-contato{margin-top:clamp(36px,4vw,56px);padding-top:20px;border-top:1px solid var(--min-linha);display:grid;gap:8px;max-width:70ch}
 .conf-contato p{font-size:15.5px;line-height:1.55;color:var(--min-suave)}
-/* (integração 14/10) aqui havia uma "}" solta no protótipo: o navegador descartava a regra seguinte
-   (.conf-publicos{margin-top…;display:grid;gap:12px}). As duas saíram, para manter o resultado visual revisado. */
-.conf-publicos ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:12px 28px}
-.conf-publicos .link-seta{min-height:32px}
 @media (max-width:1023px){.capitulo .detalhe{display:none}} /* celular: a legenda das máscaras e o painel do Hub ficam no desktop; o texto já traz o volume */
 .fichas-ev > li:last-child:nth-child(odd){grid-column:1/-1}
+/* E08: as quatro tarefas de próstata juntas e as duas fichas de pesquisa em meia largura cada */
+@media (min-width:900px){.fichas-ev{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1200px){.fichas-ev{grid-template-columns:repeat(4,minmax(0,1fr))}#ficha-risco,#ficha-isup{grid-column:span 2}}
 @media (max-width:1023px){.no{padding:10px 12px;font-size:14px;gap:2px}.no b{font-size:15px}.esq{gap:8px}.nos{gap:8px}.inst{padding:36px 10px 10px}.inst-rot{top:10px;left:10px}}
 /* rótulo da instalação no fluxo (não absoluto): em telas estreitas ele quebra em duas linhas sem cobrir o 1º nó */
-.inst{padding:12px 16px 16px!important}.inst-rot{position:static!important;display:block;margin-bottom:10px;line-height:1.35}
+.inst{padding:12px 16px 16px!important}.inst-rot{display:block;margin-bottom:10px;line-height:1.35}
 @media (max-width:1023px){.inst{padding:10px 10px 10px!important}}
 
 /* ================= fechamento após a auditoria do Atlas (13/10/2026) ================= */
@@ -971,6 +1020,12 @@ html[data-texto-entrada] [data-texto=h1]{opacity:0;animation:texto-seguranca 0s 
 .fluxo li + li::before{content:"→";margin:0 10px;color:var(--cobre-claro)}
 .fluxo .f-prod{font-size:12.5px;color:var(--clin-suave)}
 .fluxo-nota{font-size:14px;line-height:1.5;color:var(--clin-suave)}
+/* E05: entradas por público, menores e mais discretas que a chamada do vídeo logo acima (28 px = gap 20 + 8) */
+.caso-publicos{margin-top:8px;padding-top:16px;border-top:1px solid var(--clin-linha);display:grid;gap:8px;max-width:72ch}
+.caso-publicos h3{font:600 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--clin-suave)}
+.caso-publicos ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:12px 28px}
+.caso-publicos .link-seta{font-size:15px;color:var(--clin-suave)}
+.caso-publicos .link-seta:active{color:var(--cobre-claro)}
 /* A2: link para a captura no tamanho original (régua, prévia) */
 .leg-ampliar{font-size:13px;color:var(--clin-fg);text-underline-offset:3px;justify-self:start;min-height:32px;display:inline-flex;align-items:center}
 /* A2: sequência desktop (sem palco: altura < 820 px, falha do módulo, sem IO). Texto à esquerda, mídia à direita no
@@ -1019,16 +1074,29 @@ html[data-texto-entrada] [data-texto=h1]{opacity:0;animation:texto-seguranca 0s 
 .ad-compacto .nos{grid-template-columns:1fr!important;gap:10px}
 .ad-compacto .no{padding:10px 14px;font-size:14px;gap:2px}
 .ad-compacto .no b{font-size:15px}
-.ad-compacto .nos .no:not(:first-child)::before{left:24px!important;top:-10px!important;width:2px!important;height:10px!important}
-.ad-compacto .inst::before{left:24px!important;top:-11px!important;width:2px!important;height:10px!important}
 .ad-compacto .inst{padding:10px!important}
 .ad-limite{font-size:14.5px;line-height:1.55;color:var(--tinta);border-left:2px solid var(--cobre);padding-left:12px;max-width:62ch}
+/* D02: processamento em nuvem, fora da moldura da instituição.
+   Borda ≥ 3:1: #8D8A82 sobre --min-0; na Adoção (--min-1) esse cinza dá 2,7:1, por isso --min-suave. */
+.nuvem{margin-top:6px;border:1.5px solid #8D8A82;border-radius:4px;padding:10px;display:grid;gap:10px}
+.nuvem-rot{font:600 12px/1.35 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--min-suave)}
+.esq-plano{display:flex;align-items:baseline;gap:8px;font-size:14px;line-height:1.45;color:var(--min-suave)}
+.esq-plano .ponto{transform:translateY(1px)}
+.adocao-esquema{margin-bottom:clamp(32px,4vw,48px)}
+.adocao-esquema .esq{grid-template-columns:minmax(0,1fr);gap:10px}
+.adocao-esquema .nos{grid-template-columns:minmax(0,1fr);gap:10px}
+.adocao-esquema .nuvem{border-color:var(--min-suave)}
+@media (min-width:1024px){
+ .adocao-esquema .esq{grid-template-columns:minmax(0,2fr) minmax(0,1fr);column-gap:24px;align-items:start}
+ .adocao-esquema .no-pacs{grid-area:1/1}
+ .adocao-esquema .inst{grid-area:2/1}
+ .adocao-esquema .nuvem{grid-area:2/2}
+}
 .atlas-conf .conf-cab{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px 28px;margin-bottom:24px}
 .atlas-conf .conf-cab .titulo-sec{margin:0}
 .atlas-conf .rostos-mini{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .conf-rodape{display:grid;gap:28px;margin-top:clamp(32px,4vw,48px);padding-top:20px;border-top:1px solid var(--min-linha)}
-@media (min-width:900px){.conf-rodape{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px}}
-.conf-rodape .conf-publicos,.conf-rodape .conf-contato{margin:0;padding:0;border:0}
+.conf-rodape .conf-contato{margin:0;padding:0;border:0}
 /* A9: movimento reduzido e pausa também zeram as microinterações (cor/sublinhado/pressão); foco segue imediato */
 @media (prefers-reduced-motion:reduce){.atlas .nav a,.atlas .nav a::after,.atlas .link-seta,.atlas .btn,.cap-nav a,.atlas .abas button{transition:none!important}.atlas .btn:active{transform:none!important}}
 [data-movimento=pausado] .atlas .nav a,[data-movimento=pausado] .atlas .nav a::after,[data-movimento=pausado] .atlas .link-seta,[data-movimento=pausado] .atlas .btn,[data-movimento=pausado] .cap-nav a{transition:none!important}

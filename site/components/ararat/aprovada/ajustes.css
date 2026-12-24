@@ -1,0 +1,106 @@
+.socialList,
+.langList,
+.networkBar,
+.standalone {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  font-size: 16px;
+}
+.socialList a,
+.langList a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  color: #c6c6c3;
+}
+.socialList svg {
+  width: 14px;
+  height: 14px;
+}
+.socialList a:hover svg {
+  transform: translate(2px, -2px);
+}
+.socialList a:hover,
+.langList a:hover,
+.langList a[aria-current] {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.networkBar,
+.standalone {
+  justify-content: space-between;
+  padding: 22px 0 38px;
+  border-top: 1px solid var(--line);
+}
+.langList {
+  font-size: 14px;
+  gap: 14px;
+}
+nav .langList {
+  display: none;
+}
+footer.wrap {
+  padding-bottom: 30px;
+}
+.filmLink summary {
+  display: list-item;
+  list-style: disclosure-closed;
+  cursor: pointer;
+  padding: 12px 0;
+  font-weight: 500;
+}
+.filmLink[open] > summary,
+.film details[open] > summary {
+  list-style: disclosure-open;
+}
+.film video {
+  display: block;
+  margin: auto;
+  width: 100%;
+  max-height: 74svh;
+  border-radius: 9px;
+  background: #090909;
+}
+.film p {
+  font-size: 17px;
+  max-width: 80ch;
+  margin: 1em 0;
+}
+.filmLink {
+  scroll-margin-top: 20px;
+}
+@media (max-width: 850px) {
+  nav .langList {
+    display: flex;
+  }
+  .socialList {
+    gap: 16px;
+  }
+  .networkBar {
+    row-gap: 10px;
+  }
+  .langList a {
+    min-width: 30px;
+  }
+  .networkBar .langList {
+    gap: 8px;
+  }
+}
+@media (max-width: 699px) {
+  .film video {
+    aspect-ratio: 9/16;
+  }
+  .socialList {
+    font-size: 15px;
+  }
+}
+@media (max-width: 380px) {
+  .socialList {
+    gap: 12px;
+    font-size: 14px;
+  }
+}

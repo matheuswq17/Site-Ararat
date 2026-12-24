@@ -1,0 +1,87 @@
+/* E14 v2: esquema "onde roda" (Home e Adoção), o percurso do caso. O desenho parado é o padrão.
+   Sem [data-percurso] na figura = estado final: tudo desenhado e aceso (sem JS, pausa, reduzido, âncora).
+   esquema.ts põe [data-percurso], [data-aceso], o marcador e --p1…--p14 (fração desenhada de cada fio).
+   --sobe e a margem da nuvem supõem o texto da pasta em uma linha a partir de 1024 px (há teste). */
+.atlas .esquema{--t:11px;--rec:24px;--dir:4px;--py:14px;--meia:11px;--est:calc(var(--py) + var(--meia));--calha:4.5px}
+.atlas .ad-compacto .esquema{--py:10px}
+@media (max-width:1023px){.atlas .esquema{--py:10px}}
+.atlas .esq .nos{position:relative;grid-template-rows:repeat(4,auto)}
+/* coluna única de texto: tudo começa à direita do trilho */
+.atlas .esq .nos .no,.atlas .esq .no-nuvem{padding-left:var(--rec);padding-right:var(--dir)}
+.atlas .esq .no-pacs{padding-left:calc(var(--rec) + var(--borda));padding-right:0}
+.atlas .esq :is(.inst-rot,.nuvem-rot){position:relative;top:0;left:0;padding-left:calc(var(--rec) + 1px)}
+.atlas .esquema{--borda:11px}
+@media (min-width:1024px){.atlas .adocao-esquema{--borda:17px;--t:13px;--rec:28px}}
+/* estações */
+.atlas .esq .no b{display:flex;align-items:center}
+.atlas .esq .no b::before{content:"";position:absolute;z-index:2;box-sizing:border-box;left:calc(var(--x,var(--t)) - 5px);top:calc(var(--est) - 5px);width:10px;height:10px;border-radius:50%;border:2px solid var(--cor-fio);background:var(--cor-fio)}
+.atlas .esquema[data-percurso] .no b::before{transition:background-color .24s,border-color .24s}
+.atlas .esq .no{--cor-fio:var(--cobre)}
+.atlas .esq .no-pacs{--x:calc(var(--t) + var(--borda))}
+.atlas .esq :is(.no-hub,.no-viewer){--cor-fio:var(--cobre-claro)}
+/* trilho: trechos retos dentro das caixas */
+.atlas .esquema .esq .no:is(.no-pasta,.no-hub,.no-rel)::before,.atlas .esquema .esq .no:is(.no-pacs,.no-pasta,.no-viewer)::after,.atlas .esq .inst-rot::before{content:"";position:absolute;box-sizing:border-box;z-index:1;left:calc(var(--x,var(--t)) - 1px);width:2px;height:auto;background:var(--cor-fio,var(--cobre));clip-path:inset(0 0 calc((1 - var(--p,1))*100%) 0)}
+.atlas .esquema .esq .no:is(.no-pasta,.no-hub,.no-rel)::before{top:-1px;bottom:calc(100% - var(--est))}
+.atlas .esquema .esq .no:is(.no-pacs,.no-pasta,.no-viewer)::after{top:var(--est);bottom:-11px}
+.atlas .esq .inst-rot::before{top:calc(-1px - var(--rotcima));bottom:-10px;left:var(--t)}
+.atlas .esquema{--rotcima:11.5px}
+@media (min-width:1024px){.atlas .adocao-esquema{--rotcima:13.5px}}
+/* da origem à pasta: pontilhado, porque a chegada do exame é combinada com cada instituição */
+.atlas .esquema .esq .no.no-pacs::after,.atlas .esq .inst-rot::before{background:repeating-linear-gradient(var(--cobre) 0 4px,transparent 4px 7px)}
+/* ida e volta, empilhado */
+.atlas .esq .nos::before,.atlas .esq .nos::after,.atlas .esq .no-nuvem::before,.atlas .esq .no-nuvem::after{content:"";position:absolute;z-index:1;box-sizing:border-box;border:0 solid var(--cobre)}
+.atlas .esq .nos::before{grid-area:2/1/5/2;top:var(--est);bottom:-11.5px;left:calc(-1px - var(--calha));width:calc(var(--t) + var(--calha) + 1px);border-width:2px 0 0 2px;border-top-left-radius:6px;clip-path:inset(0 0 calc((1 - var(--p6,1))*100%) 0)}
+.atlas .esq .no-nuvem::before{left:calc(-2px - var(--calha));width:calc(var(--t) + var(--calha));top:-55px;height:calc(55px + var(--est) + 1px);border-width:0 0 2px 2px;border-bottom-left-radius:6px;clip-path:inset(0 0 calc((1 - var(--p7,1))*100%) 0)}
+.atlas .esq .no-nuvem::after{right:calc(-2px - var(--calha));width:calc(var(--calha) + 3px);top:-55px;height:calc(55px + var(--est) + 1px);border-width:0 2px 2px 0;border-bottom-right-radius:6px;clip-path:inset(calc((1 - var(--p10,1))*100%) 0 0 0)}
+.atlas .esq .nos::after{grid-area:3/1/5/2;top:var(--est);bottom:-11.5px;right:calc(-1px - var(--calha));width:calc(var(--calha) + 1px);border-width:2px 2px 0 0;border-top-right-radius:6px;clip-path:inset(calc((1 - var(--p11,1))*100%) 0 0 0)}
+/* fios que saem ou chegam pelo título */
+.atlas .esq :is(.no-viewer,.no-nuvem) b::after{content:"";flex:1;height:10px;margin:0 calc(-1*var(--dir)) 0 12px;background:var(--cor-fio);clip-path:polygon(0 4px,100% 4px,100% 6px,0 6px);-webkit-mask:linear-gradient(#000 0 0) left/calc(var(--p9,1)*100%) 100% no-repeat;mask:linear-gradient(#000 0 0) left/calc(var(--p9,1)*100%) 100% no-repeat}
+.atlas .esq .no-viewer b::after{clip-path:polygon(0 5px,6px 0,7.4px 1.4px,4.8px 4px,100% 4px,100% 6px,4.8px 6px,7.4px 8.6px,6px 10px);-webkit-mask:linear-gradient(#000 0 0) right/calc(var(--p12,1)*100%) 100% no-repeat;mask:linear-gradient(#000 0 0) right/calc(var(--p12,1)*100%) 100% no-repeat}
+/* rótulo da volta */
+.atlas .esq .nuvem{position:relative}
+.atlas .esq .esq-saidas{position:absolute;right:12px;top:-17.5px;font:500 13px/16px var(--sans);color:var(--min-suave);white-space:nowrap}
+/* a partir de 360 px, empilhado: na linha do título da nuvem; abaixo disso os dois textos se sobreporiam */
+@media (min-width:360px){.atlas .esquema:not(.adocao-esquema) .esq-saidas{top:9px}}
+@media (min-width:360px) and (max-width:1023px){.atlas .adocao-esquema .esq-saidas{top:9px}}
+/* folha do relatório */
+.atlas .esq .esq-folha{position:absolute;right:10px;top:calc(var(--est) - 11px);width:18px;height:22px;color:var(--cobre)}
+.esq-folha path{fill:none;stroke:currentColor;stroke-width:1.5;stroke-dasharray:1;stroke-dashoffset:0}
+/* lado a lado (Adoção ≥ 1024) */
+@media (min-width:1024px){
+ .atlas .adocao-esquema .nuvem{align-self:start;margin-top:39.7px}
+ .atlas .adocao-esquema .no-hub b::after{content:"";flex:1;height:2px;margin:0 calc(-1*var(--dir)) 0 12px;background:var(--cor-fio);clip-path:inset(0 calc((1 - var(--p6,1))*100%) 0 0)}
+ .atlas .adocao-esquema .no-nuvem b::after{content:none}
+ /* ida: sai do Hub, entra na caixa da nuvem e sobe até a estação */
+ .atlas .adocao-esquema .nos::before{z-index:2;grid-area:2/1/3/2;left:100%;width:calc(41.5px + 1.5px + var(--calha) + 1px);top:calc(var(--est) + 7px - var(--sobe));bottom:auto;height:calc(var(--sobe) - 5px);border-width:0 2px 2px 0;border-radius:0 0 6px 0;clip-path:inset(calc((1 - var(--p7b,1))*(100% - 8px)) calc((1 - var(--p7,1))*100%) 0 0)}
+ .atlas .adocao-esquema{--sobe:51px}
+ .atlas .adocao-esquema .no-nuvem::before{top:calc(var(--est) - 1px);height:8px;border-width:2px 0 0 2px;border-radius:6px 0 0 0;clip-path:inset(0 calc((1 - var(--p8,1))*100%) 0 0)}
+ /* volta: desce da estação, sai por baixo e entra no Viewer */
+ .atlas .adocao-esquema .nos::after{content:none}
+ .atlas .adocao-esquema .no-nuvem::after{left:calc(var(--t) - 1px);right:auto;width:2px;top:var(--est);height:auto;bottom:-11.5px;border:0;border-radius:0;background:var(--cobre);clip-path:inset(0 0 calc((1 - var(--p10,1))*100%) 0)}
+ .atlas .adocao-esquema .nuvem{z-index:1;background:var(--min-1)}
+ .atlas .adocao-esquema .nos .no-viewer::before{content:"";position:absolute;box-sizing:border-box;left:100%;top:auto;bottom:calc(100% - var(--est) - 1px);height:110px;width:calc(41.5px + 1px + 11.5px + var(--t) + 1px);background:none;border:0 solid var(--cobre);border-width:0 2px 2px 0;border-bottom-right-radius:6px;clip-path:inset(0 0 calc((1 - var(--p11,1))*100%) calc((1 - var(--p11b,1))*(100% - 8px)))}
+ .atlas .adocao-esquema .esq-saidas{top:auto;right:auto;left:calc(var(--rec) + 11px);bottom:-26px}
+}
+/* progresso dos trechos retos */
+.atlas .no-pacs::after{--p:var(--p1,1)}.atlas .inst-rot::before{--p:var(--p2,1)}.atlas .no-pasta::before{--p:var(--p3,1)}
+.atlas .no-pasta::after{--p:var(--p4,1)}.atlas .no-hub::before{--p:var(--p5,1)}
+.atlas .no-viewer::after{--p:var(--p13,1)}.atlas .no-rel::before{--p:var(--p14,1)}
+/* à espera: tudo legível, sem tinta. data-aceso entra uma vez, por tempo, nunca pela posição da rolagem */
+.atlas .esquema[data-percurso] .no{transition:background-color .28s cubic-bezier(.215,.61,.355,1),border-color .28s}
+.atlas .esquema[data-percurso] .no :is(b,span){transition:color .28s cubic-bezier(.215,.61,.355,1)}
+.atlas .esquema[data-percurso] .no:not([data-aceso]){background:transparent;border-color:var(--min-linha);--cor-fio:var(--cobre)}
+.atlas .esquema[data-percurso] .no:not([data-aceso]) b{color:var(--tinta)}
+.atlas .esquema[data-percurso] .no:not([data-aceso]) span{color:var(--min-suave)}
+.atlas .esquema[data-percurso] .no:not([data-aceso]) b::before{background:var(--fundo);border-color:#8D8A82}
+.atlas .esquema{--fundo:var(--min-0)}.atlas .adocao-esquema{--fundo:var(--min-1)}
+.atlas .esquema[data-percurso] .esq-saidas{transition:opacity .26s}
+.atlas .esquema[data-percurso] .esq-saidas:not([data-aceso]){opacity:0}
+.atlas .esquema[data-percurso] .esq-folha path{transition:stroke-dashoffset .24s cubic-bezier(.215,.61,.355,1)}
+.atlas .esquema[data-percurso] .esq-folha path:nth-child(2){transition-delay:.12s}.atlas .esquema[data-percurso] .esq-folha path:nth-child(3){transition-delay:.24s}.atlas .esquema[data-percurso] .esq-folha path:nth-child(4){transition-delay:.36s}
+.atlas .esquema[data-percurso] .no-rel:not([data-aceso]) .esq-folha path{stroke-dashoffset:1}
+/* marcador: existe só durante o percurso */
+.esq-marca rect{fill:var(--cobre);stroke:var(--min-0);stroke-width:1.5}.esq-marca path{fill:none;stroke:var(--min-0);stroke-width:1.2}
+.esq-marca{position:absolute;left:0;top:0;width:14px;height:16px;margin:-8px 0 0 -7px;z-index:3;pointer-events:none}
+.atlas .esq{position:relative}
+/* telas estreitas: o rótulo da moldura cede espaço ao trilho sem ganhar linha */
+@media (max-width:389px){.atlas .esq :is(.inst-rot,.nuvem-rot){letter-spacing:.03em;margin-right:-6px}}

@@ -1,6 +1,7 @@
 import { conteudo, type Idioma } from "@/lib/ararat/conteudo";
 import { href } from "@/lib/ararat/rotas";
 import { ChipEstagio, Ponto, Lk } from "./base";
+import { TrilhaVertical } from "./Trilhas";
 
 /* Evidências: primeiro o índice POR TAREFA (fichas: pergunta, evidência hoje, o que não demonstra), depois os estudos
  * com tarefa · modelo · dados · protocolo · estágio · não mostra, e a referência. Glândula, zonas, lesões, PI-RADS e a
@@ -10,16 +11,35 @@ const ESTUDO_DA_FICHA: Record<string, string> = { glandula: "seg", lesoes: "seg"
 const CHEIO = new Set(["publicado", "desenvolvido", "frente_validacao"]);
 
 export function PaginaEvidencias({ idioma }: { idioma: Idioma }) {
-  const c = conteudo(idioma), Ev = c.evidencia, P = c.publicacao, X = c.extra;
+  const c = conteudo(idioma), Ev = c.evidencia, P = c.publicacao, X = c.extra, Pr = c.propostas;
   return (
     <>
       <section className="sec escura topo-pag" aria-labelledby="ev-h1">
         <div className="w">
           <span className="estrato" aria-hidden="true" />
-          <div className="cabeca-sec" style={{ marginBottom: 0 }}>
-            <h1 id="ev-h1" className="titulo-sec" data-texto="h1">{Ev.titulo}</h1>
-            <p className="lead">{Ev.lead}</p>
+          <div className="topo-duas">
+            <div className="cabeca-sec" style={{ marginBottom: 0 }}>
+              <h1 id="ev-h1" className="titulo-sec" data-texto="h1">{Ev.titulo}</h1>
+              <p className="lead">{Ev.lead}</p>
+            </div>
+            <TrilhaVertical className="tr-topo tr-barra" rotulo={Pr.tarefa_rotulo} itens={Pr.tarefa_fluxo} />
           </div>
+        </div>
+      </section>
+
+      {/* Resumo antes das fichas (também no DOM do celular): pergunta, resposta curta e limite juntos. */}
+      <section className="sec escura ev-resumo" id="resumo" aria-labelledby="rs-t">
+        <div className="w">
+          <h2 id="rs-t" className="rotulo-sec">{Pr.leitura_rotulo}</h2>
+          <dl className="ev-qa">
+            {Pr.leitura.map(([q, r], i) => (
+              <div key={q}>
+                <dt>{q}</dt>
+                <dd>{r}{i === 0 ? <> <Lk className="link-seta" href={`https://doi.org/${P.doi}`}>{Pr.leitura_artigo}<span className="sr"> — {P.periodico}, {P.ano}</span></Lk></> : null}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="ev-qa-nota">{Pr.leitura_nota} <Lk className="link-seta" href="#fichas">{Pr.leitura_link}<span aria-hidden="true"> ↓</span></Lk></p>
         </div>
       </section>
 

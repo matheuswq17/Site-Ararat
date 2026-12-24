@@ -1,7 +1,7 @@
 import { conteudo, type Idioma } from "@/lib/ararat/conteudo";
 import { href, type Pagina } from "@/lib/ararat/rotas";
 import { FOTOS } from "@/lib/ararat/midia";
-import { Lk } from "./base";
+import { Lk, Seta } from "./base";
 import { FundoVideo } from "./FundoVideo";
 
 /* Empresa: propósito documentado (sem história inventada), o trabalho de hoje, a equipe real com biografias e o
@@ -9,27 +9,30 @@ import { FundoVideo } from "./FundoVideo";
 
 type Pessoa = ReturnType<typeof conteudo>["equipe"][number];
 
+/** Registros institucionais compartilhados por Empresa #contato e Contato nos três idiomas. */
+import {CONTATOS} from "./aprovada/canais";
+export {CONTATOS};
+
 function Bio({ idioma, p, nivel, hid }: { idioma: Idioma; p: Pessoa; nivel: "h1" | "h2"; hid?: string }) {
   const c = conteudo(idioma);
   const [, nome, foto, func, bio] = p;
   const d = FOTOS[foto] ?? { w: 360, h: 450 };
   const H = nivel;
+  const quem = <><H className="bio-nome" id={hid}>{nome}</H><p className="func">{func}</p></>;
+  const corpo = <div className="bio-corpo">{bio.map((x) => <p key={x.slice(0, 24)}>{x}</p>)}</div>;
   return (
     <>
       {/* foto nunca maior que o tamanho natural (a de baixa resolução não é ampliada) */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="bio-foto" src={`/ararat/time/${foto}`} alt={c.extra.retratoDe + nome} width={d.w} height={d.h} style={{ maxWidth: `min(100%, ${d.w}px)` }} loading="lazy" />
-      <div className="bio-txt">
-        <H className="bio-nome" id={hid}>{nome}</H>
-        <p className="func">{func}</p>
-        <div className="bio-corpo">{bio.map((x) => <p key={x.slice(0, 24)}>{x}</p>)}</div>
-      </div>
+      {/* na janela (hid), nome e função ficam ao lado da foto e o corpo pode ocupar a largura toda */}
+      {hid ? <><div className="bio-id">{quem}</div>{corpo}</> : <div className="bio-txt">{quem}{corpo}</div>}
     </>
   );
 }
 
 export function PaginaEmpresa({ idioma }: { idioma: Idioma }) {
-  const c = conteudo(idioma), Em = c.empresa;
+  const c = conteudo(idioma), Em = c.empresa, Pr = c.propostas;
   return (
     <>
       <section className="sec escura topo-pag topo-com-fundo" aria-labelledby="em-h1">
@@ -50,6 +53,11 @@ export function PaginaEmpresa({ idioma }: { idioma: Idioma }) {
               <li key={tt}><h3>{tt}</h3><p>{tx}</p><Lk className="link-seta" href={dest.startsWith("#") ? dest : href(dest as Pagina, idioma)}>{lk}</Lk></li>
             ))}
           </ul>
+          {/* Parceria de pesquisa (só texto). O logo oficial, quando o Matheus enviar o arquivo e confirmar a
+              autorização, entra como segundo filho deste contêiner; até lá nada é reservado para ele. */}
+          <div className="parceria-pesquisa">
+            <p>{Em.parceriaPesquisa}</p>
+          </div>
         </div>
       </section>
       <section className="sec clara" id="equipe" aria-labelledby="eq-t">
@@ -67,19 +75,48 @@ export function PaginaEmpresa({ idioma }: { idioma: Idioma }) {
               </li>
             ))}
           </ul>
-          <p className="legenda" style={{ marginTop: 32 }}>{Em.nota}</p>
+          <div className="equipe-pe">
+            <p className="legenda">{Em.nota}</p>
+            <div className="equipe-card"><p className="tr-rot">{Pr.equipe_rotulo}</p><p>{Pr.equipe_areas.join(" · ")}</p></div>
+          </div>
         </div>
         {c.equipe.map((p) => (
           <dialog key={p[0]} className="bio-dlg" id={`bio-${p[0]}`} aria-labelledby={`bio-${p[0]}-n`} data-bio-dlg={p[0]}>
-            <div className="bio-barra"><button type="button" className="btn btn-2 bio-fechar" data-bio-fechar="">{Em.fechar} <span aria-hidden="true">✕</span></button></div>
-            <div className="bio-grade"><Bio idioma={idioma} p={p} nivel="h2" hid={`bio-${p[0]}-n`} /></div>
+            <div className="bio-barra">
+              <button type="button" className="bio-fechar" data-bio-fechar="">
+                <span>{Em.fechar}</span>
+                <svg viewBox="0 0 20 20" width={20} height={20} aria-hidden="true"><path d="M3 3l14 14M17 3 3 17" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
+              </button>
+            </div>
+            <div className="bio-grade" role="group" aria-labelledby={`bio-${p[0]}-n`}><Bio idioma={idioma} p={p} nivel="h2" hid={`bio-${p[0]}-n`} /></div>
           </dialog>
         ))}
       </section>
       <section className="sec escura" id="contato" aria-labelledby="ct-t">
         <div className="w contato">
-          <h2 id="ct-t" className="titulo-sec titulo-medio">{c.contatoSec.titulo}</h2>
-          <p className="lead">{c.contatoSec.texto}</p>
+          <div className="contato-cab">
+            <h2 id="ct-t" className="titulo-sec titulo-medio">{c.contatoSec.titulo}</h2>
+            <div className="conversa-card">
+              <p className="tr-rot">{Pr.conversa_rotulo}</p>
+              <p><Lk className="link-seta" href="#contato-pessoas">{Pr.conversa_link}<Seta /></Lk></p>
+              <p className="cc-meios">{Pr.conversa_meios}</p>
+            </div>
+          </div>
+          <div className="contato-corpo">
+            <p className="lead">{c.contatoSec.texto}</p>
+            <div className="contato-pessoas" id="contato-pessoas" tabIndex={-1}>
+              {CONTATOS.map((p) => (
+                <div className="contato-pessoa" key={p.nome}>
+                  <h3>{p.nome}</h3>
+                  <ul>
+                    <li><a href={`mailto:${p.email}`}>{p.email}</a></li>
+                    <li><a href={`tel:${p.tel}`}>{p.telVisivel}</a></li>
+                    <li><a href={`https://wa.me/${p.tel.slice(1)}`}>WhatsApp<span className="sr"> {c.contatoSec.whatsapp_de} {p.nome}</span></a></li>
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
     </>

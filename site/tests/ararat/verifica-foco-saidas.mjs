@@ -47,7 +47,7 @@ for (const l of ["pt", "es", "en"]) {
   await p.evaluate(() => scrollTo(0, 2500)); await p.waitForTimeout(150);
   await p.evaluate(() => document.querySelector(".cab a").focus({ preventScroll: true }));
   const ys = [];
-  for (let i = 0; i < 12; i++) { const noCab = await p.evaluate(() => !!document.activeElement.closest(".cab")); if (!noCab) break; ys.push(await y(p)); await p.keyboard.press("Tab"); await p.waitForTimeout(60); }
+  for (let i = 0; i < 20; i++) { const noCab = await p.evaluate(() => !!document.activeElement.closest(".cab")); if (!noCab) break; ys.push(await y(p)); await p.keyboard.press("Tab"); await p.waitForTimeout(60); }
   const fora = await p.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(), cab = document.querySelector(".cab").getBoundingClientRect(); return { tag: a.tagName, topo: Math.round(r.top), abaixoDoCab: r.top >= cab.bottom - 1 && r.bottom <= innerHeight }; });
   ok("cabecalho", `${l.toUpperCase()}: Tab por todos os controles do cabeçalho com a página em 2500 — nenhum move a página; o 1º controle do conteúdo aparece abaixo do cabeçalho`, ys.length >= 5 && ys.every((v) => v === 2500) && fora.abaixoDoCab, { ys, fora });
   await ctx.close();

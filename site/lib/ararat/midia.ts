@@ -65,6 +65,10 @@ export const VIDEO_DEMO = {
   vertical: { arquivo: "ararat-hub-viewer-demo-03d2-v2-9x16.mp4", capa: "ararat-hub-viewer-demo-03d2-v2-9x16-capa.webp", w: 1080, h: 1920, bytes: 14192788 } as FormatoVideo,
   /** largura máxima (px) em que o formato vertical é escolhido */
   verticalAte: 699,
+  /** Quadro do vídeo horizontal em 1:06 (revisão das lesões no Viewer), sem edição, em 960 e 1600 px de largura, e o
+   *  recorte da imagem de RM desse mesmo quadro (710 × 515). Usados na Home (rascunho Figma de 23/12/2026). */
+  quadroViewer: "ararat-hub-viewer-demo-03d2-v2-16x9-quadro-viewer-",
+  quadroRm: { arquivo: "ararat-hub-viewer-demo-03d2-v2-16x9-quadro-rm-710.webp", w: 710, h: 515 },
 };
 export const videoDisponivel = () => VIDEO_DEMO.permissao === "publica" || REVISAO_PRIVADA;
 export const srcVideo = (f: string) => VIDEO_DEMO.base + f;

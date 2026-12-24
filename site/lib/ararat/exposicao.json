@@ -1,7 +1,7 @@
 {
   "_doc": "Fronteira de publicação (portfolio-site-v1, 14/10/2026). Lido por proxy.ts (bloqueio em execução) e por scripts/ararat-verificar-midia.mjs + tests/ararat/verifica-exposicao.mjs (verificação). Variante PÚBLICA = ARARAT_REVISAO_PRIVADA diferente de 1: só as rotas e os arquivos listados em 'publico' respondem; todo o resto recebe 404 com o cabeçalho x-ararat-bloqueio. Revisão PRIVADA (ARARAT_REVISAO_PRIVADA=1, só em 127.0.0.1): tudo continua acessível, inclusive as comparações. Nada é apagado: os arquivos anteriores continuam no repositório e no histórico.",
   "publico": {
-    "paginas": ["/", "/solutions", "/platform", "/research", "/company", "/pt", "/es"],
+    "paginas": ["/", "/solutions", "/platform", "/research", "/company", "/contact", "/pt", "/es"],
     "prefixosPaginas": ["/solutions/", "/company/team/", "/pt/", "/es/"],
     "prefixosArquivos": ["/ararat/", "/previa/home-montanha-1.2.1-03d2/", "/previa/home-montanha-1.3.1-03d2-candidato/"],
     "next": "/_next/ responde (código e dados do Next); /_next/image só com url liberada"
@@ -10,6 +10,8 @@
     "ararat/marca-v2": { "classe": "identidade-aprovada", "exposicao": "publica", "git": true, "nota": "Brand System v2.0 fornecido pelo proprietário em 26/10/2026. Somente assets de aplicação da marca, favicon, licenças e manifesto de integração. Model derivado da receita do kit; originais e documentos privados não incluídos." },
     "ararat/fundos/mineral-v1": { "classe": "fundo-aprovado", "exposicao": "publica", "git": true, "nota": "Fundo decorativo autorizado pelo proprietário em 23/10/2026: dois MP4 derivados sem áudio e poster, somente em Soluções, Plataforma e Empresa. Não libera os originais nem os estudos privados." },
     "ararat/video/03d2-v2": { "classe": "video-aprovado", "exposicao": "publica", "git": true, "nota": "Demonstração Hub/Viewer autorizada pelo proprietário em 22/10/2026: somente dois MP4 derivados otimizados e suas capas. Não libera outras capturas, originais ou revisões." },
+    "ararat/home-aprovada/prostatex": { "classe": "rm-demonstracao", "exposicao": "publica", "git": true, "nota": "PROSTATEx, CC BY 3.0. Somente 13 recortes T2 em WebP e CREDITS.txt. Sem DICOM ou metadados do exame. Contornos e classificação fictícios." },
+    "ararat/home-aprovada": { "classe": "home-aprovada", "exposicao": "publica", "git": true, "nota": "Home aprovada pelo proprietário em 24/12/2026 (pacote ARARAT-Home-Aprovada): assinatura e fonte do protótipo (Source Sans 3, OFL, licença incluída), retratos da equipe recortados, cena do monitor gerada para o protótipo aprovado e atalhos antigos para o formulário institucional em PT/EN/ES." },
     "ararat": { "classe": "site-novo", "exposicao": "publica", "git": true, "nota": "fontes (OFL), marca 03D2 (provisória), pacotes do Motion (sha256 conferidos), fotos da equipe (já versionadas antes)" },
     "previa/home-montanha-1.2.1-03d2": { "classe": "site-novo", "exposicao": "publica", "git": true, "nota": "pacote da montanha 1.2.1-03d2 usado pela Home nova" },
     "previa/home-montanha-1.3.1-03d2-candidato": { "classe": "movimento-aprovado", "exposicao": "publica", "git": true, "nota": "Pacote original preservado (014e0257…), ritmo aprovado: repouso de 5 s; padrão sem liberar capturas. O nome histórico candidato permanece para preservar a integridade. Posters da 1.2.1." },

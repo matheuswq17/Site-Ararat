@@ -1,0 +1,75 @@
+.inicio .inicio-abertura { padding-block: clamp(72px, 12svh, 144px) }
+.inicio-abertura .inicio-grade { align-items: end }
+.inicio-abertura h1 {
+  font: 300 clamp(44px, 4.45vw, 64px)/1.06 var(--sans);
+  letter-spacing: -.035em;
+}
+.inicio-estagios { display: grid; gap: 6px; margin-block: 32px 36px; font-size: clamp(16px, 1.32vw, 19px); line-height: 1.4 }
+.inicio-estagios strong { font-weight: 600 }
+.inicio-estagios li + li { color: var(--clin-suave); font-size: max(16px, .92em) }
+.inicio-estagios li + li strong { font-weight: 450 }
+.inicio-estagios span { display: inline-block }
+.inicio-acoes { display: flex; align-items: center; gap: 8px clamp(18px, 2vw, 30px); flex-wrap: wrap }
+.inicio-acoes a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 550; font-size: 17px }
+.demo-hero { width: 100%; padding-left: clamp(8px, 2vw, 32px) }
+.dh-campo { position: relative; margin-bottom: 20px }
+.dh-diagrama { width: 100%; display: block }
+.dh-guia, .dh-camada { opacity: var(--viewer, 1) }
+.demo-hero .dh-camada {
+  position: absolute;
+  top: 35%;
+  left: 89%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  min-height: 48px;
+  width: max-content;
+  min-width: 44px;
+  white-space: nowrap;
+  border: 0;
+  padding: 0;
+  font: 500 clamp(13px, 1.2vw, 17px)/1.15 var(--sans);
+  background: var(--clin-0);
+}
+.dh-camada:disabled { cursor: default }
+.dh-camada svg:first-child { width: clamp(24px, 2.4vw, 34px) }
+.dh-camada[aria-pressed=true] .dh-oculta { display: none }
+.dh-cursor { position: absolute; width: clamp(17px, 1.7vw, 23px); left: 64%; top: 14%; transform-origin: 0 0; pointer-events: none }
+.demo-hero figcaption { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--clin-linha); padding-top: 16px }
+.demo-hero figcaption strong, .demo-hero figcaption span { display: block; line-height: 1.32 }
+.demo-hero figcaption strong { font-size: 18px; font-weight: 550 }
+.demo-hero figcaption span { font-size: 15px; color: var(--clin-suave); margin-top: 3px }
+.dh-controles:not([hidden]) { display: flex; align-items: center }
+.dh-controles [data-etapa] { width: 44px; height: 44px; font-size: 17px; font-variant-numeric: tabular-nums; color: var(--clin-suave); border: 0; padding: 0 }
+.dh-controles [data-etapa][aria-pressed=true] { color: white; font-weight: 650; text-decoration: underline 2px; text-underline-offset: 7px }
+.dh-controles button:hover { color: white; background: var(--clin-1) }
+.dh-controles .pausa { margin-left: 12px }
+@media (min-width: 900px) and (max-height: 760px) {
+  .inicio .inicio-abertura { padding-block: clamp(44px, 8svh, 64px) }
+}
+@media (max-width: 1050px) {
+  .demo-hero { padding-left: 0 }
+  .demo-hero figcaption strong { font-size: 16px }
+}
+@media (max-width: 899px) {
+  .inicio .inicio-abertura { padding-block: 36px 44px }
+  .inicio-abertura .inicio-grade { gap: 32px; align-items: stretch }
+  .inicio-abertura h1 { font-size: clamp(36px, 10.6vw, 54px); line-height: 1.08 }
+  .inicio-estagios { margin-block: 22px 24px }
+  .inicio-acoes a { font-size: 16px }
+  .dh-campo { margin-bottom: 12px }
+  .demo-hero figcaption { padding-top: 12px }
+}
+@media (max-width: 525px) {
+  .demo-hero figcaption { flex-direction: column; align-items: stretch; gap: 8px }
+  .demo-hero figcaption > div:first-child { display: grid; gap: 2px }
+  .demo-hero figcaption span { margin: 0; font-size: 14px }
+  .dh-controles .pausa { margin-left: auto }
+  .inicio-acoes .btn { padding-inline: 17px }
+}
+@media (max-width: 360px) {
+  .inicio-acoes { gap: 4px 14px }
+  .inicio-acoes .btn { padding-inline: 12px; gap: 4px }
+}

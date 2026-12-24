@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { conteudo, IDIOMAS, LOCALE_OG, type Idioma } from "./conteudo";
 import { href, ROTAS, type Pagina } from "./rotas";
 import { SITE_URL } from "./ambiente";
+import { contato } from "./conteudo/contato";
 
 const HREFLANG: Record<Idioma, string> = { en: "en", pt: "pt-BR", es: "es" };
 
@@ -14,8 +15,8 @@ const HREFLANG: Record<Idioma, string> = { en: "en", pt: "pt-BR", es: "es" };
  */
 export function metadados(chave: Pagina | `pessoa:${string}`, idioma: Idioma, titulo?: string, descricao?: string): Metadata {
   const c = conteudo(idioma);
-  // Todas as páginas, inclusive a Home, usam a tabela `meta` do conteúdo (título e descrição próprios por página).
-  const meta = !chave.startsWith("pessoa:") ? (c.meta as Record<string, readonly [string, string]>)[chave] : undefined;
+  const meta = chave === "contact" ? [contato[idioma].meta, contato[idioma].apoio]
+    : (c.meta as Record<string, readonly [string, string]>)[chave];
   const title = titulo ?? meta?.[0] ?? "ARARAT";
   const description = descricao ?? meta?.[1] ?? "";
   const linguas = Object.fromEntries(IDIOMAS.map((l) => [HREFLANG[l], href(chave, l)]));

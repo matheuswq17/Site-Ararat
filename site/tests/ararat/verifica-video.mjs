@@ -81,7 +81,7 @@ if (PUBLICO) {
       ok("conteudo", `${l} ${w}x${h}: duração indicada e resumo textual`, /1\s*min\s*55/.test(x.dur || "") && x.resumo === 10, { dur: x.dur, resumo: x.resumo });
       // chamada da Home leva à seção
       await p.goto(BASE + home, { waitUntil: "networkidle" });
-      const ch = p.locator(".video-chamada a");
+      const ch = p.locator(".video-chamada a, figcaption a.inicio-link[href$=\"#video\"]"); // repaginação: a demonstração em capítulos leva ao vídeo integral
       const n = await ch.count();
       if (n) { await ch.first().click(); await p.waitForURL(/#video$/); await p.waitForTimeout(900); }
       const y = await p.evaluate(() => { const s = document.getElementById("video"); const r = s?.getBoundingClientRect(); return { url: location.pathname + location.hash, topo: r ? Math.round(r.top) : null, menu: [...document.querySelectorAll('.cab a[href$="#video"], nav a[href$="#video"]')].length }; });

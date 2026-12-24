@@ -1,0 +1,557 @@
+import type { Idioma } from "@/lib/ararat/conteudo";
+import {
+  Abertura,
+  Guia,
+  Lead,
+  Ficha,
+  Icon,
+  LinkAcao as Link,
+  Encerrar,
+  Pausa,
+  dados,
+} from "./base";
+type Props = { idioma: Idioma };
+export function Solucoes({ idioma }: Props) {
+  const { t, url, nomes } = dados(idioma);
+  const inicio = t("Por onde começar", "Where to start", "Por dónde empezar");
+  const opcoes = [
+    [
+      t(
+        "Validação externa em curso",
+        "External validation in progress",
+        "Validación externa en curso",
+      ),
+      t(
+        "Quatro componentes para delimitar estruturas, localizar lesões e estudar a classificação PI-RADS.",
+        "Four components to outline structures, locate lesions and study PI-RADS classification.",
+        "Cuatro componentes para delimitar estructuras, localizar lesiones y estudiar la clasificación PI-RADS.",
+      ),
+      t("Ver componentes", "View components", "Ver componentes"),
+    ],
+    [
+      t("Em desenvolvimento", "In development", "En desarrollo"),
+      t(
+        "A segunda frente da ARARAT. O escopo, os dados e os resultados ainda não foram publicados.",
+        "Our second area of research. Its scope, data and results have yet to be published.",
+        "La segunda área de ARARAT. Aún no se han publicado el alcance, los datos ni los resultados.",
+      ),
+      t("Conhecer a frente", "Explore this work", "Conocer el proyecto"),
+    ],
+  ];
+  const publicos = [
+    [
+      t("Radiologistas", "Radiologists", "Radiólogos"),
+      t(
+        "Comparar imagens e revisar as saídas no Viewer.",
+        "Compare images and review outputs in Viewer.",
+        "Comparar imágenes y revisar resultados en Viewer.",
+      ),
+      url("platform", "revisar"),
+    ],
+    [
+      t("Urologistas", "Urologists", "Urólogos"),
+      t(
+        "Entender o que chega no relatório do radiologista.",
+        "See what the radiologist includes in the report.",
+        "Entender qué incluye el informe del radiólogo.",
+      ),
+      url("prostate", "urologia"),
+    ],
+    [
+      t("Gestores hospitalares", "Hospital managers", "Gestores hospitalarios"),
+      t(
+        "Conferir requisitos e instalação na instituição.",
+        "Check local installation requirements.",
+        "Ver requisitos e instalación en la institución.",
+      ),
+      url("platform", "adocao"),
+    ],
+    [
+      t("Pesquisa clínica", "Clinical research", "Investigación clínica"),
+      t(
+        "Consultar os estudos e seus limites.",
+        "Review studies and their limitations.",
+        "Consultar estudios y sus límites.",
+      ),
+      url("evidence"),
+    ],
+  ];
+  return (
+    <>
+      <Abertura
+        idioma={idioma}
+        pagina="solutions"
+        titulo={t(
+          "Duas frentes de imagem médica.",
+          "Two areas of medical imaging.",
+          "Dos áreas de imagen médica.",
+        )}
+        texto={t(
+          "Começamos com a ressonância da próstata. Agora, também estudamos o ultrassom de tireoide.",
+          "We started with prostate MRI. We are now studying thyroid ultrasound as well.",
+          "Empezamos con la resonancia de próstata. Ahora también estudiamos la ecografía de tiroides.",
+        )}
+        arte={t(
+          "Imagem e revisão · Ilustração",
+          "Imaging and review · Illustration",
+          "Imagen y revisión · Ilustración",
+        )}
+      >
+        <Link destino="#frentes" tipo="btn">
+          {t("Comparar soluções", "Compare solutions", "Comparar soluciones")}
+        </Link>
+        <Link destino={url("platform")}>{nomes.platform}</Link>
+      </Abertura>
+      <Guia
+        itens={[
+          ["frentes", nomes.solutions],
+          ["publicos", inicio],
+        ]}
+      />
+      <section id="frentes" className="light">
+        <div className="wrap space">
+          <div className="tag">
+            {t(
+              "Frentes de desenvolvimento",
+              "Areas of development",
+              "Áreas de desarrollo",
+            )}
+          </div>
+          <Lead
+            titulo={t(
+              "O que muda em cada frente?",
+              "How do they differ?",
+              "¿Qué cambia en cada área?",
+            )}
+          >
+            {t(
+              "A modalidade, a tarefa dos modelos e o estágio da pesquisa são específicos de cada frente.",
+              "Each area has a different imaging method, model task and research stage.",
+              "Cada área tiene su propia modalidad, tarea y etapa de investigación.",
+            )}
+          </Lead>
+          <div className="choices lift">
+            {(["prostate", "thyroid"] as const).map((k, i) => (
+              <a key={k} className="option" href={url(k)}>
+                <div className="miniArt">
+                  <canvas
+                    id={"tiny" + i}
+                    width="420"
+                    height="336"
+                    aria-hidden="true"
+                  />
+                </div>
+                <div>
+                  <h3>{nomes[k]}</h3>
+                  <p>{opcoes[i][1]}</p>
+                </div>
+                <div className="optionRight">
+                  <span>{opcoes[i][0]}</span>
+                  <b>
+                    {opcoes[i][2]}
+                    <Icon />
+                  </b>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="wrap space" id="publicos">
+        <div className="tag">{inicio}</div>
+        <div className="columns lift">
+          <h2>
+            {t(
+              "Qual é o seu papel?",
+              "What is your role?",
+              "¿Cuál es su función?",
+            )}
+          </h2>
+          <div className="audience">
+            {publicos.map(([n, v, u]) => (
+              <a key={n} href={u}>
+                <div>
+                  <h3>{n}</h3>
+                  <p>{v}</p>
+                </div>
+                <Icon />
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+      <Encerrar idioma={idioma} tema={1}>
+        {t(
+          "Quer conhecer a ARARAT?",
+          "Get to know ARARAT.",
+          "¿Quiere conocer ARARAT?",
+        )}
+      </Encerrar>
+    </>
+  );
+}
+export function Tireoide({ idioma }: Props) {
+  const { t, db, url } = dados(idioma);
+  return (
+    <>
+      <Abertura
+        idioma={idioma}
+        pagina="thyroid"
+        titulo={
+          <>
+            {t("Ultrassom", "Thyroid", "Ecografía")}
+            <br />
+            {t("de tireoide.", " ultrasound.", " de tiroides.")}
+          </>
+        }
+        texto={t(
+          "A segunda frente da ARARAT está em desenvolvimento. A equipe estuda como aplicar modelos de imagem ao fluxo de revisão do ultrassom.",
+          "Our second area is in development. The team is studying how imaging models could support ultrasound review.",
+          "La segunda área de ARARAT está en desarrollo. Estudiamos cómo aplicar modelos de imagen a la revisión de ecografías.",
+        )}
+        arte={t(
+          "Ondas de ultrassom · Ilustração abstrata",
+          "Ultrasound waves · Abstract illustration",
+          "Ondas de ultrasonido · Ilustración abstracta",
+        )}
+      >
+        <Link destino="#estado" tipo="btn">
+          {t("Ver estágio atual", "See current stage", "Ver etapa actual")}
+        </Link>
+        <Link destino={url("solutions")}>
+          {t("Outras frentes", "Other areas", "Otras áreas")}
+        </Link>
+      </Abertura>
+      <section id="estado" className="light">
+        <div className="wrap space">
+          <div className="tag">
+            {t("Estágio atual", "Current stage", "Etapa actual")}
+          </div>
+          <div className="columns lift">
+            <div>
+              <h2>
+                {t("Em desenvolvimento.", "In development.", "En desarrollo.")}
+              </h2>
+              <p>
+                {t(
+                  "O escopo, os dados e os resultados dessa frente serão apresentados quando confirmados.",
+                  "Scope, data and results will be shared once confirmed.",
+                  "Se presentarán el alcance, los datos y los resultados cuando estén confirmados.",
+                )}
+              </p>
+            </div>
+            <dl className="spec">
+              {db.tireoide.pagina.map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      </section>
+      <Encerrar idioma={idioma} tema={2}>
+        {t(
+          "Fale com a equipe de pesquisa.",
+          "Talk to the research team.",
+          "Hable con el equipo de investigación.",
+        )}
+      </Encerrar>
+    </>
+  );
+}
+export function Prostata({ idioma }: Props) {
+  const { t, db, url, nomes } = dados(idioma);
+  const camadas = [
+    [
+      t("Original", "Original", "Original"),
+      t(
+        "Observe o desenho de base, sem contornos adicionais.",
+        "View the underlying drawing without outlines.",
+        "Observe el dibujo sin contornos adicionales.",
+      ),
+    ],
+    [
+      t("Glândula", "Gland", "Glándula"),
+      t(
+        "O contorno externo destaca a glândula no corte selecionado.",
+        "The outer contour highlights the gland on the selected slice.",
+        "El contorno externo destaca la glándula en el corte seleccionado.",
+      ),
+    ],
+    [
+      t("Zonas", "Zones", "Zonas"),
+      t(
+        "Os traços internos ilustram a divisão entre as zonas.",
+        "The inner lines illustrate the boundaries between zones.",
+        "Las líneas internas ilustran la división entre zonas.",
+      ),
+    ],
+  ];
+  const comps = t("Componentes", "Components", "Componentes");
+  return (
+    <>
+      <Abertura
+        idioma={idioma}
+        pagina="prostate"
+        titulo={nomes.prostate + "."}
+        texto={t(
+          "A ARARAT desenvolve quatro componentes para a revisão de imagens da próstata. A validação externa dessa frente está em curso.",
+          "ARARAT is developing four components for prostate image review. External validation of this work is underway.",
+          "ARARAT desarrolla cuatro componentes para revisar imágenes de próstata. La validación externa de esta área está en curso.",
+        )}
+        arte={t(
+          "Volume e plano de corte · Esquema",
+          "Volume and slice plane · Diagram",
+          "Volumen y plano de corte · Esquema",
+        )}
+      >
+        <Link destino="#cortes" tipo="btn">
+          {t("Explorar os cortes", "Explore slices", "Explorar cortes")}
+        </Link>
+        <Link destino="#componentes">{comps}</Link>
+      </Abertura>
+      <Guia
+        itens={[
+          ["cortes", t("Cortes", "Slices", "Cortes")],
+          ["componentes", comps],
+          ["urologia", t("Relatório", "Report", "Informe")],
+        ]}
+      />
+      <section className="light" id="cortes">
+        <div className="wrap space">
+          <div className="tag">
+            {t(
+              "Exploração interativa",
+              "Interactive exploration",
+              "Exploración interactiva",
+            )}
+          </div>
+          <Lead
+            titulo={t(
+              "O mesmo corte, três leituras.",
+              "One slice, three views.",
+              "Un corte, tres lecturas.",
+            )}
+          >
+            {t(
+              "Alterne as camadas e percorra a sequência. O desenho é esquemático e não representa um exame real.",
+              "Switch layers and browse the sequence. These are drawings, not patient images.",
+              "Cambie las capas y recorra la secuencia. El esquema no representa un examen real.",
+            )}
+          </Lead>
+          <div className="stepBody lift">
+            <div className="display">
+              <canvas
+                id="sliceCanvas"
+                width="1032"
+                height="792"
+                role="img"
+                aria-label={t(
+                  "Desenho de um corte ilustrativo e suas camadas",
+                  "Illustrated slice and layers",
+                  "Ilustración de un corte y sus capas",
+                )}
+              />
+              <div className="readout">
+                <small>
+                  {t(
+                    "Ilustração · Sem dados de pacientes",
+                    "Illustration · No patient data",
+                    "Ilustración · Sin datos de pacientes",
+                  )}
+                </small>
+                <Pausa id="stopSlice" idioma={idioma} />
+              </div>
+            </div>
+            <div className="sliceTools">
+              <div className="tag">
+                {t("Camada visível", "Visible layer", "Capa visible")}
+              </div>
+              <div className="layers">
+                {camadas.map(([n, info], i) => (
+                  <button
+                    key={n}
+                    aria-pressed={i === 1}
+                    data-layer={i}
+                    data-info={info}
+                  >
+                    {n}
+                  </button>
+                ))}
+              </div>
+              <p id="layerText">{camadas[1][1]}</p>
+              <div className="measure">
+                <label htmlFor="sliceRange">
+                  {t("Corte", "Slice", "Corte")}
+                </label>
+                <output id="sliceCount" htmlFor="sliceRange">
+                  07 / 13
+                </output>
+              </div>
+              <input
+                type="range"
+                min="1"
+                max="13"
+                defaultValue="7"
+                id="sliceRange"
+              />
+              <div className="steer">
+                <button
+                  className="round"
+                  id="less"
+                  aria-label={t(
+                    "Corte anterior",
+                    "Previous slice",
+                    "Corte anterior",
+                  )}
+                >
+                  <Icon cl="prev" />
+                </button>
+                <button
+                  className="round"
+                  id="more"
+                  aria-label={t(
+                    "Corte seguinte",
+                    "Next slice",
+                    "Corte siguiente",
+                  )}
+                >
+                  <Icon />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section className="wrap space" id="componentes">
+        <div className="tag">ARARAT Model</div>
+        <Lead
+          titulo={t(
+            "Uma tarefa por componente.",
+            "One task per component.",
+            "Una tarea por componente.",
+          )}
+        >
+          {t(
+            "O estágio de desenvolvimento de cada componente é distinto da validação externa da frente de RM. O protocolo e o escopo por componente ainda não foram publicados.",
+            "Component development and external validation of the MRI program are separate. The protocol and scope by component remain unpublished.",
+            "El desarrollo de cada componente es independiente de la validación externa de RM. Aún no se han publicado el protocolo ni el alcance por componente.",
+          )}
+        </Lead>
+        <div className="folds lift">
+          {db.prostata.componentes.map((v, i) => (
+            <Ficha
+              key={v.id}
+              id={v.id}
+              titulo={v.nome}
+              aberta={i === 0}
+              estado={db.estagio[v.estagio as keyof typeof db.estagio]}
+            >
+              <p>{v.tarefa}</p>
+              <p>
+                <b>
+                  {t(
+                    "Revisão pelo radiologista",
+                    "Radiologist review",
+                    "Revisión del radiólogo",
+                  )}
+                </b>
+                <br />
+                {v.papel}
+              </p>
+              <Link destino={url("evidence", v.id)}>
+                {t(
+                  "Consultar a evidência",
+                  "See evidence",
+                  "Consultar evidencia",
+                )}
+              </Link>
+            </Ficha>
+          ))}
+        </div>
+        <p className="footnote">
+          {t(
+            "PI-RADS é uma categoria radiológica. O grau ISUP é uma classificação da patologia.",
+            "PI-RADS is a radiological category. ISUP grade is a pathology classification.",
+            "PI-RADS es una categoría radiológica. El grado ISUP es una clasificación patológica.",
+          )}
+        </p>
+      </section>
+      <section className="light" id="urologia">
+        <div className="wrap space">
+          <div className="tag">
+            {t("Para urologistas", "For urologists", "Para urólogos")}
+          </div>
+          <div className="columns lift">
+            <h2>
+              {t(
+                "O que chega ao relatório?",
+                "What goes into the report?",
+                "¿Qué contiene el informe?",
+              )}
+            </h2>
+            <div>
+              <p>
+                {t(
+                  "O radiologista escolhe as imagens-chave e as medidas que acompanham sua interpretação. A decisão clínica permanece com o profissional.",
+                  "The radiologist selects the key images and measurements that accompany their interpretation. The clinician makes the clinical decision.",
+                  "El radiólogo elige las imágenes clave y las medidas que acompañan su interpretación. La decisión clínica corresponde al profesional.",
+                )}
+              </p>
+              <p>
+                {t(
+                  "O software não recomenda biópsia ou tratamento.",
+                  "The software does not recommend biopsy or treatment.",
+                  "El software no recomienda biopsias ni tratamientos.",
+                )}
+              </p>
+              <Link destino={url("platform", "documentar")}>
+                {t(
+                  "Como o Viewer documenta a revisão",
+                  "How Viewer documents the review",
+                  "Cómo documenta Viewer la revisión",
+                )}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section className="wrap space" id="pesquisa">
+        <div className="columns lift">
+          <div>
+            <div className="tag">
+              {t("Linha de pesquisa", "Research", "Línea de investigación")}
+            </div>
+            <h2>
+              {t(
+                "Imagem e dados clínicos.",
+                "Imaging and clinical data.",
+                "Imagen y datos clínicos.",
+              )}
+            </h2>
+          </div>
+          <div>
+            <p>{db.prostata.pesquisa.tarefa}</p>
+            <p>{db.prostata.pesquisa.nota}</p>
+            <Link destino={url("evidence", "risco")}>
+              {t(
+                "Conhecer a pesquisa",
+                "Explore research",
+                "Conocer la investigación",
+              )}
+            </Link>
+          </div>
+        </div>
+      </section>
+      <Encerrar idioma={idioma} tema={1}>
+        {t(
+          "Converse sobre RM de próstata.",
+          "Talk to us about prostate MRI.",
+          "Hablemos de RM de próstata.",
+        )}
+      </Encerrar>
+    </>
+  );
+}

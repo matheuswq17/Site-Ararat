@@ -21,7 +21,7 @@ const res = [];
 const ok = (grupo, nome, passou, det = {}) => { res.push({ grupo, nome, ok: !!passou, ...det }); console.log(`${passou ? "ok  " : "FALHA"} [${grupo}] ${nome}${Object.keys(det).length ? " " + JSON.stringify(det).slice(0, 360) : ""}`); };
 const b = await chromium.launch({ args: ["--disable-features=BackForwardCache"] });
 const TITULOS = ["#caso-t", "#ev-t"], FIOS = ["#caso .rotulo-sec", "#evidencia .rotulo-sec"];
-const CONECTORES = ["#evidencia .esquema .inst", "#evidencia .esquema .nos .no:nth-child(2)", "#evidencia .esquema .nos .no:nth-child(3)", "#evidencia .esquema .nos .no:nth-child(4)"];
+const CONECTORES = []; // E14: os conectores do esquema têm desenho próprio, conferido em verifica-esquema.mjs
 const ALVOS = [...TITULOS, ...FIOS, ...CONECTORES];
 // estado visual de um alvo: título (opacidade/transform do elemento) ou traço (transform do ::before)
 const SONDA = (cfg) => {

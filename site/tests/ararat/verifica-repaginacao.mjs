@@ -1,0 +1,98 @@
+// Depois de npm run build, verificar o HTML entregue pelo Next sem depender de JS de cliente.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import assert from "node:assert/strict";
+import { liberadoNoPublico } from "../../lib/ararat/exposicao.mjs";
+const dist = process.env.ARARAT_BUILD_DIR || ".next";
+const manifest = JSON.parse(
+  readFileSync(join(dist, "prerender-manifest.json"), "utf8"),
+);
+const pages = new Map();
+for (const route of Object.keys(manifest.routes).filter((p) =>
+  liberadoNoPublico(p),
+)) {
+  if (route.startsWith("/_") || route.endsWith(".rsc")) continue;
+  const raw = readFileSync(
+    join(
+      dist,
+      "server/app",
+      route === "/" ? "index.html" : route.slice(1) + ".html",
+    ),
+    "utf8",
+  );
+  const html = raw.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(ids).size, ids.length, "ID duplicado em " + route);
+  assert.equal((html.match(/<h1[ >]/g) || []).length, 1, "Título em " + route);
+  assert.equal(
+    (html.match(/<main[ >]/g) || []).length,
+    1,
+    "Conteúdo em " + route,
+  );
+  assert.doesNotMatch(
+    html,
+    /Simular envio|Simulate submission|Simular envío|\/privado\/|#p-/,
+    route,
+  );
+  for (const token of [
+    "wa.me/5511939011304",
+    "wa.me/5511953605911",
+    "matheus.xavier@araratdx.com",
+    "victor.ohannesian@araratdx.com",
+    "instagram.com/ararat.dx/",
+    "youtube.com/@araratdx",
+    "linkedin.com/company/araratdx/",
+  ]) {
+    assert(html.includes(token), route + " sem " + token);
+  }
+  pages.set(route, { html, ids });
+}
+assert.equal(pages.size, 39);
+let count = 0;
+for (const [route, { html }] of pages) {
+  for (const [, dest] of html.matchAll(/<a\b[^>]*?\shref="([^"]+)"/g)) {
+    if (!/^[/#]/.test(dest)) continue;
+    const u = new URL(dest, "https://ararat.invalid" + route),
+      p = pages.get(u.pathname);
+    assert(p, route + " aponta para " + dest);
+    if (u.hash)
+      assert(p.ids.includes(u.hash.slice(1)), route + " sem alvo em " + dest);
+    count++;
+  }
+}
+for (const route of ["/", "/pt", "/es"])
+  for (const id of [
+    "hero",
+    "desk",
+    "product",
+    "mountain",
+    "pauseHero",
+    "pauseDesk",
+    "pauseProduct",
+    "pauseMount",
+    "mask",
+    "slice",
+    "number",
+  ])
+    assert(pages.get(route).ids.includes(id));
+for (const route of ["/", "/pt", "/es"]) {
+  const { html } = pages.get(route);
+  assert.match(html, /id="slice"[^>]*min="3"[^>]*max="15"/);
+  assert(html.includes("https://doi.org/10.7937/K9TCIA.2017.MURS5CL"));
+  assert(html.includes("https://creativecommons.org/licenses/by/3.0/"));
+}
+for (let n = 3; n <= 15; n++) {
+  const frame = readFileSync(
+    "public/ararat/home-aprovada/prostatex/t2-" + String(n).padStart(2, "0") + ".webp",
+  );
+  assert.equal(frame.toString("ascii", 8, 16), "WEBPVP8 ");
+  // Aceito apenas um bloco VP8, sem EXIF, XMP ou dados extras.
+  const size = frame.readUInt32LE(16);
+  assert.equal(frame.length, 20 + size + (size % 2));
+}
+console.log(
+  pages.size +
+    " páginas, " +
+    count +
+    " links locais, âncoras, canais e controles da home verificados.",
+);

@@ -1,6 +1,7 @@
 import { MARCA_HORIZONTAL } from "@/lib/ararat/marca";
 import type { ReactNode } from "react";
 import { conteudo, IDIOMAS, type Idioma } from "@/lib/ararat/conteudo";
+import { contato } from "@/lib/ararat/conteudo/contato";
 import { href, secaoDaPagina, type Pagina } from "@/lib/ararat/rotas";
 import { REVISAO_PRIVADA, SITE_URL, TRANSICOES } from "@/lib/ararat/ambiente";
 import { alternativos } from "@/lib/ararat/metadados";
@@ -28,18 +29,21 @@ function Idiomas({ idioma, pagina }: { idioma: Idioma; pagina: ChavePagina }) {
   );
 }
 
-function ItemNavegacao({ item, idioma, atual, movel }: { item: GrupoNavegacao; idioma: Idioma; atual: Pagina; movel?: boolean }) {
+function ItemNavegacao({ item, idioma, pagina, movel }: { item: GrupoNavegacao; idioma: Idioma; pagina: ChavePagina; movel?: boolean }) {
   const id = `nav-${movel ? 'movel' : 'desktop'}-${item.chave}`;
+  const real = href(pagina, idioma);
+  // Soluções reúne Próstata e Tireoide: ali vale a página real, não a seção
+  const atual = item.chave === 'solutions' ? item.href === real : item.chave === secaoDaPagina(pagina);
   return (
     <li className="nav-grupo" data-nav-grupo="">
-      <Lk className="nav-principal" href={item.href} aria-current={item.chave === atual ? 'page' : undefined}>{item.rotulo}</Lk>
+      <Lk className="nav-principal" href={item.href} aria-current={atual ? 'page' : undefined}>{item.rotulo}</Lk>
       <details className="nav-expansor">
-        <summary className="nav-expande" aria-label={`${conteudo(idioma).navSecoes} ${item.rotulo}`} aria-controls={id}>
+        <summary className="nav-expande" aria-label={`${conteudo(idioma).navSecoes} ${item.categoria}`} aria-controls={id}>
           <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.3" /></svg>
         </summary>
         <div className="nav-painel" id={id}>
-          <p className="nav-painel-titulo" aria-hidden="true">{item.rotulo}</p>
-          <ul>{item.atalhos.map(a => <li key={a.href}><Lk href={a.href}>{a.rotulo}<span aria-hidden="true">→</span></Lk></li>)}</ul>
+          <p className="nav-painel-titulo" aria-hidden="true">{item.categoria}</p>
+          <ul>{item.atalhos.map(a => <li key={a.href}><Lk href={a.href} aria-current={!atual && pagina !== "contact" && a.href === real ? 'page' : undefined}><span>{a.rotulo}</span><span aria-hidden="true">→</span></Lk></li>)}</ul>
         </div>
       </details>
     </li>
@@ -48,8 +52,12 @@ function ItemNavegacao({ item, idioma, atual, movel }: { item: GrupoNavegacao; i
 
 function Cabecalho({ idioma, pagina }: { idioma: Idioma; pagina: ChavePagina }) {
   const c = conteudo(idioma);
-  const atual = secaoDaPagina(pagina);
   const itens = gruposNavegacao(idioma);
+  const acao = (
+    <Lk className="cab-contato" href={href("contact", idioma)} aria-current={pagina === "contact" ? "page" : undefined}>
+      {contato[idioma].acao}
+    </Lk>
+  );
   return (
     <>
       <a className="pular" href="#conteudo">{c.pular}</a>
@@ -62,9 +70,10 @@ function Cabecalho({ idioma, pagina }: { idioma: Idioma; pagina: ChavePagina }) 
             <img src={MARCA} alt="ARARAT" width={132.016} height={40} />
           </Lk>
           <nav className="nav" aria-label={c.extra.principal}>
-            <ul className="nav-lista">{itens.map(i => <ItemNavegacao key={i.chave} item={i} idioma={idioma} atual={atual} />)}</ul>
+            <ul className="nav-lista">{itens.map(i => <ItemNavegacao key={i.chave} item={i} idioma={idioma} pagina={pagina} />)}</ul>
           </nav>
           <Idiomas idioma={idioma} pagina={pagina} />
+          {acao}
           {pagina === "home" ? <BotaoPausa idioma={idioma} className="pausa pausa-cab" /> : null}
           <details className="menu-d" data-menu="">
             <summary className="menu-btn">
@@ -73,7 +82,10 @@ function Cabecalho({ idioma, pagina }: { idioma: Idioma; pagina: ChavePagina }) 
             </summary>
             <div className="painel-menu" id="painel-menu">
               <nav aria-label={c.extra.menuPrincipal}>
-                <ul>{itens.map(i => <ItemNavegacao key={i.chave} item={i} idioma={idioma} atual={atual} movel />)}</ul>
+                <ul>
+                  {itens.map(i => <ItemNavegacao key={i.chave} item={i} idioma={idioma} pagina={pagina} movel />)}
+                  <li>{acao}</li>
+                </ul>
               </nav>
               <Idiomas idioma={idioma} pagina={pagina} />
             </div>
@@ -96,8 +108,9 @@ function Rodape({ idioma, pagina }: { idioma: Idioma; pagina: ChavePagina }) {
             <img src={MARCA} alt="ARARAT" width={105.613} height={32} />
           </Lk>
           {c.nav.map(([k, r]) => <Lk className="rod-link" key={k} href={href(k as Pagina, idioma)}>{r}</Lk>)}
-          <Lk className="rod-link" href={href("company", idioma, "contato")}>{c.contato}</Lk>
+          <Lk className="rod-link" href={href("contact", idioma)}>{c.contato}</Lk>
         </div>
+        <p className="aviso">{c.rodape.regulatorio}</p>
         {/* crédito das imagens PROSTATEx só onde elas são exibidas (revisão privada); a variante sem capturas não as mostra */}
         <p className="aviso">{mostraImagens() ? c.rodape.aviso : c.rodape.avisoSemImagens}</p>
         <Idiomas idioma={idioma} pagina={pagina} />
@@ -108,8 +121,11 @@ function Rodape({ idioma, pagina }: { idioma: Idioma; pagina: ChavePagina }) {
 
 /** Moldura comum: pular, cabeçalho, conteúdo, rodapé e os controladores do lado do cliente (montados/desmontados
  *  por página). `modulos` diz quais controladores a página usa. */
-export function Moldura({ idioma, pagina, children, modulos = [] }:
-  { idioma: Idioma; pagina: ChavePagina; children: ReactNode; modulos?: Array<"abertura" | "prostata" | "caso" | "demo" | "bio" | "e2"> }) {
+export function Moldura({ idioma, pagina, children, modulos = [], propria = false }:
+  { idioma: Idioma; pagina: ChavePagina; children: ReactNode; modulos?: Array<"abertura" | "prostata" | "caso" | "demo" | "bio" | "e2" | "contato">;
+    /** a página traz o próprio cabeçalho, main e rodapé (Home aprovada): só os hreflang */
+    propria?: boolean }) {
+  if (propria) return <>{!SITE_URL ? alternativos(pagina).map((a) => <link key={a.hrefLang} rel="alternate" hrefLang={a.hrefLang} href={a.href} />) : null}{children}</>;
   return (
     <>
       {/* hreflang: com domínio confirmado vêm dos metadados (absolutos); sem ele, relativos, só como estrutura */}

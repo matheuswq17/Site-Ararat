@@ -278,9 +278,13 @@ if (quer("bio")) {
     const a = await p.evaluate(() => { const d = document.getElementById("bio-miguel"); const f = d.querySelector("[data-bio-fechar]").getBoundingClientRect(); return { aberto: d.open, foco: document.activeElement?.hasAttribute("data-bio-fechar"), fecharVisivel: f.top >= 0 && f.bottom <= innerHeight && f.left >= 0 && f.right <= innerWidth }; });
     for (let k = 0; k < 6; k++) await p.keyboard.press("Tab");
     const preso = await p.evaluate(() => !!document.activeElement?.closest("#bio-miguel"));
-    await p.keyboard.press("Escape"); await p.waitForTimeout(150);
+    await p.keyboard.press("Escape");
+    const saida = await p.evaluate(() => document.getElementById("bio-miguel").getAnimations().map((x) => x.effect.getTiming().duration));
+    // E15: a saída dura 180 ms; espera o estado final (fechada e foco no cartão) por no máximo 500 ms
+    await p.waitForFunction(() => !document.getElementById("bio-miguel").open && document.activeElement?.getAttribute("data-bio") === "miguel", null, { timeout: 500 }).catch(() => {});
     const d = await p.evaluate(() => ({ aberto: document.getElementById("bio-miguel").open, foco: document.activeElement?.getAttribute("data-bio") }));
     ok("bio", `${w}×${h}: abre com foco no Fechar visível, Tab preso, Esc fecha e devolve o foco ao cartão`, a.aberto && a.foco && a.fecharVisivel && preso && !d.aberto && d.foco === "miguel", { ...a, preso, ...d });
+    ok("bio", `${w}×${h}: saída animada de 180 ms`, saida.length > 0 && saida.every((x) => x === 180), { saida });
     await ctx.close();
   }
   const { ctx, p } = await nova({ javaScriptEnabled: false });

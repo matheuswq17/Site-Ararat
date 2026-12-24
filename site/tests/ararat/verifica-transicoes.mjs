@@ -77,7 +77,7 @@ if (PUBLICO) {
   for (const modo of ["atual", "candidata"]) {
     const { ctx, p } = await nova();
     await ir(p, `/pt?transicao=${modo}`, 600);
-    const seq = [["/pt/plataforma", 'header .nav a[href="/pt/plataforma"]'], ["/pt/solucoes", 'header .nav a[href="/pt/solucoes"]'], ["/pt/pesquisa", 'header .nav a[href="/pt/pesquisa"]'], ["/pt", "header a.marca"], ["/pt/empresa", 'header .nav a[href="/pt/empresa"]'], ["/pt/plataforma", 'header .nav a[href="/pt/plataforma"]']];
+    const seq = [["/pt/plataforma", 'header .nav a[href="/pt/plataforma"]'], ["/pt/solucoes/prostata", 'header .nav a.nav-principal[href="/pt/solucoes/prostata"]'], ["/pt/pesquisa", 'header .nav a[href="/pt/pesquisa"]'], ["/pt", "header a.marca"], ["/pt/empresa", 'header .nav a[href="/pt/empresa"]'], ["/pt/plataforma", 'header .nav a[href="/pt/plataforma"]']];
     for (const [dest, sel] of seq) {
       await p.evaluate(() => scrollTo(0, 500));
       const n = await navegar(p, sel);
@@ -153,7 +153,7 @@ if (PUBLICO) {
   for (const modo of ["atual", "candidata"]) {
     const { ctx, p } = await nova();
     await ir(p, `/pt?transicao=${modo}`, 400);
-    await navegar(p, 'header .nav a[href="/pt/solucoes"]');
+    await navegar(p, 'header .nav a.nav-principal[href="/pt/solucoes/prostata"]');
     await p.evaluate(() => scrollTo(0, 900)); await p.waitForTimeout(200);
     await navegar(p, 'header .nav a[href="/pt/pesquisa"]');
     await p.goBack(); await p.waitForTimeout(900);
@@ -161,7 +161,7 @@ if (PUBLICO) {
     await p.goForward(); await p.waitForTimeout(900);
     const f = await p.evaluate(() => ({ url: location.pathname, scrollY: Math.round(scrollY), op: window.__opv() }));
     hist[modo] = { voltar: v, avancar: f };
-    ok("historico", `${modo}: voltar → /pt/solucoes, avançar → /pt/pesquisa, conteúdo visível, nada pendente`, v.url === "/pt/solucoes" && f.url === "/pt/pesquisa" && v.op === 1 && f.op === 1 && v.pendente === 0, hist[modo]);
+    ok("historico", `${modo}: voltar → /pt/solucoes/prostata, avançar → /pt/pesquisa, conteúdo visível, nada pendente`, v.url === "/pt/solucoes/prostata" && f.url === "/pt/pesquisa" && v.op === 1 && f.op === 1 && v.pendente === 0, hist[modo]);
   }
   ok("historico", "rolagem ao voltar/avançar igual à navegação atual; foco nunca num título fora da tela", hist.atual.voltar.scrollY === hist.candidata.voltar.scrollY && hist.atual.avancar.scrollY === hist.candidata.avancar.scrollY && (hist.candidata.voltar.foco === "body" || hist.candidata.voltar.foco.naTela), hist);
 
@@ -171,13 +171,13 @@ if (PUBLICO) {
     await ir(p, "/pt?transicao=candidata", 400);
     const docs = []; p.on("request", (r) => { if (r.resourceType() === "document") docs.push(r.url()); });
     await p.evaluate(async (ms) => {
-      for (const h of ["/pt/plataforma", "/pt/solucoes", "/pt/pesquisa", "/pt/empresa", "/pt/solucoes"]) {
-        document.querySelector(`header .nav a[href="${h}"]`).click(); if (ms) await new Promise((r) => setTimeout(r, ms));
+      for (const h of ["/pt/plataforma", "/pt/solucoes/prostata", "/pt/pesquisa", "/pt/empresa", "/pt/solucoes/prostata"]) {
+        document.querySelector(`header .nav a.nav-principal[href="${h}"]`).click(); if (ms) await new Promise((r) => setTimeout(r, ms));
       }
     }, intervalo);
     await p.waitForTimeout(1200);
     const e = await p.evaluate(() => { const m = document.getElementById("conteudo"); return { url: location.pathname, mains: document.querySelectorAll("main").length, op: window.__opv(), pendente: window.__anims(), classe: m.classList.contains("pagina-entra") }; });
-    ok("rapidos", `5 cliques a cada ${intervalo} ms: último destino, um <main>, visível, sem animação pendente, sem recarga, sem erro`, e.url === "/pt/solucoes" && e.mains === 1 && e.op === 1 && e.pendente === 0 && !e.classe && docs.length === 0 && p.__erros.length === 0, { ...e, recargas: docs.length, erros: p.__erros });
+    ok("rapidos", `5 cliques a cada ${intervalo} ms: último destino, um <main>, visível, sem animação pendente, sem recarga, sem erro`, e.url === "/pt/solucoes/prostata" && e.mains === 1 && e.op === 1 && e.pendente === 0 && !e.classe && docs.length === 0 && p.__erros.length === 0, { ...e, recargas: docs.length, erros: p.__erros });
     await ctx.close();
   }
 

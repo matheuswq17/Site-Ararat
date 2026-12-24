@@ -11,7 +11,7 @@ export const en = {
   estagio: {
     validacao: "External validation in progress",
     desenv: "In development",
-    novo: "Being refined",
+    novo: "In development",
     pesquisa: "Research manuscript in final revision",
     publicado: "Published study",
     desenvolvido: "Developed",
@@ -33,7 +33,7 @@ export const en = {
       "Co-founder & Technical Lead",
       [
         "Software engineer and technical lead for the ARARAT ecosystem.",
-        "Leads development of the Hub, Viewer, radiomics pipeline and AI model integration — turning research into a product, with a focus on explainability and the clinical experience.",
+        "Leads development of the Hub, the Viewer and AI model integration, turning research into a product, with a focus on explainability and the clinical experience.",
       ],
     ],
     [
@@ -78,6 +78,15 @@ export const en = {
       ],
     ],
   ],
+  demoHero: {
+    titulo: "Schematic demonstration",
+    corte: "Illustrative MRI",
+    model: "ARARAT Model",
+    viewer: "ARARAT Viewer",
+    revisao: "The radiologist reviews, adjusts and decides.",
+    nota: "Workflow illustration · This is neither a scan nor a result.",
+    descricao: "ARARAT Model outlines a region on an illustrative axial MRI slice. In ARARAT Viewer, the radiologist reviews the outline, makes adjustments and decides.",
+  },
   abertura: {
     h1: "Medical imaging AI, with radiologist-led review.",
     sub: "ARARAT develops AI models and review software for medical imaging. Our current focus is prostate MRI; thyroid ultrasound is in development.",
@@ -101,7 +110,7 @@ export const en = {
       [
         "model",
         "ARARAT Model",
-        "AI models, each with one task. For prostate MRI: segmentation of the gland and zones, localization of suspicious lesions, and a PI-RADS classifier being refined.",
+        "AI models, each with one task. For prostate MRI: segmentation of the gland and zones, localization of suspicious lesions, and lesion-level classification in development.",
         "prostate",
       ],
       [
@@ -135,7 +144,7 @@ export const en = {
       glandula: "Outlines the prostate and gives its volume.",
       zonas: "Separates the transition and peripheral zones.",
       lesoes: "Locates and outlines suspicious areas for review.",
-      pirads: "Will propose a PI-RADS category per lesion.",
+      pirads: "Lesion-level classification in development.",
     },
     nao_mostrado: "Not shown here",
     conceito: "Concept only",
@@ -207,8 +216,8 @@ export const en = {
     comp_estado: {
       glandula: "Shown in this case",
       zonas: "Shown in this case",
-      lesoes: "Developed · no public output yet",
-      pirads: "Concept · classifier being refined",
+      lesoes: "Developed · seen in the workflow video; no published results",
+      pirads: "Concept · in development",
     },
     validacao: "External validation is under way on the prostate MRI front. Its scope by component and its protocol have not been published yet.",
     decisao: "The clinical decision and the report stay with the radiologist.",
@@ -236,8 +245,8 @@ export const en = {
     aqui: {
       glandula: "Shown: generated in the Hub, reviewed in the Viewer",
       zonas: "Shown: generated in the Hub, reviewed in the Viewer",
-      lesoes: "No public output yet",
-      pirads: "No output yet: the classifier is being refined",
+      lesoes: "Seen in the workflow video; no published results",
+      pirads: "No output yet: in development",
     },
     frente: [
       [
@@ -293,7 +302,7 @@ export const en = {
         img: null,
         nome: "Lesion localization and segmentation",
         texto: "Outlines suspicious lesions using T2, ADC and diffusion images, so the radiologist can confirm, adjust or reject each one.",
-        vazio: "No lesion output is published for this case. We show only results we can document.",
+        vazio: "This page shows no lesion masks; lesion review appears in the workflow video (1:00). The component's results have not been published yet.",
         entrada: "T2, ADC, DWI",
         saida: "Lesion masks for review",
         estagio: "validacao",
@@ -301,13 +310,13 @@ export const en = {
       },
       {
         id: "pirads",
-        aba: "PI-RADS category",
+        aba: "Lesion-level classification",
         img: null,
-        nome: "PI-RADS lesion classification",
-        texto: "Will propose a PI-RADS category for each lesion, as a reviewable finding. A first version is being refined; its method and outputs will be published when confirmed.",
-        vazio: "No category is shown: the classifier has no published output yet. PI-RADS is a radiological category; it is not the ISUP grade from pathology, nor a detection score.",
+        nome: "Lesion-level classification",
+        texto: "Lesion-level classification in development, as a reviewable finding. Its method and outputs will be published when confirmed.",
+        vazio: "No classification is shown: the component has no published output yet. PI-RADS is a radiological category; it is not the ISUP grade from pathology, nor a detection score.",
         entrada: "Lesion and MRI series",
-        saida: "Proposed PI-RADS category, reviewable",
+        saida: "Lesion-level classification, reviewable",
         estagio: "novo",
         aqui: "Concept only",
       },
@@ -326,7 +335,7 @@ export const en = {
     limites: [
       "Support for the radiologist's review, not a diagnosis.",
       "Results from one component or study do not transfer to another.",
-      "The front's external validation is reported per component; it is not evidence for a component until its own results are published.",
+      "Multicenter external validation of the prostate MRI program is underway. The scope and results for each component have not yet been published.",
     ],
     frente: "Prostate front",
     midia_rotulo: "Same slice, two views",
@@ -379,8 +388,8 @@ export const en = {
       },
       {
         id: "pirads",
-        nome: "PI-RADS lesion classification",
-        tarefa: "Will propose a PI-RADS category for each lesion, as a reviewable finding. Classifier being refined; integration and availability will be reported once confirmed.",
+        nome: "Lesion-level classification",
+        tarefa: "Lesion-level classification in development, as a reviewable finding. Integration and availability will be reported once confirmed.",
         papel: "Assigns the final category.",
         estagio: "novo",
         mostrado: false,
@@ -400,8 +409,8 @@ export const en = {
     nesta_det: {
       glandula: "Real output shown on this page (public case).",
       zonas: "Real output shown on this page (public case).",
-      lesoes: "No output is shown yet: it will be published with permission and a confirmed description of what it represents.",
-      pirads: "A first version is being refined; its method and outputs will be published when confirmed.",
+      lesoes: "Lesion review appears in the workflow video (1:00), on a public case. The component's results have not been published yet; this page shows no lesion masks.",
+      pirads: "In development; its method and outputs will be published when confirmed.",
     },
     pesquisa: {
       rotulo: "Research in progress",
@@ -425,20 +434,21 @@ export const en = {
   solucoes: {
     titulo: "Clinical fronts, each with its own stage.",
     lead: "ARARAT Model is organized by clinical front, each with its own stage. The current front is prostate magnetic resonance imaging; thyroid ultrasound is in development.",
-    ver: "View solution",
+    ver_prostata: "View prostate MRI components",
+    ver_tireoide: "Thyroid ultrasound in development",
     pagina_tireoide: "Thyroid page (kept for review)",
   },
   plataforma: {
     video: {
       rotulo: "Video demonstration",
       titulo: "Hub and Viewer in action",
-      lead: "Follow the path from case organization in the Hub to review in the Viewer, in real recordings of public cases.",
+      lead: "See how cases move from the Hub to review in the Viewer. The interface is in Portuguese. The video has instrumental music and no narration. See the timestamped summary under “What the video shows” below.",
       atalho: "Hub and Viewer in action",
       chamada: "See the Hub and Viewer in action",
       reproduzir: "Play the video",
       duracao: "1 min 55 s",
       rotulo_video: "Video: Hub and Viewer in action",
-      nota: "Real recordings of ARARAT Hub and ARARAT Viewer on public, de-identified cases from the ProstateX collection (TCIA). Illustrative data; sped-up passages are marked on screen. On-screen text is in Portuguese. Instrumental soundtrack, no narration.",
+      nota: "Real recordings of ARARAT Hub and ARARAT Viewer on public, de-identified cases from the ProstateX collection (TCIA). Illustrative data. Sped-up passages are marked on screen.",
       limite: "The video shows the software in use. It does not indicate clinical validation or availability of the components, which follow the stages stated under Prostate MRI and Evidence.",
       falha: "The video did not load. The summary below describes what it shows.",
       resumo_titulo: "What the video shows",
@@ -456,7 +466,7 @@ export const en = {
       ],
     },
     titulo: "Hub prepares. Viewer reviews. The radiologist decides.",
-    lead: "ARARAT Hub and ARARAT Viewer are installed locally and work together to prepare and review studies: the Hub receives and prepares the cases and keeps the queue; the Viewer is where the radiologist reviews the model outputs, measures and documents.",
+    lead: "ARARAT Hub and ARARAT Viewer are installed on a Windows or Mac computer at the institution and work together to prepare and review studies: the Hub receives and prepares the cases and keeps the queue; the Viewer is where the radiologist reviews the model outputs, measures and documents. Today, model processing runs on a cloud server; a server inside the institution is planned.",
     grupos: [
       {
         id: "receber",
@@ -532,7 +542,7 @@ export const en = {
     adocao: [
       [
         "Local installation",
-        "Hub and Viewer run on Windows inside the institution, on CPU or NVIDIA GPU, with configurable concurrency.",
+        "Hub and Viewer are installed on a Windows or Mac computer at the institution. Today, model processing runs on a cloud server; a server inside the institution is planned.",
       ],
       [
         "Alongside your PACS",
@@ -551,13 +561,13 @@ export const en = {
     topo_demo_nota: "Seven steps over real captures · about two minutes · nothing plays on its own",
     radiologista_rotulo: "For radiologists",
     radiologista: "How it fits into the reading: the Hub prepares each case; in the Viewer you navigate, compare, review the model outputs, measure and document.",
-    adocao_lead: "Hub and Viewer run locally, inside the institution. This is what can be stated today about requirements and set-up.",
+    adocao_lead: "Hub and Viewer are installed at the institution; model processing runs in the cloud today. This is what can be stated today about requirements and set-up.",
     adocao_cols: [
       [
         "Requirements",
         [
-          "Windows computer inside the institution",
-          "CPU or NVIDIA GPU; configurable concurrency",
+          "Windows or Mac computer at the institution",
+          "Model processing on a cloud server; on-site server planned",
           "DICOM series; NIfTI also opens in the Viewer",
         ],
       ],
@@ -612,8 +622,8 @@ export const en = {
         "A category or a diagnosis",
       ],
       [
-        "PI-RADS classification",
-        "Which PI-RADS category fits each lesion?",
+        "Lesion-level classification",
+        "Does it classify each lesion?",
         ["novo"],
         "Results: none published yet",
       ],
@@ -647,7 +657,7 @@ export const en = {
     ],
     pub_rotulo: "Published study",
     pub_pergunta: "Can T2 radiomics with machine learning distinguish ISUP < 3 from ISUP ≥ 3 in biopsy-confirmed prostate cancer lesions?",
-    pub_limite: "Internal evaluation on public data (PROSTATEx). It is a separate research task: it does not validate the PI-RADS classifier, the segmentation components or the platform.",
+    pub_limite: "Internal evaluation on public data (PROSTATEx). It is a separate research task: it does not validate lesion-level classification, the segmentation components or the platform.",
     ext_titulo: "External validation in progress",
     ext_texto: "The prostate front is being evaluated outside the development data. Components, protocol and results will be reported individually; until then, this evaluation is not evidence for any specific component.",
     seg_titulo: "Segmentation research",
@@ -664,7 +674,7 @@ export const en = {
           "PROSTATEx public collection (TCIA).",
           "Internal evaluation.",
           "Published — Clinical Radiology, 2026.",
-          "ISUP classification research; it does not validate the current segmentation or PI-RADS classification models.",
+          "ISUP classification research; it does not validate the current segmentation or lesion-level classification models.",
           "Detection or the platform.",
         ],
       },
@@ -678,7 +688,7 @@ export const en = {
           "De-identified public data.",
           "Held-out internal test.",
           "Manuscript in final revision; not yet published.",
-          "Gland and lesion segmentation; it does not evaluate the zones or PI-RADS classification.",
+          "Gland and lesion segmentation; it does not evaluate the zones or lesion-level classification.",
           "Clinical benefit, diagnostic accuracy or a category.",
         ],
       },
@@ -707,8 +717,12 @@ export const en = {
     fichas_lead: "Each task has its own question and its own stage. Evidence for one does not carry over to another.",
     tireoide_res: "Scope, data and results will be published when confirmed.",
     ad_titulo: "Local installation",
-    ad_lead: "Hub and Viewer run inside the institution. The diagram shows only what is documented today.",
-    inst: "Inside the institution · Windows · CPU or NVIDIA GPU",
+    ad_lead: "Hub and Viewer are installed on a computer at the institution; model processing runs on a cloud server today. The diagram shows only what is documented today.",
+    inst: "Institution computer · Windows or Mac",
+    nuvem_rot: "Cloud server · today",
+    nuvem_no: ["Model processing", "Today, model processing runs on a cloud server."],
+    saidas_rot: "masks and outputs",
+    plano: "Planned: a server inside the institution. It is not part of the current flow.",
     nos: [
       ["pacs", "Institution’s DICOM source / PACS", "No automatic PACS connection is claimed."],
       [
@@ -732,7 +746,7 @@ export const en = {
     conf_titulo: "The people behind the work",
     equipe_titulo: "The people behind the work",
     contato_titulo: "Contact",
-    pub_limite_curto: "Internal evaluation on public data (PROSTATEx). A separate research task: it does not validate the PI-RADS classifier, the segmentation components or the platform.",
+    pub_limite_curto: "Internal evaluation on public data (PROSTATEx). A separate research task: it does not validate lesion-level classification, the segmentation components or the platform.",
     pub_link: "All research, task by task",
     ad_limite: "No automatic PACS connection is claimed. How responsibilities and support are shared, availability and regulatory information are not published yet.",
     ad_link: "Requirements, what to agree and what is still unpublished",
@@ -759,15 +773,15 @@ export const en = {
       tarefa: "Lesion localization and segmentation",
       estagio: "pesquisa",
       pergunta: "Does it outline suspicious lesions?",
-      hoje: "The same research manuscript, in final revision; not yet published. This site shows no lesion output.",
+      hoje: "The same research manuscript, in final revision; not yet published. Lesion review appears in the workflow video (1:00), on a public case.",
       nao: "A category or a diagnosis",
     },
     {
       id: "pirads",
-      tarefa: "PI-RADS classification",
+      tarefa: "Lesion-level classification",
       estagio: "novo",
-      pergunta: "Which PI-RADS category fits each lesion?",
-      hoje: "First version trained and being refined; no results published.",
+      pergunta: "Does it classify each lesion?",
+      hoje: "In development; no results published.",
       nao: null,
     },
     {
@@ -802,7 +816,8 @@ export const en = {
     titulo: "A medical imaging AI company.",
     lead: "ARARAT puts imaging AI where the radiologist already works: models that each do one clinical task, and software where every output can be checked, corrected or rejected.",
     equipe: "Team",
-    nota: "Roles and résumés provided by the team. Institutions mentioned are part of each person's career and do not indicate partnership, sponsorship or endorsement of ARARAT.",
+    nota: "Team members supplied their roles and biographies. A reference to an institution in a biography does not, by itself, mean that the institution partners with, sponsors or endorses ARARAT.",
+    parceriaPesquisa: "ARARAT has a research partnership with Hospital Israelita Einstein.",
     bio: "Biography",
     bio_abrir: "Read biography",
     fechar: "Close",
@@ -834,7 +849,7 @@ export const en = {
       [
         "platform",
         "Review software",
-        "ARARAT Hub organizes and prepares the cases; ARARAT Viewer is where the radiologist reviews model outputs, measures and documents. Both run locally, inside the institution.",
+        "ARARAT Hub organizes and prepares the cases; ARARAT Viewer is where the radiologist reviews model outputs, measures and documents. Both are installed on a computer at the institution; model processing runs in the cloud today.",
         "Platform",
       ],
       [
@@ -859,7 +874,7 @@ export const en = {
       {
         p: 0.13,
         titulo: "The Hub queue",
-        texto: "Studies arrive in ARARAT Hub and are prepared locally. When preparation ends, the case is ready for review.",
+        texto: "Studies arrive in ARARAT Hub, installed at the institution; model processing runs on a cloud server today. When preparation ends, the case is ready for review.",
         aviso: "Real captures of ARARAT Hub and Viewer · public case ProstateX-0067.",
         detalhe: "Public, de-identified case from the PROSTATEx collection (TCIA, CC BY 3.0), rendered and cropped in ARARAT Hub and Viewer. Interface in Portuguese.",
         imagens: [
@@ -1048,7 +1063,7 @@ export const en = {
         "platform",
         "#adocao",
         "Hospital managers",
-        "How to evaluate and install: local installation, how studies arrive, what is configured on site.",
+        "How to evaluate and install: local installation of Hub and Viewer, cloud processing, how studies arrive.",
       ],
       [
         "evidence",
@@ -1068,8 +1083,8 @@ export const en = {
       "ARARAT Model's clinical fronts: prostate MRI, with components at different stages, and thyroid ultrasound, in development.",
     ],
     prostate: [
-      "Prostate MRI AI: segmentation, lesions and PI-RADS | ARARAT",
-      "Prostate segmentation, lesion localization and a PI-RADS classifier being refined for prostate MRI; external validation in progress.",
+      "Prostate MRI AI: segmentation and lesions | ARARAT",
+      "Prostate segmentation, lesion localization and lesion-level classification in development for prostate MRI; external validation in progress.",
     ],
     thyroid: [
       "Thyroid ultrasound | ARARAT",
@@ -1077,7 +1092,7 @@ export const en = {
     ],
     platform: [
       "Hub and Viewer: case preparation and review | ARARAT",
-      "How ARARAT Hub prepares studies and how ARARAT Viewer supports review by the radiologist: navigation, masks, measurements, documentation and local installation.",
+      "How ARARAT Hub prepares studies and how ARARAT Viewer supports review by the radiologist: navigation, masks, measurements, documentation, local installation and cloud processing.",
     ],
     evidence: [
       "Research and evidence in prostate MRI | ARARAT",
@@ -1091,7 +1106,8 @@ export const en = {
   contato: "Contact",
   contatoSec: {
     titulo: "Contact",
-    texto: "Our institutional contact channel is being set up and will be listed here. This site does not send or receive messages.",
+    texto: "Schedule a conversation or a software demonstration",
+    whatsapp_de: "for",
   },
   menu: "Menu",
   pular: "Skip to content",
@@ -1101,6 +1117,7 @@ export const en = {
     aviso: "Images: PROSTATEx collection (TCIA), CC BY 3.0 — rendered and cropped in ARARAT Hub and Viewer. Outputs are reviewed by the radiologist, who makes the clinical decision.",
     // variante sem capturas: nenhuma imagem PROSTATEx é exibida; fica só a frase sobre a revisão (mesmo texto aprovado)
     avisoSemImagens: "Outputs are reviewed by the radiologist, who makes the clinical decision.",
+    regulatorio: "Under scientific validation · No regulatory certification · Not available for clinical use",
   },
   fechar: "Close",
   extra: {
@@ -1114,7 +1131,7 @@ export const en = {
     verPlataforma: "See the platform",
     retratoDe: "Portrait of ",
     estudos: "Studies",
-    piradsClassificacao: "PI-RADS classification",
+    piradsClassificacao: "Lesion-level classification",
     comoHubViewer: "How a case moves from the Hub to the Viewer",
     metricasReais: "Real metrics from ProstateX-0067.",
     soPrevia: "Preview only — not an issued or signed report.",
@@ -1170,5 +1187,37 @@ export const en = {
     prostata_lead: "ARARAT Model brings together four components for prostate MRI, each with its own task and stage. The gland segmentation and lesion localization models were developed by the team. The workflow is designed so that every output reaches the radiologist's review in ARARAT Viewer.",
     urologia_texto: "The radiologist reviews the model outputs in the Viewer and prepares the report, with key images and the measurements they recorded.",
     ver_documentar: "How the Viewer documents, on the Platform",
+  },
+  /** Visual proposals from the Figma file "ARARAT — Home | Rascunho" (12/23/2026): short labels for cards and diagrams. */
+  propostas: {
+    trilha_rotulo: "From image to review",
+    trilha: ["Prostate MRI", "ARARAT Model", "ARARAT Viewer", "Radiologist review"],
+    esquema: "Diagram",
+    esquema_alt: "Schematic illustration of prostate slices; not an exam image or a model output.",
+    relatorio_rotulo: "The report belongs to the radiologist",
+    frentes_rotulo: "Two fronts · different stages",
+    a_confirmar: "Integration and availability to be confirmed",
+    hero_rotulo: "From the Hub to the radiologist",
+    hero_fluxo: [["Hub", "Receives and prepares"], ["Viewer", "Reviews and documents"], ["Radiologist", "Decides and signs"]],
+    hero_nuvem: "Models processed in the cloud",
+    adocao_rotulo: "Current flow · from source to review",
+    adocao: [["Source", "DICOM / PACS", "Folder or import"], ["Hub", "Reads and prepares", "Review queue"], ["Viewer", "Review and measurements", "Documentation"], ["Radiologist", "Decision and report", "PDF · NIfTI · JSON"]],
+    adocao_nota: ["Models: cloud today", "Server at the institution: planned"],
+    tarefa_rotulo: "By task",
+    tarefa_fluxo: ["Question", "Current evidence", "Limit"],
+    leitura_rotulo: "Quick read",
+    leitura: [
+      ["What was published?", "An ISUP classification study using T2 radiomics, with internal evaluation on the public PROSTATEx collection."],
+      ["What is the limit?", "The study does not validate the platform, per-lesion classification or the segmentations. ISUP is a pathology grade; PI-RADS is a radiological category."],
+      ["What is in progress?", "External validation of the prostate MRI front. The segmentation manuscript is in final review, not yet published."],
+    ],
+    leitura_artigo: "Read the article",
+    leitura_nota: "Evidence for one task does not validate another, or the platform.",
+    leitura_link: "See the evidence by task",
+    equipe_rotulo: "Multidisciplinary team",
+    equipe_areas: ["Imaging", "Software", "Research"],
+    conversa_rotulo: "Conversation or demo",
+    conversa_link: "Choose a contact",
+    conversa_meios: "Email · Phone · WhatsApp",
   },
 } as const;
