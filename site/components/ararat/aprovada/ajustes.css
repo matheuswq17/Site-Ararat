@@ -315,9 +315,6 @@ footer.wrap {
     font-size: inherit;
   }
 }
-.researchList .tag {
-  margin-bottom: 16px;
-}
 .researchList p {
   margin-top: 18px;
 }
@@ -325,9 +322,6 @@ footer.wrap {
   display: flex;
   flex-wrap: wrap;
   gap: 0 28px;
-}
-.researchList .textlink {
-  margin-top: 16px;
 }
 .segHead,
 .segBody,
@@ -413,9 +407,6 @@ footer.wrap {
 .segFoot .textlink,
 .researchLinks {
   margin-top: 24px;
-}
-.segmentation + #evidencias .wrap {
-  border-top: 1px solid var(--line);
 }
 .segStats {
   display: grid;

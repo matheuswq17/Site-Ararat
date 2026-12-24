@@ -136,7 +136,31 @@ for (const route of ["/", "/pt", "/es"]) {
   assert(html.includes('class="workScene"'));
   assert(html.includes("/ararat/home-aprovada/radiologista.webp"));
   assert(html.includes('#laudo"'));
-  assert(html.includes("einstein.png"));
+  const researchPath = {
+    "/": "/research",
+    "/pt": "/pt/pesquisa",
+    "/es": "/es/investigacion",
+  }[route];
+  const note = html.slice(
+    html.indexOf('class="researchNote"'),
+    html.indexOf('class="artifact"'),
+  );
+  assert(note.includes('href="' + researchPath + '#segmentacao"'));
+  assert(
+    note.includes("einstein.png") &&
+      note.includes("Hospital Israelita Albert Einstein"),
+  );
+  const deck = html.slice(
+    html.indexOf('id="studyDeck"'),
+    html.indexOf('class="deckButtons"'),
+  );
+  assert.equal((deck.match(/class="deckCard/g) || []).length, 2);
+  assert(deck.includes('href="' + researchPath + '#estudo-isup"'));
+  assert(deck.includes('href="' + researchPath + '#segmentacao"'));
+  assert(deck.includes("einstein.png"));
+  assert(
+    deck.indexOf("Clinical Radiology") < deck.indexOf("Academic Radiology"),
+  );
   assert.match(html, /id="slice"[^>]*min="3"[^>]*max="15"/);
   assert(html.includes("https://doi.org/10.7937/K9TCIA.2017.MURS5CL"));
   assert(html.includes("https://creativecommons.org/licenses/by/3.0/"));

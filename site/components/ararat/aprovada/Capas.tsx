@@ -1,14 +1,19 @@
 import type { Idioma } from "@/lib/ararat/conteudo";
+import { href } from "@/lib/ararat/rotas";
 import { Icon, Pausa, traduzir } from "./base";
 
 export function Capas({
   idioma,
   resumo = false,
+  inicio = false,
 }: {
   idioma: Idioma;
   resumo?: boolean;
+  inicio?: boolean;
 }) {
   const t = traduzir(idioma);
+  const destino = (id: string) =>
+    inicio ? href("evidence", idioma, id) : "#" + id;
   const titulo = t(
     "Capas ilustrativas dos estudos",
     "Illustrative study covers",
@@ -30,7 +35,7 @@ export function Capas({
     <>
       <a
         className={classe}
-        href="#estudo-isup"
+        href={destino("estudo-isup")}
         data-caption={isup}
         aria-label={isup + " · Clinical Radiology"}
       >
@@ -55,7 +60,7 @@ export function Capas({
       </a>
       <a
         className={classe + " academicCover"}
-        href="#segmentacao"
+        href={destino("segmentacao")}
         data-caption={seg}
         aria-hidden={resumo ? undefined : true}
         tabIndex={resumo ? undefined : -1}

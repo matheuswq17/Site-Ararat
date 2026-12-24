@@ -1584,9 +1584,7 @@ export function montar(raiz, route, lang) {
   function extras() {
     if (page === "equipe") return;
     if (page === "evidencias") {
-      const controls = { root: raiz, on: ouvir, reduced: rm, signal: fim.signal };
-      capas({ ...controls, register, draw: researchArt });
-      graficos(controls);
+      graficos(researchControls);
       loop(ctxIn("#studyCover"), 688, 516, 1.6, clinicalArt);
       loop(ctxIn("#segStudyCover"), 688, 516, 7.3, academicArt);
       return;
@@ -1802,6 +1800,7 @@ export function montar(raiz, route, lang) {
 
   }
 
+  const researchControls = { root: raiz, on: ouvir, reduced: rm, signal: fim.signal };
   if (page === "plataforma") makeSlices();
   if (page === "inicio") {
     hero.setTransform(2, 0, 0, 2, 0, 0);
@@ -1924,6 +1923,9 @@ export function montar(raiz, route, lang) {
         ],
         { duration: 370, easing: "ease-out" },
       );
+  }
+  if ($("#studyDeck")) {
+    capas({ ...researchControls, register, draw: researchArt });
   }
   ouvir(rm, "change", () => {
     if (rm.matches) tracks.forEach((o) => o.pause(o.stillTime));

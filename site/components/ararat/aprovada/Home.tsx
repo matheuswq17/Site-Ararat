@@ -1,3 +1,4 @@
+import { Capas } from "./Capas";
 import { Segmentacao } from "./Segmentacao";
 import type { Idioma } from "@/lib/ararat/conteudo";
 import { videoDisponivel } from "@/lib/ararat/midia";
@@ -50,6 +51,29 @@ export function Home({ idioma }: { idioma: Idioma }) {
                 )}
               </Link>
             </div>
+            <a className="researchNote" href={url("evidence", "segmentacao")}>
+              <img
+                src="/ararat/pesquisa/einstein.png"
+                width="88"
+                height="88"
+                alt=""
+              />
+              <span>
+                <strong>
+                  {t(
+                    "Pesquisa em RM de próstata",
+                    "Prostate MRI research",
+                    "Investigación en RM de próstata",
+                  )}
+                </strong>
+                {t(
+                  "O estudo de segmentação tem coautores do Hospital Israelita Albert Einstein.",
+                  "The segmentation study includes coauthors from Hospital Israelita Albert Einstein.",
+                  "El estudio de segmentación cuenta con coautores del Hospital Israelita Albert Einstein.",
+                )}
+              </span>
+              <Icon id="away" />
+            </a>
           </div>
           <div className="artifact">
             <div className="visual">
@@ -542,61 +566,67 @@ export function Home({ idioma }: { idioma: Idioma }) {
         </details>
       </section>
       <Segmentacao idioma={idioma} />
-      <section id="evidencias" className="light">
-        <div className="wrap space">
-          <div className="tag">{t("Evidências", "Evidence", "Evidencia")}</div>
-          <div className="evid lift">
-            <div>
-              <h2>
-                {t(
-                  "Pesquisa publicada.",
-                  "Published research.",
-                  "Investigación publicada.",
-                )}
-              </h2>
-              <a href={url("evidence")} className="textlink">
-                {t("Todas as evidências", "All evidence", "Toda la evidencia")}{" "}
-                <svg>
-                  <use href="#away" />
-                </svg>
-              </a>
+      <section id="evidencias" aria-labelledby="homeStudies">
+        <div className="wrap space evid lift">
+          <div className="evidHeading">
+            <div className="tag">
+              {t("Evidências", "Evidence", "Evidencia")}
             </div>
-            <div className="researchList">
-              <div>
-                <div className="tag">
-                  {t("Publicado", "Published", "Publicado")}　/　Clinical
-                  Radiology · 2026
-                </div>
-                <h3>
-                  {t(
-                    "Classificação ISUP por radiômica em T2",
-                    "ISUP classification using T2 radiomics",
-                    "Clasificación ISUP por radiómica en T2",
-                  )}
-                </h3>
-                <p>
-                  {t(
-                    "O estudo avaliou a classificação de lesões conhecidas em imagens da coleção pública PROSTATEx. O teste interno não valida a plataforma, o PI-RADS ou a segmentação.",
-                    "The study evaluated the classification of known lesions on images from the public PROSTATEx collection. This internal test does not validate the platform, PI-RADS or segmentation.",
-                    "El estudio evaluó la clasificación de lesiones conocidas en imágenes de la colección pública PROSTATEx. La prueba interna no valida la plataforma, PI-RADS ni la segmentación.",
-                  )}
-                </p>
-                <div className="researchLinks">
-                  <Link destino={url("evidence", "estudo-isup")}>
-                    {t(
-                      "Explorar o estudo",
-                      "Explore the study",
-                      "Explorar el estudio",
-                    )}
-                  </Link>
-                  <Link
-                    destino={"https://doi.org/" + db.publicacao.doi}
-                    externo
-                  >
-                    {t("Ler o artigo", "Read article", "Leer artículo")}
-                  </Link>
-                </div>
-              </div>
+            <h2 id="homeStudies">
+              {t(
+                "Pesquisa em RM de próstata.",
+                "Prostate MRI research.",
+                "Investigación en RM de próstata.",
+              )}
+            </h2>
+          </div>
+          <Capas idioma={idioma} inicio />
+          <div className="researchList">
+            <a href={url("evidence", "estudo-isup")}>
+              <span>
+                {t("Publicado", "Published", "Publicado")} · Clinical Radiology
+                · 2026
+              </span>
+              <strong>
+                {t(
+                  "Classificação ISUP por radiômica em T2",
+                  "ISUP classification using T2 radiomics",
+                  "Clasificación ISUP por radiómica en T2",
+                )}
+              </strong>
+              <Icon id="away" />
+            </a>
+            <a href={url("evidence", "segmentacao")}>
+              <span>
+                {t("Submetido", "Submitted", "Enviado")} · Academic Radiology
+              </span>
+              <strong>
+                {t(
+                  "Segmentação da próstata e das lesões",
+                  "Prostate and lesion segmentation",
+                  "Segmentación de la próstata y de las lesiones",
+                )}
+              </strong>
+              <Icon id="away" />
+            </a>
+            <p>
+              {t(
+                "Os dois estudos usaram bases públicas e testes internos. A validação externa em RM de próstata é uma etapa separada.",
+                "Both studies used public datasets and internal tests. External validation in prostate MRI is a separate step.",
+                "Ambos estudios utilizaron datos públicos y pruebas internas. La validación externa en RM de próstata es una etapa aparte.",
+              )}
+            </p>
+            <div className="researchLinks">
+              <Link destino={url("evidence")}>
+                {t("Todas as evidências", "All evidence", "Toda la evidencia")}
+              </Link>
+              <Link destino={"https://doi.org/" + db.publicacao.doi} externo>
+                {t(
+                  "Ler o artigo publicado",
+                  "Read the published article",
+                  "Leer el artículo publicado",
+                )}
+              </Link>
             </div>
           </div>
         </div>
