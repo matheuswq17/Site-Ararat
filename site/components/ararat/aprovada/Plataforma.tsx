@@ -46,9 +46,9 @@ export function Plataforma({ idioma }: { idioma: Idioma }) {
       t("Revisar", "Review", "Revisar"),
       "Viewer",
       t(
-        "O radiologista alterna entre o corte original e a imagem com os contornos. Pode confirmar, corrigir ou rejeitar cada marcação.",
-        "The radiologist switches between the original slice and the overlay and can confirm, edit or reject each annotation.",
-        "El radiólogo alterna entre el corte original y la imagen con contornos. Puede confirmar, corregir o rechazar cada marca.",
+        "O radiologista compara os contornos com o corte original. Pode aceitar, corrigir ou recusar as sugestões da IA e adicionar lesões manualmente.",
+        "The radiologist compares contours with the original slice. They can accept, edit or reject AI suggestions and add lesions manually.",
+        "El radiólogo compara los contornos con el corte original. Puede aceptar, corregir o rechazar las sugerencias de la IA y añadir lesiones manualmente.",
       ),
       "revisar",
     ],
@@ -189,9 +189,9 @@ export function Plataforma({ idioma }: { idioma: Idioma }) {
             )}
           >
             {t(
-              "Acompanhe um exemplo ilustrativo de RM de próstata. Selecione uma etapa para pausar e explorar o caso.",
-              "Follow an illustrative prostate MRI case. Select a stage to pause and explore it.",
-              "Siga un ejemplo ilustrativo de RM de próstata. Seleccione una etapa para pausar y explorar el caso.",
+              "Acompanhe um exemplo de RM de próstata. Selecione uma etapa para ir direto a ela ou use a pausa para ver os detalhes.",
+              "Follow a sample prostate MRI case. Jump to a stage or pause to take a closer look.",
+              "Siga un ejemplo de RM de próstata. Seleccione una etapa para ir directamente a ella o use la pausa para ver los detalles.",
             )}
           </Lead>
           <div className="stepTabs lift">

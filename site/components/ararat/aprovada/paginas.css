@@ -219,7 +219,7 @@ nav .current:after {
   inset: 0;
   z-index: 1;
 }
-.miniArt #stopMini {
+.miniArt .pause {
   position: absolute;
   z-index: 2;
   right: 4px;

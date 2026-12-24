@@ -140,7 +140,7 @@ export function Solucoes({ idioma }: Props) {
                     height="336"
                     aria-hidden="true"
                   />
-                  {i === 0 && <Pausa id="stopMini" idioma={idioma} />}
+                  <Pausa id={i === 0 ? "stopMini" : "stopBeam"} idioma={idioma} />
                 </div>
                 <div>
                   <h3>

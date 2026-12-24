@@ -1,6 +1,15 @@
 import { capas, graficos } from "./pesquisa.mjs";
 import { axial, scan, drawScanLesion } from "./prostata.mjs";
 const labelsCanvas = {
+  "Próstata em 3D": ["Prostate in 3D", "Próstata en 3D"],
+  Aceitar: ["Accept", "Aceptar"],
+  Aceita: ["Accepted", "Aceptada"],
+  Recusar: ["Reject", "Rechazar"],
+  Recusada: ["Rejected", "Rechazada"],
+  Adicionar: ["Add", "Añadir"],
+  Adicionada: ["Added", "Añadida"],
+  "ultrassom de tireoide": ["thyroid ultrasound", "ecografía de tiroides"],
+  "ilustrações das soluções": ["solution illustrations", "ilustraciones de soluciones"],
   "Glândula inteira": ["Whole gland", "Glándula completa"],
   Base: ["Base", "Base"],
   "Terço médio": ["Midgland", "Tercio medio"],
@@ -49,6 +58,7 @@ const labelsCanvas = {
   montanha: ["mountain", "montaña"],
   ilustração: ["illustration", "ilustración"],
   "sequência de cortes": ["slice sequence", "secuencia de cortes"],
+  laudo: ["report", "informe"],
   fluxo: ["workflow", "flujo"],
   tarefa: ["task", "tarea"],
   tarefas: ["tasks", "tareas"],
@@ -403,7 +413,7 @@ export function montar(raiz, route, lang) {
     c.roundRect(-200, -169, 400, 338, 4);
     c.clip();
     if (!tissueFrames.length && !sliceBank.length) makeSlices();
-    if (tissueFrames.length)
+    if (tissueFrames[i])
       c.drawImage(
         tissueFrames[i],
         -200 * mag,
@@ -826,7 +836,7 @@ export function montar(raiz, route, lang) {
   function queue(c, t) {
     text(c, "ARARAT   /   Hub", 70, 92, 24, "#bdbdbd");
     text(c, "Fila de revisão", 70, 170, 54, "#f8f8f6", 400);
-    const progress = cue(t, 0.3, 5.1);
+    const progress = cue(t, 0.15, 2.25);
     rect(c, 73, 220, 834, 325, 12, "#171717", "#444");
     text(c, "Exame", 105, 268, 22, "#bbb");
     text(c, "Séries", 430, 268, 22, "#bbb");
@@ -854,68 +864,199 @@ export function montar(raiz, route, lang) {
       } else text(c, "Na fila", 656, y + 42, 22, "#aaa");
     }
   }
-  function drawModel(c, t) {
-    text(c, "ARARAT   /   Model", 52, 72, 24, "#ddd");
+  // Uso os mesmos 13 perfis do Viewer para ligar o corte selecionado ao volume.
+  function volume(c, angle, depth, small = false) {
     c.save();
-    c.translate(480, 330);
-    let a = 0.4 * Math.sin((t * pi) / 3.5),
-      ex = cue(t, 0.3, 2.3) - cue(t, 5.4, 7);
-    for (let j = -42; j <= 42; j++) {
-      const b = j / 43,
-        s = Math.sqrt(1 - b * b),
-        z = (155 + ex * 110) * b;
+    const tilt = 0.54 + 0.16 * Math.sin(angle);
+    const turn = Math.cos(angle) * 0.52;
+    for (let i = 12; i >= 0; i--) {
+      const y = (i - 6) * depth;
       c.save();
-      c.translate(-z * Math.sin(a + 0.3), z * 0.68);
-      c.scale(1.56 * s, 0.79 * s);
-      c.rotate(a * 0.44);
-      c.lineWidth = j === 0 ? 3 : 0.88;
-      c.strokeStyle =
-        j === 0
-          ? "white"
-          : "rgba(251,251,250," + (0.48 - 0.25 * Math.abs(b)) + ")";
-      c.fillStyle = "#15151526";
-      c.fill(border);
-      c.stroke(border);
+      c.translate(y * Math.sin(turn) * 0.27, y);
+      c.scale(1, tilt);
+      c.rotate(turn);
+      const hot = i === 7;
+      const { outer, inner, shell } = contours[i];
+      c.fillStyle = hot ? "#84c7e84d" : "#10101050";
+      c.fill(shell, "evenodd");
+      c.strokeStyle = hot ? "#fff" : ink(0.48 + 0.32 * Math.cos(i * 0.5 + angle));
+      c.lineWidth = small ? 2.65 : hot ? 2.2 : 1.45;
+      c.stroke(outer.path);
+      if (hot) {
+        c.strokeStyle = ice;
+        c.stroke(inner.path);
+      }
       c.restore();
     }
     c.restore();
   }
-  let chapter = 2,
-    art = $$(".items article"),
-    screen = ctx("#product");
-  function setChapter(i) {
-    chapter = i;
-    art.forEach((a, j) => {
-      a.classList.toggle("on", j === i);
-      a.querySelector("button").setAttribute("aria-expanded", i === j);
-      a.querySelector(".fold").inert = i !== j;
-      a.style.setProperty("--p", 0);
-    });
-    if (!rm.matches)
-      screen.canvas.animate(
-        [
-          { opacity: 0.13, transform: "scale(.982)" },
-          { opacity: 1, transform: "scale(1)" },
-        ],
-        { duration: 360, easing: "ease-out" },
-      );
-  }
-  function renderProduct(t) {
-    const i = Math.floor(t / 7);
-    if (i !== chapter) setChapter(i);
-    const c = screen,
-      v = t % 7;
-    c.clearRect(0, 0, 980, 698);
+  function imagePanel(c, name) {
+    text(c, "ARARAT   /   " + name, 52, 66, 25, "#ddd");
+    text(c, "T2     ·     08 / 13", 925, 66, 25, "#bbb", 400, "right");
     c.save();
-    if (i === 0) queue(c, v);
-    if (i === 1) drawModel(c, v);
-    if (i === 2) {
-      c.translate(38, 61);
-      c.scale(0.837, 0.837);
-      drawViewer(c, v, 1 - cue(v, 3.1, 3.5) + cue(v, 5.5, 5.95));
+    c.translate(312, 341);
+    c.scale(1.3, 1.3);
+    drawT2(c, 7, 1.83);
+    corners(c, -193, -162, 386, 324, 12, "#fff");
+    c.restore();
+  }
+  function drawModel(c, t) {
+    imagePanel(c, "Model");
+    const p = cue(t, 0.15, 1.65), q = cue(t, 1.25, 2.8);
+    c.save();
+    c.translate(312, 341);
+    c.scale(1.3, 1.3);
+    anatomy(c, 7, p, q, 0, 1.83);
+    c.restore();
+
+    c.save();
+    c.translate(757, 236);
+    c.scale(1.43, 1.43);
+    volume(c, t * 0.87, 8 + 4 * cue(t, 0, 2));
+    c.restore();
+    text(c, "Próstata em 3D", 757, 395, 27, "#eee", 400, "center");
+
+    const labels = [
+      ["Zona de transição", 357, 328, 460, "#fff"],
+      ["Zona periférica", 421, 456, 533, ice],
+    ];
+    labels.forEach(([label, x, y, end, color], i) => {
+      const alpha = cue(t, 2.2 + i * 0.7, 3.1 + i * 0.7);
+      guide(c, x, y, 545, end, 608, alpha, null, color);
+      pt(c, 618, end, 5, color);
+      text(c, label, 639, end + 9, 28, color);
+    });
+  }
+
+  // As sugestões e o contorno manual são fictícios, apenas para a demonstração.
+  const rejected = spline(lesion.map(([x,y]) => [-44 + x * 14, 19 + y * 10 - x * 4]));
+  const manualX = -15, manualY = -26;
+  function drawReview(c, t) {
+    imagePanel(c, "Viewer");
+    const accept = cue(t, 1.35, 1.65);
+    const reject = cue(t, 3.65, 4.03);
+    const draw = cue(t, 6.45, 7.92);
+    const mag = 1.3 * 1.83;
+    const { lx, ly, mark } = contours[7];
+    const manualAngle = tau * draw;
+    const point = (a) => [manualX + 14 * Math.cos(a), manualY + 9 * Math.sin(a) + 3 * Math.cos(a)];
+    const marks = [
+      [mark, 1, accept],
+      [rejected, 1 - reject, 0],
+    ];
+    c.save();
+    c.translate(312, 341);
+    c.scale(mag, mag);
+    trace(c, contours[7].outer, 1, "#ffffffba", 0.9);
+    for (const [shape, alpha, done] of marks) {
+      c.save();
+      c.globalAlpha = alpha;
+      c.fillStyle = done ? "#ff974566" : "#ff97452b";
+      c.fill(shape.path);
+      c.strokeStyle = amber;
+      c.lineWidth = 1.7;
+      if (!done) c.setLineDash([3.6, 2.1]);
+      c.stroke(shape.path);
+      c.restore();
+    }
+    if (draw > 0) {
+      c.beginPath();
+      for (let i = 0; i <= 64; i++) c.lineTo(...point(i * manualAngle / 64));
+      c.lineWidth = 1.8;
+      c.strokeStyle = ice;
+      c.stroke();
+      if (draw === 1) {
+        c.fillStyle = "#a8dfff40";
+        c.fill();
+      }
     }
     c.restore();
-    art[i].style.setProperty("--p", v / 7);
+    text(c, "Revisão humana", 612, 171, 33, "#fafafa");
+    const actions = [
+      ["Aceitar", "Aceita", accept, amber],
+      ["Recusar", "Recusada", reject, amber],
+      ["Adicionar", "Adicionada", draw === 1, ice],
+    ];
+    const currentStep = reject ? 2 : accept ? 1 : 0;
+    actions.forEach(([label, result, done, color], i) => {
+      const y = 245 + 119 * i;
+      const active = currentStep === i && !done;
+      rect(c, 610, y - 43, 316, 86, 10, active ? "#f6f6f4" : "#181818", "#3a3a3a");
+      const fg = active ? "#111" : done ? color : "#bbb";
+      text(c, ["✓", "×", "+"][i], 647, y + 11, 35, fg, 400, "center");
+      text(c, done ? result : label, 685, y + 10, 30, fg);
+    });
+    // Associo cada ação à sua marcação antes de mover o cursor para o comando.
+    const start = [312 + mag * lx, 341 + mag * ly];
+    const target = [312 - mag * 44, 341 + mag * 19];
+    const manualPoint = point(manualAngle).map((v,i) => (i ? 341 : 312) + v * mag);
+    let [x,y] = start;
+    function move(a,b,px,py) {
+      const k = cue(t,a,b);
+      x = mix(x,px,k);
+      y = mix(y,py,k);
+    }
+    move(0.48,1.34,841,247);
+    move(1.93,2.63,...target);
+    move(2.99,3.64,841,364);
+    move(4.33,5.44,841,483);
+    move(5.77,6.44,...manualPoint);
+    const press = [1.35,3.65,5.45].some(at => t >= at && t < at + 0.17);
+    c.save();
+    c.globalAlpha = 1 - cue(t, 8.03, 8.42);
+    cursor(c, x, y, press ? 0.85 : 1.12);
+    c.restore();
+  }
+  const chapterStarts = [0, 3, 9, 18, 24];
+  function chapterAt(t) {
+    const index = chapterStarts.findIndex((start) => start > t) - 1;
+    const seconds = t - chapterStarts[index];
+    return { index, seconds, progress: seconds / (chapterStarts[index + 1] - chapterStarts[index]) };
+  }
+  function selectChapter(player, i) {
+    const start = chapterStarts[i];
+    if (player.paused) {
+      player.pause(start + [1.6, 4, 8.5, 4][i]);
+    } else {
+      player.t = start;
+      player.last = performance.now();
+      player.render(start);
+      wake();
+    }
+  }
+
+  let chapter = -1,
+    art = $$(".journeyTabs button"),
+    screen = ctx("#product");
+  function slideIn(elements, direction) {
+    if (rm.matches) return;
+    for (const el of elements) {
+      el.getAnimations().forEach((animation) => animation.cancel());
+      el.animate(
+        [
+          { opacity: 0, transform: 'translateX(' + direction * 38 + 'px)' },
+          { opacity: 1, transform: "translateX(0)" },
+        ],
+        { duration: 540, easing: "cubic-bezier(.22,.7,.16,1)" },
+      );
+    }
+  }
+  function setChapter(i) {
+    const before = chapter;
+    chapter = i;
+    art.forEach((b, j) => {
+      b.setAttribute("aria-pressed", i === j);
+      $("#chapter" + j).hidden = i !== j;
+      b.style.setProperty("--p", 0);
+    });
+    if (before >= 0)
+      slideIn([screen.canvas, $("#chapter" + i)], i < before && before !== 2 ? -1 : 1);
+  }
+  function renderProduct(t) {
+    const { index, seconds, progress } = chapterAt(t);
+    if (index !== chapter) setChapter(index);
+    loop(screen, 980, 698, seconds, [queue, drawModel, drawReview][index]);
+    art[index].style.setProperty("--p", progress);
   }
   function landscape(t) {
     const c = ctx("#mountain"),
@@ -963,36 +1104,42 @@ export function montar(raiz, route, lang) {
       c.fill();
     }
   }
-  function icons() {
-    $$("summary canvas").forEach((can, i) => {
-      let c = can.getContext("2d");
+  const fieldCanvases = $$(".fieldRow canvas").map(canvas => canvas.getContext("2d"));
+  function icons(t) {
+    const a = rad(t, 7);
+    fieldCanvases.forEach((c, i) => {
+      c.clearRect(0, 0, 172, 132);
       c.save();
-      c.translate(86, 65);
-      for (let j = 0; j < 13; j++) {
-        c.strokeStyle = "rgba(255,255,255," + (0.96 - j * 0.041) + ")";
-        c.lineWidth = 1.3;
-        c.save();
-        if (i === 0) {
-          c.scale(0.38 - j * 0.017, 0.36 - j * 0.016);
-          c.rotate(0.05 * j);
-          c.lineWidth = 3;
-          c.stroke(border);
-        } else
-          for (let sign of [1, -1]) {
-            c.save();
-            c.scale(sign, 1);
-            c.translate(27, 0);
-            c.rotate(0.33 - j * 0.01);
-            c.scale(0.46 - j * 0.021, 0.63 - j * 0.031);
-            c.lineWidth = 2.4;
-            c.stroke(ring(0, 1, 1));
-            c.restore();
+      c.translate(86, 66);
+      if (i === 0) {
+        c.scale(0.83, 0.79);
+        volume(c, a, 8 + 1.6 * Math.sin(a));
+      } else {
+        // Os lobos giram juntos ao redor do istmo. A luz percorre o volume.
+        const yaw = 0.62 * Math.sin(a);
+        c.rotate(0.1 * Math.sin(a));
+        for (let j = -4; j <= 4; j++) {
+          line(c, -18, 10 + j * 2, 18, 10 + j * 2, ink(0.55), 1);
+        }
+        for (const sign of [-1,1]) {
+          c.save();
+          c.translate(sign * 33 * Math.cos(yaw), 4 * sign * Math.sin(yaw));
+          c.rotate(sign * (0.19 + 0.08 * Math.cos(a)));
+          for (let j = -12; j <= 12; j++) {
+            const z = j / 13, r = Math.sqrt(1 - z * z);
+            c.beginPath();
+            c.ellipse(23 * z * Math.sin(yaw), z * 9, 27 * r * Math.cos(yaw), 51 * r, 0, 0, tau);
+            c.strokeStyle = ink(0.24 + 0.27 * r + 0.48 * Math.exp(-20 * (z - Math.sin(a)) ** 2));
+            c.lineWidth = 1.35;
+            c.stroke();
           }
-        c.restore();
+          c.restore();
+        }
       }
       c.restore();
     });
   }
+
   const tracks = [];
   function track(
     selector,
@@ -1030,6 +1177,7 @@ export function montar(raiz, route, lang) {
         this.render(time);
       },
       resume() {
+        if (b.id === "stopReport" && this.t >= this.length - 0.001) this.t = 0;
         if (el.id === "desk") {
           manual = null;
           maskManual = null;
@@ -1054,7 +1202,7 @@ export function montar(raiz, route, lang) {
     let winner,
       score = 0;
     for (const o of tracks) {
-      if (!o.visible) continue;
+      if (!o.visible || o.mini) continue;
       let r = o.el.getBoundingClientRect(),
         v = Math.min(innerHeight, r.bottom) - Math.max(0, r.top);
       let s =
@@ -1071,21 +1219,29 @@ export function montar(raiz, route, lang) {
   function tick(now) {
     animation = null;
     if (document.hidden || dialog.open) return;
-    let o = best();
-    if (!o || o.paused) return;
+    // As miniaturas visíveis compartilham o relógio, mesmo com outra seção em foco.
+    const main = best();
+    const playing = tracks.filter(o => !o.paused && (o === main || (o.mini && o.visible)));
+    if (!playing.length) return;
     // Se o desenho já estiver perdendo quadros, priorizo a rolagem até
     // a página parar. O relógio da demonstração continua do mesmo ponto.
     if (now - lastScroll > 85) deferCanvas = false;
     else if (lastTick && now - lastTick > 40) deferCanvas = true;
     lastTick = now;
     if (deferCanvas) {
-      o.last = now;
+      for (const o of playing) o.last = now;
       wake();
       return;
     }
-    if (now - o.last > (o.el.id === "sliceCanvas" ? 0 : 32)) {
+    for (const o of playing) {
+      if (now - o.last <= (o.mini ? 48 : o.el.id === "sliceCanvas" ? 0 : 32)) continue;
       let dt = (now - o.last) * 0.001;
-      o.t = (o.t + (dt > 0.9 ? 0 : Math.min(0.25, dt))) % o.length;
+      const nextTime = o.t + (dt > 0.9 ? 0 : Math.min(0.25, dt));
+      if (nextTime >= o.length && o.b.id === "stopReport") {
+        o.pause(o.length - 0.001);
+        continue;
+      }
+      o.t = nextTime % o.length;
       o.last = now;
       o.render(o.t);
     }
@@ -1148,17 +1304,7 @@ export function montar(raiz, route, lang) {
   ouvir($(".close"), "click", () => dialog.close());
   ouvir(dialog, "close", wake);
 
-  const reportButtons = raiz.querySelectorAll(".reportNav button");
-  for (const choice of reportButtons) {
-    ouvir(choice, "click", () => {
-      for (const button of reportButtons) {
-        const active = choice === button;
-        button.setAttribute("aria-pressed", String(active));
-        $("#" + button.getAttribute("aria-controls")).hidden = !active;
-      }
-    });
-  }
-
+  const reportButtons = $$(".reportNav button");
   if (film) {
     const video = film.querySelector("video");
     const chapters = Array.from(film.querySelectorAll("[data-time]")).map(button => {
@@ -1340,7 +1486,7 @@ export function montar(raiz, route, lang) {
         else c.lineTo(x, y);
       }
       c.strokeStyle = ink(luminance);
-      c.lineWidth = 0.85;
+      c.lineWidth = small ? 1.55 : 0.85;
       c.stroke();
     }
     for (let j = -6; j <= 6; j++) {
@@ -1355,7 +1501,7 @@ export function montar(raiz, route, lang) {
       );
     }
     const theta = 0.66 * Math.sin(a - 0.6);
-    line(c, 0, 0, 571 * Math.sin(theta), 571 * Math.cos(theta), ink(0.89), 1.4);
+    line(c, 0, 0, 571 * Math.sin(theta), 571 * Math.cos(theta), ink(0.89), small ? 2.5 : 1.4);
     pt(c, 0, 0, 5, "#eee");
     pt(c, 571 * Math.sin(theta), 571 * Math.cos(theta), 5, "#eee");
     c.restore();
@@ -1566,19 +1712,10 @@ export function montar(raiz, route, lang) {
   }
   function workflow(c, v) {
     loop(c, 980, 680, v, (c, v) => {
-      const i = Math.floor(v / 6) % 4,
-        t = v % 6;
-      c.save();
+      const { index, seconds } = chapterAt(v);
       c.translate(14, 29);
       c.scale(0.97, 0.97);
-      if (i === 0) displayHub(c, t);
-      if (i === 1) drawModel(c, t);
-      if (i === 2) {
-        c.scale(0.91, 0.91);
-        drawViewer(c, 2.5 + t * 0.64, cue(t, 0.32, 1.4) - cue(t, 4, 4.5));
-      }
-      if (i === 3) reportScene(c, t);
-      c.restore();
+      [displayHub, drawModel, drawReview, reportScene][index](c, seconds);
     });
   }
   function crossSection(c, position, mode) {
@@ -1622,27 +1759,20 @@ export function montar(raiz, route, lang) {
       still,
     );
     if (page === "solucoes") {
-      register(
-        "#tiny0",
-        "#stopMini",
-        12,
-        0,
-        (t) => {
-          loop(ctxIn("#tiny0"), 420, 336, t, (a) => {
-            a.translate(210, 168);
-            a.scale(0.54, 0.54);
-            drawShell(a, t, 1, true);
-          });
-        },
-        "varredura da próstata",
-        4,
-      );
-      const a = ctxIn("#tiny1");
-      a.save();
-      a.translate(210, 168);
-      a.scale(0.54, 0.54);
-      beam(a, 4, true);
-      a.restore();
+      ["#tiny0", "#tiny1"].forEach((selector, i) => {
+        const canvas = ctxIn(selector);
+        const mini = register(
+          selector, i ? "#stopBeam" : "#stopMini", 12, 0,
+          (t) => loop(canvas, 420, 336, t, (c) => {
+            c.translate(210, i ? 156 : 168);
+            c.scale(0.54, 0.54);
+            if (i) beam(c, t, true);
+            else drawShell(c, t, 1, true);
+          }),
+          i ? "ultrassom de tireoide" : "varredura da próstata", 4,
+        );
+        mini.mini = true;
+      });
     }
     if (page === "plataforma") {
       const panel = $("#explain"),
@@ -1650,40 +1780,31 @@ export function montar(raiz, route, lang) {
         buttons = $$(".stageTab");
       let active = -1;
       function renderTimeline(t) {
-        const i = Math.floor(t / 6) % 4;
+        const { index: i, progress } = chapterAt(t);
         if (active !== i) {
           active = i;
           Array.from(panel.children).forEach((el, k) => {
             el.hidden = i !== k;
           });
-          if (!rm.matches)
-            [panel, flow.canvas].forEach((el) =>
-              el.animate(
-                [
-                  { opacity: 0.08, transform: "translateY(6px)" },
-                  { opacity: 1, transform: "translateY(0)" },
-                ],
-                { duration: 390, easing: "ease-out" },
-              ),
-            );
+          slideIn([panel, flow.canvas], 1);
         }
         buttons.forEach((b, k) => {
           b.setAttribute("aria-pressed", k === i);
-          b.style.setProperty("--progress", k === i ? (t % 6) / 6 : 0);
+          b.style.setProperty("--progress", k === i ? progress : 0);
         });
         workflow(flow, t);
       }
       const player = register(
         "#flowCanvas",
         "#stopFlow",
-        24,
+        chapterStarts[4],
         0.05,
         renderTimeline,
         "fluxo",
-        3,
+        1.6,
       );
       buttons.forEach((b, i) => {
-        b.onclick = () => player.pause(i * 6 + 3.3);
+        b.onclick = () => selectChapter(player, i);
         b.onkeydown = (e) => {
           if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
             e.preventDefault();
@@ -1693,7 +1814,9 @@ export function montar(raiz, route, lang) {
           }
         };
       });
-      ouvir(panel, "focusin", () => player.pause());
+      ouvir(panel, "focusin", (e) => {
+        if (e.target.matches("a:focus-visible")) player.pause();
+      });
     }
     if (page === "prostata") {
       const canvas = ctxIn("#sliceCanvas"),
@@ -1816,7 +1939,17 @@ export function montar(raiz, route, lang) {
   }
 
   const researchControls = { root: raiz, on: ouvir, reduced: rm, signal: fim.signal };
-  if (page === "plataforma") makeSlices();
+  if (page === "plataforma") {
+    makeSlices();
+    const slice = new Image();
+    slice.src = "/ararat/home-aprovada/prostatex/t2-10.webp";
+    slice.decode().then(() => {
+      if (fim.signal.aborted) return;
+      tissueFrames[7] = slice;
+      const flow = tracks.find(o => o.el.id === "flowCanvas");
+      flow?.render(flow.t);
+    }).catch(() => { /* Mantenho a ilustração se a imagem não carregar. */ });
+  }
   if (page === "inicio") {
     hero.setTransform(2, 0, 0, 2, 0, 0);
     // Mantenho o esquema até carregar todos os cortes para evitar quadros em branco.
@@ -1837,8 +1970,8 @@ export function montar(raiz, route, lang) {
         if (!fim.signal.aborted)
           console.warn("PROSTATEx: using schematic fallback");
       });
-    icons();
-    setChapter(2);
+    track("#solucoes", "#stopFields", 7, 0, icons, "ilustrações das soluções", 1).mini = true;
+
     let heroPlayer = track(
         "#hero",
         "#pauseHero",
@@ -1860,11 +1993,11 @@ export function montar(raiz, route, lang) {
       productPlayer = track(
         "#product",
         "#pauseProduct",
-        21,
-        14,
+        chapterStarts[3],
+        0,
         renderProduct,
         "sequência",
-        16,
+        1.6,
       ),
       mountPlayer = track(
         "#mountain",
@@ -1907,10 +2040,9 @@ export function montar(raiz, route, lang) {
     $("#sliceTarget").onclick = () => selectSlice(7, true);
     $("#sliceOriginal").onclick = () => selectSlice(current, false);
     $("#mask").onclick = () => selectSlice(current, true);
-    art.forEach((a, i) => {
-      const b = a.querySelector("button");
+    art.forEach((b, i) => {
       b.onclick = () => {
-        productPlayer.pause(7 * i + 2.6);
+        selectChapter(productPlayer, i);
         if (
           innerWidth < 850 &&
           $(".display").getBoundingClientRect().bottom < 170
@@ -1928,14 +2060,14 @@ export function montar(raiz, route, lang) {
             : 0;
         if (dir) {
           e.preventDefault();
-          let n = art[(i + dir + 3) % 3].querySelector("button");
+          let n = art[(i + dir + art.length) % art.length];
           n.focus();
           n.click();
         }
       };
     });
-    ouvir($(".items"), "focusin", (e) => {
-      if (e.target.matches("a")) productPlayer.pause();
+    ouvir($(".journeyCopy"), "focusin", (e) => {
+      if (e.target.matches("a:focus-visible")) productPlayer.pause();
     });
     ouvir(window, "resize", () => landscape(mountPlayer.t));
   } else {
@@ -1948,6 +2080,47 @@ export function montar(raiz, route, lang) {
         ],
         { duration: 370, easing: "ease-out" },
       );
+  }
+  if (reportButtons.length) {
+    const paper = $(".reportPaper");
+    const seconds = 5;
+    let active = -1;
+    function showPage(t) {
+      const i = Math.floor(t / seconds);
+      if (active !== i) {
+        const previous = active;
+        active = i;
+        for (const [index, button] of reportButtons.entries()) {
+          button.setAttribute("aria-pressed", index === i);
+          $("#report" + index).hidden = index !== i;
+          button.style.setProperty("--progress", 0);
+        }
+        if (previous >= 0) slideIn([$("#report" + i)], i < previous ? -1 : 1);
+      }
+      reportButtons[i].style.setProperty("--progress", (t % seconds) / seconds);
+    }
+    const report = register(".reportPaper", "#stopReport", seconds * reportButtons.length, 0, showPage, "laudo", 0);
+    reportButtons.forEach((button, index) => {
+      ouvir(button, "click", () => report.pause(index * seconds));
+      ouvir(button, "keydown", (event) => {
+        if (!["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"].includes(event.key)) return;
+        event.preventDefault();
+        const dir = ["ArrowRight", "ArrowDown"].includes(event.key) ? 1 : -1;
+        const next = reportButtons[(index + dir + reportButtons.length) % reportButtons.length];
+        next.focus();
+        next.click();
+      });
+    });
+    let start;
+    ouvir(paper, "touchstart", (e) => { start = e.touches[0]; }, { passive: true });
+    ouvir(paper, "touchend", (e) => {
+      if (!start) return;
+      const dx = e.changedTouches[0].clientX - start.clientX;
+      const dy = e.changedTouches[0].clientY - start.clientY;
+      start = null;
+      if (Math.abs(dx) > Math.max(40, Math.abs(dy) * 1.5))
+        reportButtons[(active + (dx < 0 ? 1 : -1) + reportButtons.length) % reportButtons.length].click();
+    }, { passive: true });
   }
   if ($("#studyDeck")) {
     capas({ ...researchControls, register, draw: researchArt });
