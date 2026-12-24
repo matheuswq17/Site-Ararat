@@ -475,7 +475,7 @@ export function Prostata({ idioma }: Props) {
                 <br />
                 {v.papel}
               </p>
-              <Link destino={url("evidence", v.id)}>
+              <Link destino={url("evidence", "estudos")}>
                 {t(
                   "Consultar a evidência",
                   "See evidence",
@@ -549,11 +549,11 @@ export function Prostata({ idioma }: Props) {
           <div>
             <p>{db.prostata.pesquisa.tarefa}</p>
             <p>{db.prostata.pesquisa.nota}</p>
-            <Link destino={url("evidence", "risco")}>
+            <Link destino={url("evidence", "estudo-isup")}>
               {t(
-                "Conhecer a pesquisa",
-                "Explore research",
-                "Conocer la investigación",
+                "Ver o estudo de classificação ISUP",
+                "Explore the ISUP classification study",
+                "Ver el estudio de clasificación ISUP",
               )}
             </Link>
           </div>

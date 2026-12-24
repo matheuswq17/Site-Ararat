@@ -54,6 +54,32 @@ for (const route of Object.keys(manifest.routes).filter((p) =>
   ]) {
     assert(html.includes(token), route + " sem " + token);
   }
+  const groups = html.match(/class="socialList"/g)?.length;
+  assert.equal(
+    groups,
+    ["/contact", "/pt/contato", "/es/contacto"].includes(route) ? 1 : 2,
+    route,
+  );
+  for (const network of ["Instagram", "YouTube", "LinkedIn"]) {
+    const icons = html.match(
+      new RegExp('aria-label="' + network + '"[^>]*><svg', "g"),
+    );
+    assert.equal(icons?.length, groups, route + " · " + network);
+  }
+  if (["/research", "/pt/pesquisa", "/es/investigacion"].includes(route)) {
+    assert.doesNotMatch(html, /data-filter=|class="[^"]*taskList/);
+    assert.match(html, /class="journalCover" href="#estudo-isup"/);
+    for (const token of [
+      "studyCover",
+      "gradePlot",
+      "intervalPlot",
+      "resultados",
+      "https://doi.org/10.1016/j.crad.2026.107417",
+      "https://pubmed.ncbi.nlm.nih.gov/42442123/",
+    ]) {
+      assert(html.includes(token), route + " sem " + token);
+    }
+  }
   pages.set(route, { html, ids });
 }
 assert.equal(pages.size, 39);

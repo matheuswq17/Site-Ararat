@@ -16,12 +16,27 @@
   min-height: 36px;
   color: #c6c6c3;
 }
+.socialList {
+  gap: 10px;
+}
+.socialList a {
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+}
 .socialList svg {
-  width: 14px;
-  height: 14px;
+  width: 23px;
+  height: 23px;
+  fill: currentColor;
+  stroke: none;
+}
+.socialList a[aria-label="YouTube"] svg {
+  width: 26px;
+  height: 26px;
 }
 .socialList a:hover svg {
-  transform: translate(2px, -2px);
+  transform: translateY(-2px);
 }
 .socialList a:hover,
 .langList a:hover,

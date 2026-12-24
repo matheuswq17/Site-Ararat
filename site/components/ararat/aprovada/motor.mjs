@@ -1452,10 +1452,13 @@ export function montar(raiz, route, lang) {
       if (name === "tireoide") beam(c, t);
     });
   }
+  const mountainPeriod = 8;
   function mountainScene(c, t) {
     loop(c, 900, 700, t, (c, t) => {
-      const a = rad(t, 16),
-        co = Math.cos(a);
+      const a = rad(t, mountainPeriod),
+        turn = Math.sin(a),
+        drift = 72 - 26 * turn,
+        lift = 9 * Math.sin(2 * a);
       c.translate(450, 350);
       halo(c, 0, 0, 350, 0.115);
       for (let i = 0; i <= 120; i++) {
@@ -1464,7 +1467,7 @@ export function montar(raiz, route, lang) {
         c.beginPath();
         for (let j = 0; j <= 164; j++) {
           const x = j / 82 - 1,
-            f = x + 0.08 * z + 0.048 * co;
+            f = x + 0.08 * z + 0.078 * turn;
           const peak = (a, b, w, h) =>
             Math.exp(-(Math.abs((f - a) / w) ** 1.45) - ((z - b) / h) ** 2);
           const H =
@@ -1473,18 +1476,18 @@ export function montar(raiz, route, lang) {
             80 * peak(0.52, -0.24, 0.15, 0.6) +
             13 * Math.cos(18 * f - 4 * z) * Math.sin(pi * v) +
             7 * Math.sin(22 * f + 4 * z + a);
-          const X = x * 335 - z * 72,
-            Y = 130 + z * 136 - H + 29 * x;
+          const X = x * 335 - z * drift,
+            Y = 130 + z * 136 - H + 29 * x + lift * (1 - x * x);
           if (j === 0) c.moveTo(X, Y);
           else c.lineTo(X, Y);
         }
-        c.lineTo(335 - z * 72, 130 + z * 136 + 29);
-        c.lineTo(335 - z * 72, 141 + z * 136 + 29);
+        c.lineTo(335 - z * drift, 130 + z * 136 + 29);
+        c.lineTo(335 - z * drift, 141 + z * 136 + 29);
         c.strokeStyle = ink(0.13 + 0.62 * Math.sin(v * pi));
         c.lineWidth = 1;
         c.stroke();
-        c.lineTo(335 - z * 72, 430);
-        c.lineTo(-335 - z * 72, 430);
+        c.lineTo(335 - z * drift, 430);
+        c.lineTo(-335 - z * drift, 430);
         c.fillStyle = "#090909";
         c.fill();
       }
@@ -1572,7 +1575,7 @@ export function montar(raiz, route, lang) {
     register(
       "#sculpt",
       "#stopSculpt",
-      page === "empresa" ? 16 : 12,
+      page === "empresa" ? mountainPeriod : 12,
       0,
       (t) => (page === "empresa" ? mountainScene(c, t) : motif(c, t, page)),
       "ilustração",
@@ -1770,22 +1773,12 @@ export function montar(raiz, route, lang) {
       });
     }
     if (page === "evidencias") {
-      const filters = $$("[data-filter]"),
-        rows = $$(".taskList details");
-      filters.forEach(
-        (b, i) =>
-          (b.onclick = () => {
-            let count = 0;
-            filters.forEach((v) => v.setAttribute("aria-pressed", v === b));
-            rows.forEach((r, j) => {
-              r.hidden = i > 0 && i !== (j === 6 ? 3 : j >= 4 ? 2 : 1);
-              if (!r.hidden) count++;
-              if (r.hidden) r.open = false;
-            });
-            $("#total").textContent =
-              count + " " + tr(count === 1 ? "tarefa" : "tarefas");
-          }),
-      );
+      const cover = ctxIn("#studyCover");
+      if (cover)
+        loop(cover, 688, 516, 0, (c) => {
+          c.translate(344, 258);
+          drawShell(c, 1.6, 0, true);
+        });
     }
   }
 

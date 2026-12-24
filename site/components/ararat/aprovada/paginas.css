@@ -1013,3 +1013,244 @@ nav .current:after {
     gap: 16px;
   }
 }
+
+/* A capa leva à leitura do estudo na mesma página. */
+.paperSummary {
+  align-items: center;
+}
+.coverColumn {
+  width: min(85%, 390px);
+  justify-self: center;
+  container-type: inline-size;
+}
+.coverColumn small {
+  display: block;
+  margin-top: 22px;
+  color: var(--dim);
+  text-align: center;
+}
+.journalCover {
+  display: block;
+  padding: 8%;
+  color: #151515;
+  background: #fff;
+  border: 1px solid #0002;
+  border-radius: 3px;
+  box-shadow:
+    0 2px 3px #0001,
+    0 15px 34px -12px #0003;
+}
+.journalCover:hover,
+.journalCover:focus-visible {
+  border-color: #777;
+}
+.journalName {
+  display: block;
+  font-size: 10cqw;
+  line-height: 1.08;
+  letter-spacing: -0.038em;
+  padding-bottom: 4%;
+  border-bottom: 1px solid;
+}
+.journalLine {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: clamp(14px, 4.8cqw, 19px);
+  margin-top: 3%;
+  line-height: 1.2;
+  color: #454545;
+}
+.journalTitle {
+  display: block;
+  line-height: 1.1;
+  font-size: 7.1cqw;
+  letter-spacing: -0.025em;
+}
+#studyCover {
+  width: 100%;
+  display: block;
+  aspect-ratio: 4/3;
+  height: auto;
+  background: #101010;
+  margin: 7% 0;
+}
+.studyReader {
+  border: 0;
+  padding-bottom: 0;
+  scroll-margin-top: 0;
+}
+.studyReader #paperTitle {
+  max-width: 17ch;
+  font-size: clamp(38px, 4.1vw, 75px);
+}
+.studyRow,
+.studyRef {
+  border-top: 1px solid var(--line);
+  margin-top: clamp(50px, 5.5vw, 94px);
+  padding-top: clamp(34px, 4.3vw, 74px);
+}
+.studyRow {
+  display: grid;
+  grid-template-columns: 46% 50%;
+  gap: 4%;
+  scroll-margin-top: 78px;
+}
+.studyRow > div {
+  min-width: 0;
+}
+.studyRow h3 {
+  max-width: 17ch;
+  font-size: clamp(30px, 3vw, 50px);
+  text-wrap: balance;
+}
+.studyRow p {
+  max-width: 44ch;
+  color: var(--dim);
+  font-size: clamp(18px, 1.38vw, 24px);
+  line-height: 1.45;
+}
+.studyRow p + p,
+.studyRow h3 + p {
+  margin-top: 20px;
+}
+.studyRow figure,
+.studyMetrics {
+  margin: 0;
+  font-size: clamp(16px, 1.22vw, 21px);
+  font-variant-numeric: tabular-nums;
+}
+.studyRow figcaption {
+  font-size: 1.15em;
+  line-height: 1.22;
+}
+.gradeBars {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4%;
+  margin: 52px 0 38px;
+  height: clamp(158px, 14vw, 236px);
+  border-bottom: 1px solid #fff6;
+  background: linear-gradient(#ffffff1c 1px, transparent 1px) 0 0 / 100% 25%;
+}
+.gradeBars > div {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  position: relative;
+}
+.gradeBars span,
+.gradeBars b {
+  position: absolute;
+  white-space: nowrap;
+}
+.gradeBars span {
+  top: calc(100% + 9px);
+  color: var(--dim);
+}
+.barColumn {
+  display: flex;
+  justify-content: center;
+  position: relative;
+  background: #f2f1e9;
+  width: 72%;
+}
+.gradeBars > div:nth-child(n + 3) .barColumn {
+  background: #91d9ff;
+}
+.gradeBars b {
+  bottom: calc(100% + 6px);
+}
+.intervalLabel,
+.plotTicks,
+.studyMetrics div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.intervalLabel {
+  margin: 28px 0 16px;
+  flex-wrap: wrap;
+}
+.intervalLabel b {
+  color: #91d9ff;
+}
+.intervalTrack {
+  position: relative;
+  height: 2px;
+  background: #fff3;
+}
+.intervalTrack i,
+.intervalTrack span {
+  position: absolute;
+  top: 50%;
+  background: #91d9ff;
+}
+.intervalTrack i {
+  height: 4px;
+  transform: translateY(-50%);
+}
+.intervalTrack span {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: white;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 2px #090909;
+}
+.plotTicks {
+  margin: 12px 0 24px;
+  font-size: 14px;
+  color: var(--dim);
+}
+.studyMetrics div {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.studyMetrics dt {
+  color: var(--dim);
+}
+.studyMetrics dd {
+  margin: 0;
+  font-weight: 550;
+}
+.studyRef cite {
+  display: block;
+  font-style: normal;
+  max-width: 54ch;
+  font-size: clamp(23px, 2.15vw, 38px);
+  line-height: 1.17;
+  letter-spacing: -0.02em;
+  margin-bottom: 20px;
+}
+.studyRef p {
+  font-size: 17px;
+  color: var(--dim);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.studyRef > div:last-child {
+  display: flex;
+  gap: 18px 36px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+@media (max-width: 850px) {
+  .studyRow,
+  .paperSummary {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .studyRow p {
+    max-width: none;
+  }
+  .coverColumn {
+    width: min(100%, 310px);
+    justify-self: start;
+  }
+  .gradeBars {
+    font-size: clamp(13px, 3.45vw, 17px);
+    gap: 2%;
+  }
+}

@@ -9,10 +9,38 @@ export function Redes() {
   return (
     <span className="socialList">
       {redes.map(([nome, u]) => (
-        <a key={nome} href={u} target="_blank" rel="noopener noreferrer">
-          {nome}{" "}
+        <a
+          key={nome}
+          href={u}
+          aria-label={nome}
+          title={nome}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           <svg aria-hidden="true" viewBox="0 0 24 24">
-            <path d="M5 19 19 5M5 5h14v14" />
+            {nome === "Instagram" ? (
+              <g fill="none" stroke="currentColor" strokeWidth="2">
+                <rect x="2" y="2" width="20" height="20" rx="5.8" />
+                <circle cx="12" cy="12" r="4.65" />
+                <circle
+                  cx="18"
+                  cy="6"
+                  r="1.3"
+                  fill="currentColor"
+                  stroke="none"
+                />
+              </g>
+            ) : nome === "YouTube" ? (
+              <path
+                fillRule="evenodd"
+                d="M23.5 6.3a3.1 3.1 0 0 0-2.15-2.16C19.46 3.6 12 3.6 12 3.6s-7.46 0-9.35.54A3.1 3.1 0 0 0 .5 6.3 32.6 32.6 0 0 0 0 12c0 2 .17 3.9.5 5.7a3.1 3.1 0 0 0 2.15 2.16c1.89.54 9.35.54 9.35.54s7.46 0 9.35-.54a3.1 3.1 0 0 0 2.15-2.16c.33-1.8.5-3.7.5-5.7s-.17-3.9-.5-5.7ZM9.6 8.4v7.2l6.24-3.6Z"
+              />
+            ) : (
+              <path
+                fillRule="evenodd"
+                d="M2.7 1h18.6C22.25 1 23 1.75 23 2.7v18.6c0 .95-.75 1.7-1.7 1.7H2.7C1.75 23 1 22.25 1 21.3V2.7C1 1.75 1.75 1 2.7 1ZM4.3 9.3V20h3.3V9.3ZM6 3.9A1.92 1.92 0 1 0 6 7.74 1.92 1.92 0 0 0 6 3.9Zm3.75 5.4V20h3.32v-5.28c0-1.4.27-2.75 2-2.75 1.72 0 1.74 1.6 1.74 2.84V20h3.31v-5.86c0-2.88-.62-5.1-3.98-5.1-1.62 0-2.7.9-3.14 1.73h-.04V9.3Z"
+              />
+            )}
           </svg>
         </a>
       ))}
