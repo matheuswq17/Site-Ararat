@@ -127,6 +127,9 @@ for (const route of ["/", "/pt", "/es"])
     "mask",
     "slice",
     "sliceTarget",
+    "stopReport",
+    "laudo",
+    "chapter2",
     "segmentacao",
     "number",
   ])
@@ -178,14 +181,14 @@ for (const route of ["/", "/pt", "/es"]) {
   assert(html.includes("https://doi.org/10.7937/K9TCIA.2017.MURS5CL"));
   assert(html.includes("https://creativecommons.org/licenses/by/3.0/"));
 }
-for (const route of [
-  "/",
-  "/pt",
-  "/es",
-  "/research",
-  "/pt/pesquisa",
-  "/es/investigacion",
-]) {
+for (const route of ["/", "/pt", "/es"]) {
+  const { html } = pages.get(route);
+  assert.equal((html.match(/aria-controls="chapter[0-2]"/g) || []).length, 3);
+  assert.match(html, /112[\s\S]*124/);
+  assert.equal((html.match(/aria-controls="report[0-3]"/g) || []).length, 4);
+  assert(!html.includes('class="affiliation"'));
+}
+for (const route of ["/research", "/pt/pesquisa", "/es/investigacion"]) {
   const { html } = pages.get(route);
   const card = html.match(
     /<aside class="affiliation">([\s\S]*?)<\/aside>/,

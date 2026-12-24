@@ -1,8 +1,14 @@
 import type { Idioma } from "@/lib/ararat/conteudo";
-import { dados, Icon } from "./base";
+import { dados, Icon, LinkAcao as Link } from "./base";
 
-export function Laudo({ idioma }: { idioma: Idioma }) {
-  const { t } = dados(idioma);
+export function Laudo({
+  idioma,
+  inicio = false,
+}: {
+  idioma: Idioma;
+  inicio?: boolean;
+}) {
+  const { t, url } = dados(idioma);
   const partes = [
     {
       nome: t("Imagens-chave", "Key images", "Imágenes clave"),
@@ -83,18 +89,30 @@ export function Laudo({ idioma }: { idioma: Idioma }) {
           {t("Laudo automático", "Automated reporting", "Informe automático")}
         </div>
         <h2 id="reportTitle">
-          {t(
-            "Da segmentação ao laudo.",
-            "From segmentation to report.",
-            "De la segmentación al informe.",
-          )}
+          {inicio
+            ? t(
+                "O laudo ganha forma.",
+                "The report takes shape.",
+                "El informe toma forma.",
+              )
+            : t(
+                "Da segmentação ao laudo.",
+                "From segmentation to report.",
+                "De la segmentación al informe.",
+              )}
         </h2>
         <p>
-          {t(
-            "Depois que o radiologista revisa os achados e os contornos, a ARARAT reúne automaticamente as imagens, os volumes da próstata e das lesões e os gráficos em um laudo estruturado. O radiologista confere a versão final antes de exportar.",
-            "Once the radiologist reviews the findings and contours, ARARAT automatically assembles the images, prostate and lesion volumes and charts into a structured report. The radiologist checks the final version before export.",
-            "Una vez que el radiólogo revisa los hallazgos y los contornos, ARARAT reúne automáticamente las imágenes, los volúmenes de la próstata y de las lesiones y los gráficos en un informe estructurado. El radiólogo revisa la versión final antes de exportarla.",
-          )}
+          {inicio
+            ? t(
+                "Com os achados revisados, a ARARAT reúne imagens, volumes e mapas em um laudo estruturado. O radiologista confere a versão final antes de exportar.",
+                "After review, ARARAT assembles images, volumes and maps into a structured report. The radiologist checks the final version before export.",
+                "Tras la revisión, ARARAT reúne imágenes, volúmenes y mapas en un informe estructurado. El radiólogo lo comprueba antes de exportar.",
+              )
+            : t(
+                "Depois que o radiologista revisa os achados e os contornos, a ARARAT reúne automaticamente as imagens, os volumes da próstata e das lesões e os gráficos em um laudo estruturado. O radiologista confere a versão final antes de exportar.",
+                "Once the radiologist reviews the findings and contours, ARARAT automatically assembles the images, prostate and lesion volumes and charts into a structured report. The radiologist checks the final version before export.",
+                "Una vez que el radiólogo revisa los hallazgos y los contornos, ARARAT reúne automáticamente las imágenes, los volúmenes de la próstata y de las lesiones y los gráficos en un informe estructurado. El radiólogo revisa la versión final antes de exportarla.",
+              )}
         </p>
         <div
           role="group"
@@ -118,9 +136,18 @@ export function Laudo({ idioma }: { idioma: Idioma }) {
             </button>
           ))}
         </div>
+        {inicio && (
+          <Link destino={url("platform", "laudo")}>
+            {t(
+              "Explorar na Plataforma",
+              "Explore the platform",
+              "Explorar en la plataforma",
+            )}
+          </Link>
+        )}
       </div>
       <div className="reportPreview lift">
-        <div className="reportPaper" aria-live="polite" aria-atomic="true">
+        <div className="reportPaper">
           <div className="reportBrand">
             <img
               src="/ararat/marca-v2/assinatura-horizontal-compacta-positivo.svg"
@@ -153,13 +180,27 @@ export function Laudo({ idioma }: { idioma: Idioma }) {
             ))}
           </div>
         </div>
-        <small>
-          {t(
-            "Recortes de um laudo de exemplo · Sistema em validação",
-            "Sample report excerpts · System under validation",
-            "Fragmentos de un informe de ejemplo · Sistema en validación",
-          )}
-        </small>
+        <div className="reportPlayback">
+          <button
+            type="button"
+            className="pause round"
+            id="stopReport"
+            aria-label={t("Pausar laudo", "Pause report", "Pausar informe")}
+          />
+          <small>
+            {inicio
+              ? t(
+                  "Outro exame de exemplo · Sistema em validação",
+                  "Separate sample exam · System under validation",
+                  "Otro examen de ejemplo · Sistema en validación",
+                )
+              : t(
+                  "Recortes de um laudo de exemplo · Sistema em validação",
+                  "Sample report excerpts · System under validation",
+                  "Fragmentos de un informe de ejemplo · Sistema en validación",
+                )}
+          </small>
+        </div>
       </div>
     </section>
   );

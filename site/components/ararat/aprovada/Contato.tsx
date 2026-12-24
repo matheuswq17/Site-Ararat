@@ -57,6 +57,7 @@ export function Contato({
   const t = (pt: string, en: string, es: string) => ({ pt, en, es })[idioma];
   const c = contato[idioma],
     canvas = useRef<HTMLCanvasElement>(null);
+  const [assuntoAtual, setAssuntoAtual] = useState("");
   const [status, setStatus] = useState(""),
     [fallback, setFallback] = useState("");
   useEffect(() => {
@@ -74,21 +75,16 @@ export function Contato({
   }
   function preparar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const { dest, assunto, corpo } = mensagem(event.currentTarget);
+    const { dest } = mensagem(event.currentTarget);
     setStatus(
       t(
-        "Confirme o envio no seu aplicativo de e-mail. Se ele não abrir, copie a mensagem.",
-        "Confirm sending in your email app. If it does not open, copy the message.",
-        "Confirme el envío en su aplicación de correo. Si no se abre, copie el mensaje.",
-      ),
+        "Teste concluído. Nenhum e-mail foi enviado. Destinatário previsto",
+        "Test complete. No email was sent. Intended recipient",
+        "Prueba completa. No se envió ningún correo. Destinatario previsto",
+      ) +
+        " · " +
+        dest.email,
     );
-    location.href =
-      "mailto:" +
-      dest.email +
-      "?subject=" +
-      encodeURIComponent(assunto) +
-      "&body=" +
-      encodeURIComponent(corpo);
   }
   async function copiar(form: HTMLFormElement) {
     if (!form.querySelector("select")?.reportValidity()) return;
@@ -143,10 +139,19 @@ export function Contato({
         <section>
           <div className="formBody">
             <h2 className="formHeading">{c.titulo}</h2>
-            <p>{c.resposta}</p>
+            <p>
+              {t(
+                "Prévia do formulário. Use dados fictícios. Nenhum e-mail será enviado.",
+                "Form preview. Use sample data. No email will be sent.",
+                "Vista previa. Usa datos ficticios. No se enviará ningún correo.",
+              )}
+            </p>
             <form
               onSubmit={preparar}
-              onInput={() => {
+              onInput={(event) => {
+                setAssuntoAtual(
+                  event.currentTarget.querySelector("select")!.value,
+                );
                 setFallback("");
                 setStatus("");
               }}
@@ -161,6 +166,11 @@ export function Contato({
                   </option>
                 ))}
               </select>
+              {assuntoAtual && (
+                <div className="deliveryAddress">
+                  {destinatario(assuntoAtual).email}
+                </div>
+              )}
               <div className="row">
                 <div>
                   <label htmlFor="name">{c.nome}</label>
@@ -195,31 +205,26 @@ export function Contato({
                 autoComplete="organization"
                 maxLength={125}
               />
-              <label htmlFor="msg">
-                {c.mensagem} <span> · {c.opcional}</span>
-              </label>
+              <label htmlFor="msg">{c.mensagem}</label>
               <textarea
                 id="msg"
                 name="mensagem"
                 rows={3}
+                required
                 maxLength={800}
                 aria-describedby="notice"
               />
               <p id="notice">{c.aviso}</p>
               <button className="prepare" type="submit">
-                {t(
-                  "Abrir no e-mail",
-                  "Open in email app",
-                  "Abrir en el correo",
-                )}
+                {t("Enviar mensagem", "Send message", "Enviar mensaje")}
                 <span aria-hidden="true">→</span>
               </button>
               <p id="local" role="status">
                 {status ||
                   t(
-                    "Você revisa e envia pelo seu aplicativo de e-mail.",
-                    "Review and send from your email app.",
-                    "Revise y envíe desde su aplicación de correo.",
+                    "Envio de teste nesta prévia.",
+                    "Test only in this preview.",
+                    "Envío de prueba en esta vista previa.",
                   )}
               </p>
               <button

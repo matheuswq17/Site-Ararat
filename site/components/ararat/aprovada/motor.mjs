@@ -49,6 +49,7 @@ const labelsCanvas = {
   montanha: ["mountain", "montaña"],
   ilustração: ["illustration", "ilustración"],
   "sequência de cortes": ["slice sequence", "secuencia de cortes"],
+  laudo: ["report", "informe"],
   fluxo: ["workflow", "flujo"],
   tarefa: ["task", "tarea"],
   tarefas: ["tasks", "tareas"],
@@ -880,25 +881,32 @@ export function montar(raiz, route, lang) {
     }
     c.restore();
   }
-  let chapter = 2,
-    art = $$(".items article"),
+  let chapter = -1,
+    art = $$(".journeyTabs button"),
     screen = ctx("#product");
-  function setChapter(i) {
-    chapter = i;
-    art.forEach((a, j) => {
-      a.classList.toggle("on", j === i);
-      a.querySelector("button").setAttribute("aria-expanded", i === j);
-      a.querySelector(".fold").inert = i !== j;
-      a.style.setProperty("--p", 0);
-    });
-    if (!rm.matches)
-      screen.canvas.animate(
+  function slideIn(elements, direction) {
+    if (rm.matches) return;
+    for (const el of elements) {
+      el.getAnimations().forEach((animation) => animation.cancel());
+      el.animate(
         [
-          { opacity: 0.13, transform: "scale(.982)" },
-          { opacity: 1, transform: "scale(1)" },
+          { opacity: 0, transform: 'translateX(' + direction * 38 + 'px)' },
+          { opacity: 1, transform: "translateX(0)" },
         ],
-        { duration: 360, easing: "ease-out" },
+        { duration: 540, easing: "cubic-bezier(.22,.7,.16,1)" },
       );
+    }
+  }
+  function setChapter(i) {
+    const before = chapter;
+    chapter = i;
+    art.forEach((b, j) => {
+      b.setAttribute("aria-pressed", i === j);
+      $("#chapter" + j).hidden = i !== j;
+      b.style.setProperty("--p", 0);
+    });
+    if (before >= 0)
+      slideIn([screen.canvas, $("#chapter" + i)], i < before && before !== 2 ? -1 : 1);
   }
   function renderProduct(t) {
     const i = Math.floor(t / 7);
@@ -964,7 +972,7 @@ export function montar(raiz, route, lang) {
     }
   }
   function icons() {
-    $$("summary canvas").forEach((can, i) => {
+    $$(".fieldRow canvas").forEach((can, i) => {
       let c = can.getContext("2d");
       c.save();
       c.translate(86, 65);
@@ -1030,6 +1038,7 @@ export function montar(raiz, route, lang) {
         this.render(time);
       },
       resume() {
+        if (b.id === "stopReport" && this.t >= this.length - 0.001) this.t = 0;
         if (el.id === "desk") {
           manual = null;
           maskManual = null;
@@ -1085,7 +1094,12 @@ export function montar(raiz, route, lang) {
     }
     if (now - o.last > (o.el.id === "sliceCanvas" ? 0 : 32)) {
       let dt = (now - o.last) * 0.001;
-      o.t = (o.t + (dt > 0.9 ? 0 : Math.min(0.25, dt))) % o.length;
+      const nextTime = o.t + (dt > 0.9 ? 0 : Math.min(0.25, dt));
+      if (nextTime >= o.length && o.b.id === "stopReport") {
+        o.pause(o.length - 0.001);
+        return;
+      }
+      o.t = nextTime % o.length;
       o.last = now;
       o.render(o.t);
     }
@@ -1148,17 +1162,7 @@ export function montar(raiz, route, lang) {
   ouvir($(".close"), "click", () => dialog.close());
   ouvir(dialog, "close", wake);
 
-  const reportButtons = raiz.querySelectorAll(".reportNav button");
-  for (const choice of reportButtons) {
-    ouvir(choice, "click", () => {
-      for (const button of reportButtons) {
-        const active = choice === button;
-        button.setAttribute("aria-pressed", String(active));
-        $("#" + button.getAttribute("aria-controls")).hidden = !active;
-      }
-    });
-  }
-
+  const reportButtons = $$(".reportNav button");
   if (film) {
     const video = film.querySelector("video");
     const chapters = Array.from(film.querySelectorAll("[data-time]")).map(button => {
@@ -1656,16 +1660,7 @@ export function montar(raiz, route, lang) {
           Array.from(panel.children).forEach((el, k) => {
             el.hidden = i !== k;
           });
-          if (!rm.matches)
-            [panel, flow.canvas].forEach((el) =>
-              el.animate(
-                [
-                  { opacity: 0.08, transform: "translateY(6px)" },
-                  { opacity: 1, transform: "translateY(0)" },
-                ],
-                { duration: 390, easing: "ease-out" },
-              ),
-            );
+          slideIn([panel, flow.canvas], 1);
         }
         buttons.forEach((b, k) => {
           b.setAttribute("aria-pressed", k === i);
@@ -1838,7 +1833,7 @@ export function montar(raiz, route, lang) {
           console.warn("PROSTATEx: using schematic fallback");
       });
     icons();
-    setChapter(2);
+
     let heroPlayer = track(
         "#hero",
         "#pauseHero",
@@ -1861,10 +1856,10 @@ export function montar(raiz, route, lang) {
         "#product",
         "#pauseProduct",
         21,
-        14,
+        0,
         renderProduct,
         "sequência",
-        16,
+        3,
       ),
       mountPlayer = track(
         "#mountain",
@@ -1907,8 +1902,7 @@ export function montar(raiz, route, lang) {
     $("#sliceTarget").onclick = () => selectSlice(7, true);
     $("#sliceOriginal").onclick = () => selectSlice(current, false);
     $("#mask").onclick = () => selectSlice(current, true);
-    art.forEach((a, i) => {
-      const b = a.querySelector("button");
+    art.forEach((b, i) => {
       b.onclick = () => {
         productPlayer.pause(7 * i + 2.6);
         if (
@@ -1928,13 +1922,13 @@ export function montar(raiz, route, lang) {
             : 0;
         if (dir) {
           e.preventDefault();
-          let n = art[(i + dir + 3) % 3].querySelector("button");
+          let n = art[(i + dir + art.length) % art.length];
           n.focus();
           n.click();
         }
       };
     });
-    ouvir($(".items"), "focusin", (e) => {
+    ouvir($(".journeyCopy"), "focusin", (e) => {
       if (e.target.matches("a")) productPlayer.pause();
     });
     ouvir(window, "resize", () => landscape(mountPlayer.t));
@@ -1948,6 +1942,47 @@ export function montar(raiz, route, lang) {
         ],
         { duration: 370, easing: "ease-out" },
       );
+  }
+  if (reportButtons.length) {
+    const paper = $(".reportPaper");
+    const seconds = 5;
+    let active = -1;
+    function showPage(t) {
+      const i = Math.floor(t / seconds);
+      if (active !== i) {
+        const previous = active;
+        active = i;
+        for (const [index, button] of reportButtons.entries()) {
+          button.setAttribute("aria-pressed", index === i);
+          $("#report" + index).hidden = index !== i;
+          button.style.setProperty("--progress", 0);
+        }
+        if (previous >= 0) slideIn([$("#report" + i)], i < previous ? -1 : 1);
+      }
+      reportButtons[i].style.setProperty("--progress", (t % seconds) / seconds);
+    }
+    const report = register(".reportPaper", "#stopReport", seconds * reportButtons.length, 0, showPage, "laudo", 0);
+    reportButtons.forEach((button, index) => {
+      ouvir(button, "click", () => report.pause(index * seconds));
+      ouvir(button, "keydown", (event) => {
+        if (!["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"].includes(event.key)) return;
+        event.preventDefault();
+        const dir = ["ArrowRight", "ArrowDown"].includes(event.key) ? 1 : -1;
+        const next = reportButtons[(index + dir + reportButtons.length) % reportButtons.length];
+        next.focus();
+        next.click();
+      });
+    });
+    let start;
+    ouvir(paper, "touchstart", (e) => { start = e.touches[0]; }, { passive: true });
+    ouvir(paper, "touchend", (e) => {
+      if (!start) return;
+      const dx = e.changedTouches[0].clientX - start.clientX;
+      const dy = e.changedTouches[0].clientY - start.clientY;
+      start = null;
+      if (Math.abs(dx) > Math.max(40, Math.abs(dy) * 1.5))
+        reportButtons[(active + (dx < 0 ? 1 : -1) + reportButtons.length) % reportButtons.length].click();
+    }, { passive: true });
   }
   if ($("#studyDeck")) {
     capas({ ...researchControls, register, draw: researchArt });
