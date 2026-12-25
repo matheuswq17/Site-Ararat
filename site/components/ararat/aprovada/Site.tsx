@@ -3,6 +3,7 @@ import { secaoDaPagina } from "@/lib/ararat/rotas";
 import { alternativos } from "@/lib/ararat/metadados";
 import { PRODUCAO, SITE_URL } from "@/lib/ararat/ambiente";
 import "./experiencia.css";
+import "./responsivo.css";
 import { Instituicoes } from "./Instituicoes";
 import { Home } from "./Home";
 import { Empresa, Pessoa } from "./Empresa";

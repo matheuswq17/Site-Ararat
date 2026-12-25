@@ -1,3 +1,4 @@
+import { ampliar } from "./ampliar.mjs";
 import { initPlayer } from "./player.mjs";
 import { capas, graficos } from "./pesquisa.mjs";
 import { axial, scan, drawScanLesion } from "./prostata.mjs";
@@ -808,6 +809,16 @@ export function montar(raiz, route, lang) {
   const layerTime = 3, scanTime = 5.2;
   let current = -1, selectedSlice = 7, currentMode = -1;
   let lastMask = -1, lastLesion = -1;
+  const compactDesk = matchMedia("(max-width:850px)");
+  function axialDetail(canvas, index, mask, lesion) {
+    const c = canvas.getContext("2d");
+    c.save();
+    c.setTransform(canvas.width / 400, 0, 0, canvas.height / 340, canvas.width / 2, canvas.height / 2);
+    c.clearRect(-200, -170, 400, 340);
+    drawT2(c, index, 1.18);
+    anatomy(c, index, cue(mask, 0, 0.52), cue(mask, 0.23, 0.79), lesion, 1.18, lesion);
+    c.restore();
+  }
   function renderDesk(t) {
     // Compara as três camadas no mesmo corte antes de percorrer a série.
     const scan = t - 3 * layerTime;
@@ -836,7 +847,10 @@ export function montar(raiz, route, lang) {
       currentMode = mode;
       deskModes.forEach((button, i) => button.setAttribute("aria-pressed", i === mode));
     }
-    drawViewer(ctx("#desk"), t, mask, index, lesion);
+    const canvas = $("#desk");
+    $("#sliceGrade").hidden = mode !== 2;
+    if (compactDesk.matches) axialDetail(canvas, index, mask, lesion);
+    else drawViewer(ctx("#desk"), t, mask, index, lesion);
   }
   function queue(c, t) {
     text(c, "ARARAT   /   Hub", 70, 92, 24, "#bdbdbd");
@@ -1097,8 +1111,8 @@ export function montar(raiz, route, lang) {
     const o = {
       el,
       b,
-      // Os controles e a imagem podem ocupar telas distintas em um celular.
-      region: el.closest(".workstation, .artifact, .atlas") ?? el,
+      region: el,
+      holdUntil: 0,
       length: seconds,
       t: rm.matches ? stillTime : initial,
       render,
@@ -1144,9 +1158,9 @@ export function montar(raiz, route, lang) {
     deferCanvas = false;
   function tick(now) {
     animation = null;
-    if (document.hidden || dialog.open) return;
+    if (document.hidden || $("dialog[open]")) return;
     // Uma animação visível não bloqueia as outras ao dividir a tela com elas.
-    const playing = tracks.filter(o => o.visible && !o.paused);
+    const playing = tracks.filter(o => o.visible && !o.paused && !o.reading?.());
     if (!playing.length) return;
     // Se o desenho já estiver perdendo quadros, priorizo a rolagem até
     // a página parar. O relógio da demonstração continua do mesmo ponto.
@@ -1159,7 +1173,8 @@ export function montar(raiz, route, lang) {
       return;
     }
     for (const o of playing) {
-      if (o.el.id === "modelCanvas" && document.activeElement?.closest(".modelDetail")) {
+      if (now < o.holdUntil ||
+          (o.el.id === "modelCanvas" && document.activeElement?.closest(".modelDetail"))) {
         o.last = now;
         continue;
       }
@@ -1174,7 +1189,7 @@ export function montar(raiz, route, lang) {
   }
   function wake() {
     if (fim.signal.aborted) return;
-    if (!animation && !document.hidden && !dialog.open)
+    if (!animation && !document.hidden && !$("dialog[open]"))
       animation = requestAnimationFrame(tick);
   }
   function menuState(show) {
@@ -1182,9 +1197,29 @@ export function montar(raiz, route, lang) {
     menu.setAttribute("aria-expanded", show);
     menu.setAttribute("aria-label", tr(show ? "Fechar menu" : "Abrir menu"));
   }
-  menu.onclick = () => menuState(!head.classList.contains("open"));
+  const links = $("#links");
+  menu.onclick = () => {
+    const open = !head.classList.contains("open");
+    menuState(open);
+    if (open) links.querySelector("a").focus({ preventScroll: true });
+  };
+  ouvir(document, "focusin", (e) => {
+    if (!head.contains(e.target)) menuState(false);
+  });
+  ouvir(matchMedia("(max-width:850px)"), "change", () => menuState(false));
   ouvir(document, "keydown", (e) => {
-    if (e.key === "Escape" && head.classList.contains("open")) {
+    if (!head.classList.contains("open")) return;
+    if (e.key === "Tab") {
+      const first = links.querySelector("a");
+      if (e.target === menu && !e.shiftKey) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.target === first && e.shiftKey) {
+        e.preventDefault();
+        menu.focus();
+      }
+    }
+    if (e.key === "Escape") {
       menuState(false);
       menu.focus();
     }
@@ -1242,7 +1277,7 @@ export function montar(raiz, route, lang) {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       const select = dialog.querySelector("#why");
-      film?.querySelector("video")?.pause();
+      interruptFilm?.();
       if (!select.disabled) select.selectedIndex = Number(button.dataset.why || 0);
       select.dispatchEvent(new Event("input", { bubbles: true }));
       dialog.showModal();
@@ -1254,7 +1289,8 @@ export function montar(raiz, route, lang) {
   ouvir(dialog, "close", wake);
 
   const reportButtons = $$(".reportNav button");
-  if (film?.classList.contains("ar-film")) initPlayer(film, lang, fim.signal);
+  const interruptFilm = film?.classList.contains("ar-film")
+    ? initPlayer(film, lang, fim.signal) : null;
   if (location.hash === "#contato" || location.hash === "#contact")
     $(".nav .contact").click();
   const showItems = new IntersectionObserver(
@@ -1272,16 +1308,22 @@ export function montar(raiz, route, lang) {
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((e) => {
-        let o = tracks.find((o) => o.region === e.target);
-        o.visible = e.isIntersecting && e.intersectionRatio >= 0.1;
-        if (o.visible) {
+        const o = tracks.find((track) => track.region === e.target);
+        // Conta apenas a imagem. Em orientação horizontal, limita o alvo à janela útil.
+        const box = e.boundingClientRect;
+        const available = Math.min(box.height, Math.max(1, innerHeight - 72));
+        const seen = Math.min(innerHeight, box.bottom) - Math.max(72, box.top);
+        const visible = e.isIntersecting && seen >= available * (o.visible ? 0.14 : 0.5);
+        if (o.visible === visible) return;
+        o.visible = visible;
+        if (visible) {
           o.last = performance.now();
           o.render(o.t);
         }
       });
       wake();
     },
-    { threshold: [0, 0.1, 0.35, 0.7] },
+    { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
   );
 
   const page =
@@ -1816,6 +1858,7 @@ export function montar(raiz, route, lang) {
       );
       function select(next, layer = mode) {
         player.last = performance.now();
+        player.holdUntil = player.last + 2000;
         // Avança a partir do corte escolhido e preserva a pausa explícita.
         if (next !== position) {
           const angle = Math.asin((next - 6) / 6);
@@ -1920,15 +1963,59 @@ export function montar(raiz, route, lang) {
     }
     const modelPlayer = track("#modelCanvas", "#pauseModel", stageTime * layerButtons.length,
       0, renderModel, "modelos de IA", 0.7);
+    const resume = $("#resumeModels");
+    let pinned = false;
+    ouvir(rm, "change", () => {
+      if (rm.matches) pin(false);
+    });
+    // Completa o traçado e a comparação inicial antes de segurar a leitura.
+    modelPlayer.reading = () => pinned && !comparing && progress >= 1;
+    function pin(value) {
+      pinned = value;
+      resume.hidden = !value;
+      modelPlayer.sync();
+      if (value) {
+        modelPlayer.b.classList.add("still");
+        modelPlayer.b.title = resume.textContent.trim();
+        modelPlayer.b.setAttribute("aria-label", modelPlayer.b.title);
+      }
+    }
+    function restart() {
+      pin(false);
+      modelPlayer.seek(activeLayer * stageTime + 0.7);
+      modelPlayer.resume();
+    }
+    ouvir(resume, "click", () => {
+      modelPlayer.b.focus({ preventScroll: true });
+      restart();
+      ai.canvas.scrollIntoView({ block: "center", behavior: rm.matches ? "instant" : "smooth" });
+    });
+    modelPlayer.b.onclick = () => {
+      if (pinned) restart();
+      else if (modelPlayer.paused) modelPlayer.resume();
+      else modelPlayer.pause();
+    };
     layerButtons.forEach((button,i) => ouvir(button, "click", () => {
       comparing = false;
+      if (!modelPlayer.paused) pin(true);
       modelPlayer.seek(i * stageTime + (modelPlayer.paused ? 0.7 : 0));
     }));
     ouvir(original,"click", () => {
+      if (!modelPlayer.paused) pin(true);
       comparing = !raw;
       modelPlayer.seek(activeLayer * stageTime + (comparing ? 0 : 0.7));
     });
-    hero.setTransform(2, 0, 0, 2, 0, 0);
+    // Limita o custo dos 13 cortes sobrepostos em telas pequenas.
+    function sizeHero() {
+      const canvas = hero.canvas;
+      const scale = Math.max(1, Math.min(2, Math.ceil(canvas.clientWidth * devicePixelRatio / 200) / 4));
+      if (canvas.width !== 800 * scale) {
+        canvas.width = 800 * scale;
+        canvas.height = 700 * scale;
+      }
+      hero.setTransform(scale, 0, 0, scale, 0, 0);
+    }
+    sizeHero();
     // Mantenho o esquema até carregar todos os cortes para evitar quadros em branco.
     Promise.all(
       frames.map(async (button) => {
@@ -2006,7 +2093,34 @@ export function montar(raiz, route, lang) {
     deskModes.forEach((button, mode) => {
       button.onclick = () => selectSlice(mode === 2 ? 7 : current, mode);
     });
-    ouvir(window, "resize", () => landscape(mountPlayer.t));
+    function fitDesk() {
+      const canvas = $("#desk");
+      canvas.width = compactDesk.matches ? 1000 : 1080;
+      canvas.height = compactDesk.matches ? 850 : 600;
+      lastMask = -1;
+      deskPlayer.render(deskPlayer.t);
+    }
+    fitDesk();
+    ouvir(compactDesk, "change", fitDesk);
+    ampliar($("#fullSlice"), {
+      listen: ouvir, wake,
+      step: delta => selectSlice(current + delta),
+      layer: mode => {
+        if (mode !== undefined) selectSlice(mode === 2 ? 7 : current, mode);
+        return currentMode;
+      },
+      render: canvas => {
+        axialDetail(canvas, current, currentMode ? 1 : 0, currentMode === 2 ? 1 : 0);
+        const name = $("#desk").getAttribute("aria-label");
+        canvas.setAttribute("aria-label", name);
+        return name + (currentMode === 2 ? " · PI-RADS 4" : "");
+      },
+    });
+    ouvir(window, "resize", () => {
+      sizeHero();
+      heroPlayer.render(heroPlayer.t);
+      landscape(mountPlayer.t);
+    });
   } else {
     extras();
     if (!rm.matches)
@@ -2020,13 +2134,14 @@ export function montar(raiz, route, lang) {
   }
   if (reportButtons.length) {
     const paper = $(".reportPaper");
-    const seconds = 5;
+    const seconds = 7;
     let active = -1;
     function showPage(t) {
       const i = Math.floor(t / seconds);
       if (active !== i) {
         const previous = active;
         active = i;
+        $("#reportCount").textContent = pad(i + 1) + " / " + pad(reportButtons.length);
         for (const [index, button] of reportButtons.entries()) {
           button.setAttribute("aria-pressed", index === i);
           $("#report" + index).hidden = index !== i;
@@ -2037,6 +2152,19 @@ export function montar(raiz, route, lang) {
       reportButtons[i].style.setProperty("--progress", (t % seconds) / seconds);
     }
     const report = register(".reportPaper", "#stopReport", seconds * reportButtons.length, 0, showPage, "laudo", 0);
+    ampliar($("#fullReport"), {
+      listen: ouvir, wake,
+      step: delta => report.seek(((active + delta + reportButtons.length) % reportButtons.length) * seconds),
+      render: container => {
+        const source = $("#report" + active);
+        const copy = source.cloneNode(true);
+        copy.removeAttribute("id");
+        copy.removeAttribute("style");
+        copy.querySelectorAll("img").forEach(image => image.loading = "eager");
+        container.replaceChildren(copy);
+        return source.querySelector("h3").textContent + " · " + $("#reportCount").textContent;
+      },
+    });
     reportButtons.forEach((button, index) => {
       ouvir(button, "click", () => report.seek(index * seconds));
       ouvir(button, "keydown", (event) => {
@@ -2058,6 +2186,29 @@ export function montar(raiz, route, lang) {
       if (Math.abs(dx) > Math.max(40, Math.abs(dy) * 1.5))
         reportButtons[(active + (dx < 0 ? 1 : -1) + reportButtons.length) % reportButtons.length].click();
     }, { passive: true });
+  }
+  if (page === "empresa") {
+    const profile = location.hash.startsWith("#perfil-") && document.getElementById(location.hash.slice(1));
+    if (profile) {
+      profile.scrollIntoView({ block: "center", behavior: "instant" });
+      profile.focus({ preventScroll: true });
+    }
+  }
+  if ($(".studyLinks")) {
+    const shortcuts = $$(".studyLinks a");
+    const sections = shortcuts.map(link => $(link.hash));
+    let previous = -1;
+    const update = () => {
+      const current = sections.findLastIndex(section => section.getBoundingClientRect().top <= 245);
+      if (current === previous) return;
+      previous = current;
+      shortcuts.forEach((link, i) => {
+        if (i === current) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+    };
+    ouvir(window, "scroll", update, {passive: true});
+    update();
   }
   if ($("#studyDeck")) {
     capas({ ...researchControls, register, draw: researchArt });

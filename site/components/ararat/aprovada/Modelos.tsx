@@ -113,6 +113,10 @@ export function Modelos({ idioma }: { idioma: Idioma }) {
             </figcaption>
           </figure>
           <div className="modelDetail">
+            <button type="button" id="resumeModels" hidden>
+              {t("Retomar sequência", "Resume sequence", "Reanudar secuencia")}{" "}
+              <Icon />
+            </button>
             {db.prostata.componentes.map((m, i) => (
               <div id={"info-" + i} key={m.id} hidden={i !== 0}>
                 <div className="modelStage">

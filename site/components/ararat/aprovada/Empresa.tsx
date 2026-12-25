@@ -134,7 +134,7 @@ export function Pessoa({ idioma, id }: { idioma: Idioma; id: string }) {
     <>
       <section className="wrap biography">
         <div className="profileText">
-          <a className="return" href={url("company", "equipe")}>
+          <a className="return" href={url("company") + "#perfil-" + id}>
             <Icon cl="prev" />
             {t("Voltar à equipe", "Back to team", "Volver al equipo")}
           </a>

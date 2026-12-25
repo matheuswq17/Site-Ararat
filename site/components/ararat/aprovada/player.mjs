@@ -380,6 +380,15 @@ export function initPlayer(root, locale = "pt", signal) {
     else video.addEventListener("loadedmetadata", () => jump(start), {once:true, signal});
   }
   observer.observe(video);
+  const contact = document.querySelector("#contact");
+  let resumeAfterContact = false;
+  on(contact, "close", () => {
+    if (resumeAfterContact && muted() && !video.ended) {
+      auto = true;
+      visibility();
+    }
+    resumeAfterContact = false;
+  });
   signal.addEventListener(
     "abort",
     () => {
@@ -393,4 +402,8 @@ export function initPlayer(root, locale = "pt", signal) {
     },
     { once: true },
   );
+  return () => {
+    resumeAfterContact = !video.paused && muted();
+    video.pause();
+  };
 }

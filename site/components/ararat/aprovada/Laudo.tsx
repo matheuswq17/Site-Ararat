@@ -1,3 +1,4 @@
+import { Ampliar } from "./Ampliar";
 import type { Idioma } from "@/lib/ararat/conteudo";
 import { dados, Icon, LinkAcao as Link } from "./base";
 
@@ -155,14 +156,21 @@ export function Laudo({
               width="112"
               height="32"
             />
-            <span>{t("RM de próstata", "Prostate MRI", "RM de próstata")}</span>
+            <div className="reportControls">
+              <span id="reportCount">01 / 04</span>
+              <button
+                type="button"
+                className="pause round"
+                id="stopReport"
+                aria-label={t("Pausar laudo", "Pause report", "Pausar informe")}
+              />
+              <Ampliar idioma={idioma} laudo />
+            </div>
           </div>
           <div className="reportPages">
             {partes.map(({ nome, texto, figuras }, i) => (
               <figure key={nome} id={"report" + i} hidden={i !== 0}>
-                <h3>
-                  {nome} <small>0{i + 1} / 04</small>
-                </h3>
+                <h3>{nome}</h3>
                 <div className="reportImages">
                   {figuras.map(([src, alt]) => (
                     <div key={src}>
@@ -181,12 +189,6 @@ export function Laudo({
           </div>
         </div>
         <div className="reportPlayback">
-          <button
-            type="button"
-            className="pause round"
-            id="stopReport"
-            aria-label={t("Pausar laudo", "Pause report", "Pausar informe")}
-          />
           <small>
             {inicio
               ? t(

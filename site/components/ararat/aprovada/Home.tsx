@@ -1,3 +1,4 @@
+import { Ampliar } from "./Ampliar";
 import { Modelos, Destaques } from "./Modelos";
 import type { Idioma } from "@/lib/ararat/conteudo";
 import { VIDEO_PLATAFORMA, plataformaDisponivel } from "@/lib/ararat/midia";
@@ -167,8 +168,7 @@ export function Home({ idioma }: { idioma: Idioma }) {
                 ARARAT Viewer · {t("Exemplo A", "Example A", "Ejemplo A")}
               </div>
               <h2>
-                {t("O radiologista", "The radiologist", "El radiólogo")}
-                <br />
+                {t("O radiologista", "The radiologist", "El radiólogo")} <br />
                 {t("decide.", "decides.", "decide.")}
               </h2>
             </div>
@@ -281,6 +281,9 @@ export function Home({ idioma }: { idioma: Idioma }) {
                 )}
               />
               <div className="monitor">
+                <span id="sliceGrade" hidden>
+                  PI-RADS 4
+                </span>
                 <canvas
                   id="desk"
                   width="1080"
@@ -293,6 +296,7 @@ export function Home({ idioma }: { idioma: Idioma }) {
                   )}
                 ></canvas>
               </div>
+              <Ampliar idioma={idioma} />
             </div>
           </div>
           <div className="below">

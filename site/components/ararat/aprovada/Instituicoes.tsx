@@ -190,6 +190,13 @@ export function Instituicoes({ idioma }: { idioma: Idioma }) {
           </Ficha>
         </div>
         <div className="sheetActions">
+          <button className="btn innerContact" data-why="3">
+            {t(
+              "Solicitar avaliação técnica",
+              "Request a technical review",
+              "Solicitar evaluación técnica",
+            )}
+          </button>
           <button className="btn" id="printInstitution">
             {t(
               "Imprimir ficha técnica",

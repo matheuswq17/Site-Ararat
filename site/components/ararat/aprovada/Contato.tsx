@@ -102,6 +102,48 @@ export function Contato({
   useEffect(() => {
     if (canvas.current) return relevo(canvas.current);
   }, []);
+  // O teclado móvel pode recobrir o campo mesmo sem alterar a altura do documento.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const form = selectRef.current?.form;
+    if (!viewport || !form) return;
+    let frame = 0;
+    function reveal() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const field = document.activeElement;
+        if (
+          !viewport ||
+          !(field instanceof HTMLElement) ||
+          !form?.contains(field)
+        )
+          return;
+        if (!field.matches("input, select, textarea")) return;
+        const bounds = field.getBoundingClientRect();
+        const top = viewport.offsetTop;
+        if (
+          bounds.top < top + 16 ||
+          bounds.bottom > top + viewport.height - 22
+        ) {
+          field.scrollIntoView({ block: "center", behavior: "instant" });
+        }
+      });
+    }
+    viewport.addEventListener("resize", reveal);
+    form.addEventListener("focusin", reveal);
+    return () => {
+      cancelAnimationFrame(frame);
+      viewport.removeEventListener("resize", reveal);
+      form.removeEventListener("focusin", reveal);
+    };
+  }, []);
+  useEffect(() => {
+    if (status && falhou) {
+      selectRef.current?.form
+        ?.querySelector('[role="status"]')
+        ?.scrollIntoView({ block: "nearest" });
+    }
+  }, [status, falhou]);
   function mensagem(form: HTMLFormElement) {
     const values = new FormData(form),
       campo = (nome: string) => String(values.get(nome) || "").trim();

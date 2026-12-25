@@ -69,7 +69,11 @@ export function Pessoas({
   return (
     <div className="portraits lift">
       {db.equipe.map(([id, nome, , cargo]) => (
-        <a key={id} href={url(("pessoa:" + id) as Rota)}>
+        <a
+          key={id}
+          id={bio ? "perfil-" + id : undefined}
+          href={url(("pessoa:" + id) as Rota)}
+        >
           <img
             className="teamphoto"
             loading="lazy"

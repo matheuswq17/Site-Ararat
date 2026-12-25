@@ -112,6 +112,15 @@ export function Evidencias({ idioma }: { idioma: Idioma }) {
           ["segmentacao", contornos],
         ]}
       />
+      <div className="studyLinks">
+        <div className="wrap">
+          <a href="#resumo">{t("Resumo", "Summary", "Resumen")}</a>
+          <a href="#estudo-isup">ISUP</a>
+          <a href="#segmentacao">
+            {t("Segmentação", "Segmentation", "Segmentación")}
+          </a>
+        </div>
+      </div>
       <section id="resumo" className="light">
         <div className="wrap space">
           <div className="tag">{rapido}</div>

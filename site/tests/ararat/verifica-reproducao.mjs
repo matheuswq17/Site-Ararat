@@ -59,6 +59,24 @@ async function exercise(path, width, developed) {
     await playing("#pauseHero", false);
     await click("#pauseHero");
     await playing("#pauseHero");
+    if (width < 500) {
+      await page.evaluate(() => {
+        const top = document
+          .querySelector("#demonstracao")
+          .getBoundingClientRect().top;
+        scrollTo({
+          top: scrollY + top - innerHeight + 165,
+          behavior: "instant",
+        });
+      });
+      await page.waitForTimeout(3450);
+      assert(
+        await locate("#desk").evaluate(
+          (c) => c.getBoundingClientRect().top > innerHeight,
+        ),
+      );
+      await active("#sliceOriginal");
+    }
     await center("#desk");
     await click("#sliceOriginal");
     for (const s of [
@@ -106,16 +124,25 @@ async function exercise(path, width, developed) {
     await active("#sliceTarget");
     await center(".modelChoices");
     await playing("#pauseModel");
-    await click('[data-model="0"]');
+    await center("#modelCanvas");
     await active('[data-model="1"]');
-    await click('[data-model="2"]');
-    await progress('[data-model="2"]', "--elapsed");
+    await click('[data-model="3"]');
+    await active('[data-model="3"]');
+    const chosen = await locate("#info-3 a").getAttribute("href");
+    await center("#info-3");
+    await page.waitForTimeout(15100);
+    assert.equal(
+      await locate(".modelDetail a:visible").getAttribute("href"),
+      chosen,
+    );
     await active('[data-model="3"]');
     await locate("#modelGrade").waitFor();
     assert.equal(await locate("#info-3 .modelStage").innerText(), developed);
     await click("#originalAI");
     assert(await locate("#modelGrade").isHidden());
     await locate("#modelGrade").waitFor();
+    await click("#resumeModels");
+    await playing("#pauseModel");
     await active('[data-model="0"]');
     await click("#pauseModel");
     await click('[data-model="3"]');
@@ -126,6 +153,7 @@ async function exercise(path, width, developed) {
     await playing("#pauseModel", false);
     await click('[data-model="3"]');
     await locate("#modelGrade").waitFor();
+    await center("#modelCanvas");
     await click("#pauseModel");
     await progress('[data-model="3"]', "--elapsed");
     assert.deepEqual(errors, []);
