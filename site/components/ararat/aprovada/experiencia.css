@@ -388,8 +388,29 @@ header nav a.current {
   padding-top: 40px;
 }
 .networkArt {
-  width: 100%;
-  padding: 5%;
+  width: min(100%, 800px);
+  padding: 4% 0 4% 5%;
+  margin: auto;
+}
+.networkArt .flowTrace {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .networkArt .flowTrace {
+    stroke-dasharray: 9 101;
+    animation: traceExam 3.8s .35s ease-in-out both;
+  }
+  @keyframes traceExam {
+    from { stroke-dashoffset: 9; opacity: 0; }
+    10%, 90% { opacity: 1; }
+    to { stroke-dashoffset: -100; opacity: 0; }
+  }
+}
+@media (max-width: 850px) {
+  .networkArt {
+    padding: 22px 0 32px;
+    max-width: 575px;
+  }
 }
 .networkArt svg {
   width: 100%;

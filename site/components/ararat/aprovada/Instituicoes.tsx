@@ -13,12 +13,16 @@ export function Instituicoes({ idioma }: { idioma: Idioma }) {
     p = db.plataforma;
   const steps = [
     [
-      t("Entrada local", "Local intake", "Entrada local"),
+      t(
+        "Entrada e desidentificação",
+        "Intake and de-identification",
+        "Ingreso y desidentificación",
+      ),
       "Hub",
       t(
-        "O Hub reúne T2, ADC e difusão por pasta monitorada ou importação manual de séries DICOM. A transferência a partir do PACS depende da instituição.",
-        "Hub collects T2, ADC and diffusion series from a watched folder or a manual DICOM import. The institution determines how studies leave PACS.",
-        "Hub reúne T2, ADC y difusión mediante una carpeta supervisada o importación manual de series DICOM. La transferencia desde el PACS depende de cada institución.",
+        "O Hub recebe as séries DICOM por pasta monitorada ou importação manual. Antes do envio, retira os identificadores do paciente e mantém o vínculo com o exame na rede do hospital.",
+        "Hub receives DICOM series from a watched folder or manual import. Before sending the images, it removes patient identifiers and keeps the link to the patient on the hospital network.",
+        "Hub recibe las series DICOM por carpeta supervisada o importación manual. Antes del envío, retira los identificadores del paciente y conserva el vínculo con el estudio en la red del hospital.",
       ),
     ],
     [
@@ -29,25 +33,29 @@ export function Instituicoes({ idioma }: { idioma: Idioma }) {
       ),
       "Model",
       t(
-        "Os modelos processam o exame em um servidor na nuvem. O processamento em servidor da própria instituição está planejado.",
-        "Models process the exam on a cloud server. A server at the institution is planned.",
-        "Los modelos procesan el estudio en un servidor en la nube. Está previsto un servidor en la propia institución.",
+        "O Model analisa as imagens desidentificadas de T2, ADC e difusão na nuvem. Ele envia os contornos, as lesões sugeridas e suas classificações de volta ao Hub.",
+        "Model analyzes de-identified T2, ADC and diffusion images in the cloud. It returns contours, suggested lesions and their classifications to Hub.",
+        "Model analiza las imágenes desidentificadas de T2, ADC y difusión en la nube. Devuelve a Hub los contornos, las posibles lesiones y sus clasificaciones.",
       ),
     ],
     [
-      t("Revisão local", "Local review", "Revisión local"),
+      t(
+        "Reidentificação e revisão",
+        "Re-identification and review",
+        "Reidentificación y revisión",
+      ),
       "Viewer",
       t(
-        "O radiologista compara as séries, revisa os contornos e escolhe quais achados entram no laudo. A equipe confere a prévia antes de exportar o PDF.",
-        "The radiologist compares series, reviews outlines and selects report findings. The team checks the preview before exporting the PDF.",
-        "El radiólogo compara las series, revisa los contornos y elige los hallazgos del informe. El equipo comprueba la vista previa antes de exportar el PDF.",
+        "Na rede do hospital, o Hub associa o resultado ao paciente de origem. No Viewer, o radiologista revisa as sugestões e escolhe os achados que entram no laudo.",
+        "Back on the hospital network, Hub links the results to the original patient. In Viewer, the radiologist reviews the suggestions and selects the findings for the report.",
+        "En la red del hospital, Hub vuelve a vincular el resultado con el paciente de origen. En Viewer, el radiólogo revisa las sugerencias y elige los hallazgos que se incluirán en el informe.",
       ),
     ],
   ];
   const privacy = t(
-    "Antes de processar um exame, confirme com a instituição quais dados podem sair da rede, como o Hub remove e reassocia identificadores e quais regras de acesso, armazenamento e retenção se aplicam.",
-    "Before processing an exam, confirm which data may leave the network, how Hub removes and restores identifiers, and the applicable access, storage and retention rules.",
-    "Antes de procesar el estudio, confirme qué datos pueden salir de la red, cómo Hub retira y reasocia identificadores y qué reglas de acceso, almacenamiento y conservación se aplican.",
+    "Os identificadores do paciente permanecem na rede do hospital. Antes da implantação, confirme com a equipe de TI quais imagens podem ser processadas e as regras de acesso, armazenamento e retenção.",
+    "Patient identifiers stay on the hospital network. Before deployment, confirm with IT which images may be processed and which access, storage and retention rules apply.",
+    "Los identificadores del paciente permanecen en la red del hospital. Antes de la instalación, confirme con TI qué imágenes se pueden procesar y las reglas de acceso, almacenamiento y conservación.",
   );
   return (
     <>
@@ -60,46 +68,114 @@ export function Instituicoes({ idioma }: { idioma: Idioma }) {
           "ARARAT en hospitales y clínicas.",
         )}
         texto={t(
-          "O Hub e o Viewer rodam na instituição. Os modelos de IA processam as imagens na nuvem. Veja o que avaliar com radiologia e TI.",
-          "Hub and Viewer run at your institution. AI models process images in the cloud. Explore the requirements with radiology and IT.",
-          "Hub y Viewer se ejecutan en la institución. Los modelos de IA procesan las imágenes en la nube. Revise los requisitos con radiología y TI.",
+          "A identificação do paciente fica na rede do hospital. O Hub envia as imagens desidentificadas ao Model na nuvem. Na volta, o Hub vincula o resultado ao paciente para revisão no Viewer.",
+          "Patient identifiers stay on the hospital network. Hub sends de-identified images to Model in the cloud. When the results return, Hub links them to the patient for review in Viewer.",
+          "La identificación del paciente permanece en la red del hospital. Hub envía las imágenes desidentificadas a Model en la nube. Al recibir el resultado, Hub lo vincula al paciente para su revisión en Viewer.",
         )}
         cena={
-          <div className="networkArt">
-            <svg viewBox="0 0 500 320" aria-hidden="true">
-              {Array.from({ length: 23 }, (_, i) => (
+          <div
+            className="networkArt"
+            role="img"
+            aria-label={t(
+              "Hub, desidentificação local, Model na nuvem, reidentificação pelo Hub na rede do hospital e revisão no Viewer.",
+              "Hub, local de-identification, Model in the cloud, re-identification by Hub on the hospital network and review in Viewer.",
+              "Hub, desidentificación local, Model en la nube, reidentificación por Hub en la red del hospital y revisión en Viewer.",
+            )}
+          >
+            <svg viewBox="0 0 600 405" aria-hidden="true">
+              {Array.from({ length: 23 }, (_, i) => {
+                const d = i - 11;
+                return (
+                  <path
+                    key={i}
+                    fill="none"
+                    opacity={0.19 + i * 0.026}
+                    d={`M 52 ${333 + d * 1.5} C 96 ${333 + d} ${103 + d} 268 ${130 + d} 220 S 210 ${86 + d * 2.2} 300 ${86 + d * 2.2} S ${443 - d} 172 ${470 - d} 220 S 504 ${333 + d} 548 ${333 + d * 1.5}`}
+                  />
+                );
+              })}
+              <path
+                className="flowTrace"
+                pathLength="100"
+                fill="none"
+                stroke="white"
+                strokeWidth="3"
+                d="M52 333 C96 333 103 268 130 220 S210 86 300 86 S443 172 470 220 S504 333 548 333"
+              />
+              <g fill="#101010" strokeWidth="1.6">
+                <circle cx="130" cy="220" r="23" />
+                <circle cx="470" cy="220" r="23" />
+              </g>
+              <g
+                fill="none"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M123 218v-4a7 7 0 0 1 14 0v4m-16 0h18v13h-18z M130 223v3" />
+                <path d="M473 215a5 5 0 1 1-10 0 5 5 0 0 1 10 0 M457 230c0-10 13-12 17-7m-1 4 4 4 8-10" />
                 <path
-                  key={i}
-                  opacity={0.15 + i * 0.028}
-                  d={`M 56 ${238 + i * 2} C 115 ${236 - i * 1.4} 119 ${52 + i * 3.2} 250 ${52 + i * 3.2} S 385 ${236 - i * 1.4} 444 ${238 + i * 2}`}
+                  d="M103.9 301.9L101.2 286.4 87.5 294.4 M200.7 138.3L204.5 123.0 188.8 124.9 M388.8 129.0L404.5 130.9 400.8 115.6 M490.3 289.2L503.9 297.3 506.6 281.7"
+                  stroke="#fff"
                 />
-              ))}
+              </g>
+              <g fill="white" stroke="none" textAnchor="middle">
+                <text x="98" y="112" fontSize="25">
+                  {t(
+                    "Desidentificação",
+                    "De-identification",
+                    "Desidentificación",
+                  )}
+                </text>
+                <text x="502" y="112" fontSize="25">
+                  {t(
+                    "Reidentificação",
+                    "Re-identification",
+                    "Reidentificación",
+                  )}
+                </text>
+                <text x="300" y="31" fontSize="28">
+                  Model
+                </text>
+                <text x="300" y="146" fontSize="23" fill="#cdcdca">
+                  {t("Nuvem", "Cloud", "Nube")}
+                </text>
+                <text x="300" y="341" fontSize="24" fill="#cdcdca">
+                  {t(
+                    "Rede do hospital",
+                    "Hospital network",
+                    "Red del hospital",
+                  )}
+                </text>
+                <text x="52" y="395" fontSize="28">
+                  Hub
+                </text>
+                <text x="548" y="395" fontSize="28">
+                  Viewer
+                </text>
+              </g>
+              <path
+                d="M98 130 V155 L130 189 M502 130 V155 L470 189 M90 333H193 M407 333H510"
+                fill="none"
+                stroke="#878785"
+                strokeWidth="1.3"
+              />
               {[
-                [56, 239],
-                [250, 52],
-                [444, 239],
+                [52, 333],
+                [300, 86],
+                [548, 333],
               ].map(([x, y], i) => (
                 <g key={x}>
-                  <circle r="18" cx={x} cy={y} fill="#101010" />
+                  <circle r="22" cx={x} cy={y} fill="#101010" />
                   <text
                     x={x}
-                    y={y + 5}
+                    y={y + 7}
                     fill="white"
                     stroke="none"
                     textAnchor="middle"
-                    fontSize="14"
+                    fontSize="20"
                   >
                     0{i + 1}
-                  </text>
-                  <text
-                    x={x}
-                    y={i === 1 ? 19 : 314}
-                    fill="white"
-                    stroke="none"
-                    textAnchor="middle"
-                    fontSize="19"
-                  >
-                    {steps[i][1]}
                   </text>
                 </g>
               ))}

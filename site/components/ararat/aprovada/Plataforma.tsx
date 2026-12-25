@@ -33,9 +33,9 @@ export function Plataforma({ idioma }: { idioma: Idioma }) {
       t("Preparar", "Prepare", "Preparar"),
       t("Hub e Model", "Hub and Model", "Hub y Model"),
       t(
-        "Na série T2, o Model propõe os contornos da próstata e das zonas. O Hub sinaliza quando o exame está pronto para revisão.",
-        "Model outlines the prostate and its zones on T2. Hub signals when the exam is ready for review.",
-        "Model propone los contornos de la próstata y sus zonas en T2. Hub indica cuándo el estudio está listo para revisión.",
+        "O Hub retira os identificadores antes de enviar as imagens ao Model. A IA sugere contornos no T2. De volta à rede do hospital, o Hub associa o resultado ao paciente.",
+        "Hub removes patient identifiers before sending images to Model. AI suggests contours on T2. Back on the hospital network, Hub links the results to the patient.",
+        "Hub retira los identificadores antes de enviar las imágenes a Model. La IA propone contornos en T2. En la red del hospital, Hub vincula el resultado al paciente.",
       ),
       "mascaras",
     ],
@@ -417,9 +417,9 @@ export function Plataforma({ idioma }: { idioma: Idioma }) {
               </h2>
               <p>
                 {t(
-                  "O Hub e o Viewer rodam localmente. A forma de receber os exames é definida com cada instituição.",
-                  "Hub and Viewer run locally. Each institution defines how it receives exams.",
-                  "Hub y Viewer se ejecutan localmente. La recepción de exámenes se define con cada institución.",
+                  "O Hub e o Viewer rodam na instituição. Apenas as imagens desidentificadas seguem para o Model na nuvem. O Hub mantém o vínculo com o paciente na rede do hospital.",
+                  "Hub and Viewer run locally. Only de-identified images go to Model in the cloud. Hub keeps the link to the patient on the hospital network.",
+                  "Hub y Viewer se ejecutan en la institución. Solo las imágenes desidentificadas se envían a Model en la nube. Hub conserva el vínculo con el paciente en la red del hospital.",
                 )}
               </p>
             </div>
