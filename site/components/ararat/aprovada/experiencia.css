@@ -54,30 +54,10 @@
 header nav a.current {
   color: white;
 }
-.studySignal {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 18px;
-  margin-top: clamp(20px, 3.4vh, 44px);
-  border-top: 1px solid var(--line);
-  padding-top: 20px;
-  color: var(--dim);
-  font-size: 16px;
-  max-width: 460px;
-}
-.studySignal strong {
-  display: block;
-  color: var(--text);
-  font-weight: 550;
-  margin-bottom: 3px;
-}
-.studySignal svg,
 .caseGrid svg,
 .studyRowHome svg {
   flex: none;
 }
-.studySignal:hover,
 .studyRowHome:hover small {
   color: white;
 }
@@ -101,6 +81,7 @@ header nav a.current {
   border-bottom: 1px solid var(--line);
 }
 .modelChoices button {
+  position: relative;
   width: 25%;
   padding: 16px 0;
   text-align: left;
@@ -118,7 +99,73 @@ header nav a.current {
 }
 .modelChoices button:is([aria-pressed="true"], :hover) {
   color: white;
-  border-color: currentColor;
+}
+.modelChoices button[aria-pressed="true"] {
+  border-color: #ffffff38;
+}
+.modelChoices button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 2px;
+  background: currentColor;
+  transform-origin: left;
+  transform: scaleX(var(--elapsed, 0));
+}
+.modelPlayback {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.modelImage {
+  position: relative;
+}
+#modelGrade {
+  position: absolute;
+  bottom: 4%;
+  right: 2%;
+  padding: 8px 13px;
+  border-radius: 8px;
+  background: #101010ec;
+  border: 1px solid #ffffff42;
+  color: #fff;
+}
+#modelGrade strong {
+  font-size: clamp(16px, 1.45vw, 24px);
+  font-weight: 550;
+}
+#modelGrade span {
+  display: block;
+  color: #cececa;
+  font-size: 13px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #modelGrade:not([hidden]) {
+    animation: showGrade 0.48s ease-out;
+  }
+}
+@keyframes showGrade {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+}
+@media (max-width: 440px) {
+  .modelPlayback {
+    gap: 5px;
+  }
+  .axialTop #originalAI {
+    padding: 8px;
+    font-size: 14px;
+  }
+  #modelGrade {
+    padding: 4px 8px;
+    right: 0;
+    bottom: 0;
+  }
+  #modelGrade span {
+    font-size: 12px;
+  }
 }
 .modelLayout {
   display: grid;
@@ -146,14 +193,14 @@ header nav a.current {
 .axialFrame figcaption span:last-child {
   white-space: nowrap;
 }
-.axialTop button {
+#originalAI {
   border: 1px solid #555;
   padding: 8px 15px;
   border-radius: 24px;
   font-size: 15px;
 }
-.axialTop button:hover,
-.axialTop button[aria-pressed="true"] {
+#originalAI:hover,
+#originalAI[aria-pressed="true"] {
   background: #eee;
   color: #111;
 }
@@ -162,6 +209,25 @@ header nav a.current {
   display: block;
   margin: 10px auto;
   aspect-ratio: 20/17;
+}
+/* Reserva a altura do texto mais longo sem deslocar o restante da página. */
+.modelDetail {
+  display: grid;
+}
+.modelDetail > div {
+  grid-area: 1/1;
+}
+.modelDetail > div[hidden] {
+  display: block;
+  visibility: hidden;
+  pointer-events: none;
+}
+.modelChoices button,
+.sliceActions button {
+  scroll-margin-block: 100px 40px;
+}
+.axialFrame figcaption {
+  min-height: 2.6em;
 }
 .modelStage {
   display: inline-block;
@@ -433,10 +499,6 @@ header nav a.current {
   .homePaths > div + div {
     padding-top: 32px;
     border-top: 1px solid #1113;
-  }
-  .studySignal {
-    font-size: 15px;
-    padding-top: 14px;
   }
   .axialFrame {
     padding: 9px 12px 12px;

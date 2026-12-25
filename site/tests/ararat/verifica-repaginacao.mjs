@@ -169,10 +169,12 @@ for (const route of ["/", "/pt", "/es"]) {
     "/pt": "/pt/pesquisa",
     "/es": "/es/investigacion",
   }[route];
-  const note = html.slice(html.indexOf('class="studySignal"'), html.indexOf('class="artifact"'));
-  assert(note.includes('href="' + researchPath + '#estudo-isup"'));
-  assert(!html.includes('einstein.png'));
-  assert(html.includes('href="' + researchPath + '#segmentacao"'));
+  const note = html.match(/<a class="researchNote"[^>]*>[\s\S]*?<\/a>/)?.[0];
+  assert(note && html.indexOf(note) < html.indexOf('class="artifact"'), route);
+  assert(note.includes('href="' + researchPath + '#segmentacao"'));
+  assert(note.includes('src="/ararat/pesquisa/einstein.png"'));
+  assert.match(note, /(?:Cinco dos sete autores|Five of the seven authors|Cinco de los siete autores)[^<]*Hospital Israelita Albert Einstein/);
+  assert(html.includes('href="' + researchPath + '#estudo-isup"'));
   assert.equal((html.match(/data-model="/g) || []).length, 4);
   const strip = html.slice(
     html.indexOf('id="slice"'),

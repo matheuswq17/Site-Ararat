@@ -7,7 +7,7 @@ export function Modelos({ idioma }: { idioma: Idioma }) {
     t("Glândula", "Gland", "Glándula"),
     t("Zonas", "Zones", "Zonas"),
     t("Lesões", "Lesions", "Lesiones"),
-    t("Classificação", "Grading", "Clasificación"),
+    t("Classificação", "Classification", "Clasificación"),
   ];
   const notes = [
     t("Contorno da glândula", "Gland outline", "Contorno glandular"),
@@ -22,9 +22,9 @@ export function Modelos({ idioma }: { idioma: Idioma }) {
       "Área sospechosa simulada",
     ),
     t(
-      "PI-RADS 4 · Exemplo fictício",
-      "PI-RADS 4 · Fictional example",
-      "PI-RADS 4 · Ejemplo ficticio",
+      "Categoria sugerida para a lesão",
+      "Suggested lesion category",
+      "Categoría sugerida para la lesión",
     ),
   ];
   return (
@@ -61,21 +61,45 @@ export function Modelos({ idioma }: { idioma: Idioma }) {
           <figure className="axialFrame">
             <div className="axialTop">
               <span>T2 · {t("Exemplo A", "Example A", "Ejemplo A")}</span>
-              <button type="button" id="originalAI" aria-pressed="false">
-                {t("Ver original", "View original", "Ver original")}
-              </button>
+              <div className="modelPlayback">
+                <button type="button" id="originalAI" aria-pressed="false">
+                  {t("Ver original", "View original", "Ver original")}
+                </button>
+                <button
+                  id="pauseModel"
+                  type="button"
+                  className="round pause"
+                  aria-label={t(
+                    "Pausar modelos de IA",
+                    "Pause AI models",
+                    "Pausar modelos de IA",
+                  )}
+                />
+              </div>
             </div>
-            <canvas
-              role="img"
-              aria-label={t(
-                "Corte T2 com contornos simulados",
-                "T2 slice with simulated contours",
-                "Corte T2 con contornos simulados",
-              )}
-              id="modelCanvas"
-              width="1000"
-              height="850"
-            />
+            <div className="modelImage">
+              <canvas
+                role="img"
+                aria-label={t(
+                  "Corte T2 com contornos simulados",
+                  "T2 slice with simulated contours",
+                  "Corte T2 con contornos simulados",
+                )}
+                id="modelCanvas"
+                width="1000"
+                height="850"
+              />
+              <div id="modelGrade" hidden>
+                <strong>PI-RADS 4</strong>
+                <span>
+                  {t(
+                    "Exemplo fictício",
+                    "Fictional example",
+                    "Ejemplo ficticio",
+                  )}
+                </span>
+              </div>
+            </div>
             <figcaption>
               {notes.map((s, i) => (
                 <span hidden={i !== 0} key={s} data-legend={i}>
@@ -88,22 +112,14 @@ export function Modelos({ idioma }: { idioma: Idioma }) {
               <span>08 / 13</span>
             </figcaption>
           </figure>
-          <div className="modelDetail" aria-live="polite">
+          <div className="modelDetail">
             {db.prostata.componentes.map((m, i) => (
               <div id={"info-" + i} key={m.id} hidden={i !== 0}>
                 <div className="modelStage">
                   {db.estagio[m.estagio as keyof typeof db.estagio]}
                 </div>
                 <h3>{m.nome}</h3>
-                <p>
-                  {i === 3
-                    ? t(
-                        "A equipe estuda como sugerir uma categoria PI-RADS para cada lesão. A classificação exibida aqui é apenas ilustrativa.",
-                        "The team is studying how to suggest a PI-RADS category for each lesion. The score shown here is illustrative.",
-                        "El equipo investiga cómo sugerir una categoría PI-RADS para cada lesión. El ejemplo es ilustrativo.",
-                      )
-                    : m.tarefa}
-                </p>
+                <p>{m.tarefa}</p>
                 <div className="reviewRole">
                   <strong>
                     {t("O radiologista", "The radiologist", "El radiólogo")}

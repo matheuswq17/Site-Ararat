@@ -110,7 +110,7 @@ export const en = {
       [
         "model",
         "ARARAT Model",
-        "AI models, each with one task. For prostate MRI: segmentation of the gland and zones, localization of suspicious lesions, and lesion-level classification in development.",
+        "AI models, each with one task. For prostate MRI: segmentation of the gland and zones, localization of suspicious lesions, and lesion-level classification.",
         "prostate",
       ],
       [
@@ -144,7 +144,7 @@ export const en = {
       glandula: "Outlines the prostate and gives its volume.",
       zonas: "Separates the transition and peripheral zones.",
       lesoes: "Locates and outlines suspicious areas for review.",
-      pirads: "Lesion-level classification in development.",
+      pirads: "The model suggests a PI-RADS category for each lesion.",
     },
     nao_mostrado: "Not shown here",
     conceito: "Concept only",
@@ -217,7 +217,7 @@ export const en = {
       glandula: "Shown in this case",
       zonas: "Shown in this case",
       lesoes: "Developed · seen in the workflow video; no published results",
-      pirads: "Concept · in development",
+      pirads: "Developed",
     },
     validacao: "External validation is under way on the prostate MRI front. Its scope by component and its protocol have not been published yet.",
     decisao: "The clinical decision and the report stay with the radiologist.",
@@ -246,7 +246,7 @@ export const en = {
       glandula: "Shown: generated in the Hub, reviewed in the Viewer",
       zonas: "Shown: generated in the Hub, reviewed in the Viewer",
       lesoes: "Seen in the workflow video; no published results",
-      pirads: "No output yet: in development",
+      pirads: "Illustrative example in the Viewer",
     },
     frente: [
       [
@@ -313,12 +313,12 @@ export const en = {
         aba: "Lesion-level classification",
         img: null,
         nome: "Lesion-level classification",
-        texto: "Lesion-level classification in development, as a reviewable finding. Its method and outputs will be published when confirmed.",
-        vazio: "No classification is shown: the component has no published output yet. PI-RADS is a radiological category; it is not the ISUP grade from pathology, nor a detection score.",
+        texto: "The model suggests a PI-RADS category for each lesion.",
+        vazio: "The PI-RADS category shown is illustrative. The radiologist assigns the final category.",
         entrada: "Lesion and MRI series",
         saida: "Lesion-level classification, reviewable",
-        estagio: "novo",
-        aqui: "Concept only",
+        estagio: "desenvolvido",
+        aqui: "Illustrative example in the Viewer",
       },
     ],
     pagina_titulo: "Prostate MRI, component by component.",
@@ -389,9 +389,9 @@ export const en = {
       {
         id: "pirads",
         nome: "Lesion-level classification",
-        tarefa: "Lesion-level classification in development, as a reviewable finding. Integration and availability will be reported once confirmed.",
+        tarefa: "The model suggests a PI-RADS category for each lesion.",
         papel: "Assigns the final category.",
-        estagio: "novo",
+        estagio: "desenvolvido",
         mostrado: false,
       },
     ],
@@ -410,7 +410,7 @@ export const en = {
       glandula: "Real output shown on this page (public case).",
       zonas: "Real output shown on this page (public case).",
       lesoes: "Lesion review appears in the workflow video (1:00), on a public case. The component's results have not been published yet; this page shows no lesion masks.",
-      pirads: "In development; its method and outputs will be published when confirmed.",
+      pirads: "Component developed. External validation results by component have not yet been published.",
     },
     pesquisa: {
       rotulo: "Research in progress",
@@ -779,9 +779,9 @@ export const en = {
     {
       id: "pirads",
       tarefa: "Lesion-level classification",
-      estagio: "novo",
+      estagio: "desenvolvido",
       pergunta: "Does it classify each lesion?",
-      hoje: "In development; no results published.",
+      hoje: "Component developed. External validation results by component have not yet been published.",
       nao: null,
     },
     {
@@ -1084,7 +1084,7 @@ export const en = {
     ],
     prostate: [
       "Prostate MRI AI: segmentation and lesions | ARARAT",
-      "Prostate segmentation, lesion localization and lesion-level classification in development for prostate MRI; external validation in progress.",
+      "Prostate segmentation, lesion localization and lesion-level classification for prostate MRI; external validation in progress.",
     ],
     thyroid: [
       "Thyroid ultrasound | ARARAT",

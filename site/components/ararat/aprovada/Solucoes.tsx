@@ -22,9 +22,9 @@ export function Solucoes({ idioma }: Props) {
         "Validación externa en curso",
       ),
       t(
-        "Quatro componentes para delimitar estruturas, localizar lesões e estudar a classificação PI-RADS.",
-        "Four components to outline structures, locate lesions and study PI-RADS classification.",
-        "Cuatro componentes para delimitar estructuras, localizar lesiones y estudiar la clasificación PI-RADS.",
+        "Quatro componentes para delimitar estruturas, localizar lesões e classificar cada lesão.",
+        "Four components to outline structures, locate lesions and classify each lesion.",
+        "Cuatro componentes para delimitar estructuras, localizar lesiones y clasificar cada lesión.",
       ),
       t("Ver componentes", "View components", "Ver componentes"),
     ],
@@ -303,9 +303,9 @@ export function Prostata({ idioma }: Props) {
         pagina="prostate"
         titulo={nomes.prostate + "."}
         texto={t(
-          "A ARARAT desenvolve quatro componentes para a revisão de imagens da próstata. A validação externa dessa frente está em curso.",
-          "ARARAT is developing four components for prostate image review. External validation of this work is underway.",
-          "ARARAT desarrolla cuatro componentes para revisar imágenes de próstata. La validación externa de esta área está en curso.",
+          "A ARARAT desenvolveu quatro componentes para segmentar a próstata e suas zonas, localizar lesões e classificar cada uma. A validação externa dessa frente está em curso.",
+          "ARARAT has developed four components to segment the prostate and its zones, locate lesions and classify each one. External validation of this work is underway.",
+          "ARARAT ha desarrollado cuatro componentes para segmentar la próstata y sus zonas, localizar lesiones y clasificar cada una. La validación externa de esta área está en curso.",
         )}
         arte={t(
           "Plano de corte · Lesão simulada",

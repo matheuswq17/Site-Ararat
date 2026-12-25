@@ -112,7 +112,7 @@ export const pt: Conteudo = {
       [
         "model",
         "ARARAT Model",
-        "Modelos de IA, cada um com uma tarefa. Na RM de próstata: segmentação da glândula e das zonas, localização de lesões suspeitas e classificação por lesão em desenvolvimento.",
+        "Modelos de IA, cada um com uma tarefa. Na RM de próstata: segmentação da glândula e das zonas, localização de lesões suspeitas e classificação por lesão.",
         "prostate",
       ],
       [
@@ -146,7 +146,7 @@ export const pt: Conteudo = {
       glandula: "Delimita a próstata e fornece seu volume.",
       zonas: "Separa as zonas de transição e periférica.",
       lesoes: "Localiza e delimita áreas suspeitas para revisão.",
-      pirads: "Classificação por lesão em desenvolvimento.",
+      pirads: "O modelo sugere uma categoria PI-RADS para cada lesão.",
     },
     nao_mostrado: "Não mostrado aqui",
     conceito: "Só o conceito",
@@ -222,7 +222,7 @@ export const pt: Conteudo = {
       glandula: "Mostrado neste caso",
       zonas: "Mostrado neste caso",
       lesoes: "Desenvolvido · aparece no vídeo do fluxo; sem resultados publicados",
-      pirads: "Conceito · em desenvolvimento",
+      pirads: "Desenvolvido",
     },
     validacao: "Há validação externa em curso na frente de RM de próstata. O escopo por componente e o protocolo ainda não estão publicados.",
     decisao: "A decisão clínica e o relatório continuam com o radiologista.",
@@ -251,7 +251,7 @@ export const pt: Conteudo = {
       glandula: "Mostrado: gerado no Hub, revisado no Viewer",
       zonas: "Mostrado: gerado no Hub, revisado no Viewer",
       lesoes: "Aparece no vídeo do fluxo; sem resultados publicados",
-      pirads: "Ainda sem saída: em desenvolvimento",
+      pirads: "Exemplo ilustrativo no Viewer",
     },
     frente: [
       [
@@ -318,12 +318,12 @@ export const pt: Conteudo = {
         aba: "Classificação por lesão",
         img: null,
         nome: "Classificação por lesão",
-        texto: "Classificação por lesão em desenvolvimento, como achado revisável. Método e saídas serão publicados quando confirmados.",
-        vazio: "Nenhuma classificação é mostrada: o componente ainda não tem saída publicada. PI-RADS é uma categoria radiológica; não é o grau ISUP da patologia nem um score de detecção.",
+        texto: "O modelo sugere uma categoria PI-RADS para cada lesão.",
+        vazio: "A categoria PI-RADS exibida é ilustrativa. O radiologista define a categoria final.",
         entrada: "Lesão e séries de RM",
         saida: "Classificação por lesão, revisável",
-        estagio: "novo",
-        aqui: "Somente o conceito",
+        estagio: "desenvolvido",
+        aqui: "Exemplo ilustrativo no Viewer",
       },
     ],
     pagina_titulo: "RM de próstata, componente por componente.",
@@ -394,9 +394,9 @@ export const pt: Conteudo = {
       {
         id: "pirads",
         nome: "Classificação por lesão",
-        tarefa: "Classificação por lesão em desenvolvimento, como achado revisável. Integração e disponibilidade serão informadas após confirmação.",
+        tarefa: "O modelo sugere uma categoria PI-RADS para cada lesão.",
         papel: "Define a categoria final.",
-        estagio: "novo",
+        estagio: "desenvolvido",
         mostrado: false,
       },
     ],
@@ -415,7 +415,7 @@ export const pt: Conteudo = {
       glandula: "Saída real mostrada nesta página (caso público).",
       zonas: "Saída real mostrada nesta página (caso público).",
       lesoes: "A revisão de lesões aparece no vídeo do fluxo (1:00), num caso público. Os resultados do componente ainda não foram publicados; esta página não mostra máscaras de lesão.",
-      pirads: "Em desenvolvimento; método e saídas serão publicados quando confirmados.",
+      pirads: "Componente desenvolvido. Os resultados da validação externa por componente ainda não foram publicados.",
     },
     pesquisa: {
       rotulo: "Pesquisa em andamento",
@@ -791,9 +791,9 @@ export const pt: Conteudo = {
     {
       id: "pirads",
       tarefa: "Classificação por lesão",
-      estagio: "novo",
+      estagio: "desenvolvido",
       pergunta: "Classifica cada lesão?",
-      hoje: "Em desenvolvimento; sem resultados publicados.",
+      hoje: "Componente desenvolvido. Os resultados da validação externa por componente ainda não foram publicados.",
       nao: null,
     },
     {
@@ -1086,7 +1086,7 @@ export const pt: Conteudo = {
     ],
     prostate: [
       "IA para RM de próstata: segmentação e lesões | ARARAT",
-      "Segmentação prostática, localização de lesões e classificação por lesão em desenvolvimento na RM de próstata; validação externa em andamento.",
+      "Segmentação prostática, localização de lesões e classificação por lesão na RM de próstata; validação externa em andamento.",
     ],
     thyroid: [
       "Ultrassom de tireoide | ARARAT",

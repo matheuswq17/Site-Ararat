@@ -42,13 +42,25 @@ export function Home({ idioma }: { idioma: Idioma }) {
                 {t("Explorar um corte", "Explore a slice", "Explorar un corte")}
               </Link>
             </div>
-            <a className="studySignal" href={url("evidence", "estudo-isup")}>
+            <a className="researchNote" href={url("evidence", "segmentacao")}>
+              <img
+                src="/ararat/pesquisa/einstein.png"
+                width="88"
+                height="88"
+                alt=""
+              />
               <span>
-                <strong>Clinical Radiology · 2026</strong>
+                <strong>
+                  {t(
+                    "Estudo de segmentação",
+                    "Segmentation study",
+                    "Estudio de segmentación",
+                  )}
+                </strong>
                 {t(
-                  "Estudo publicado sobre classificação ISUP em 112 lesões já localizadas.",
-                  "Published study on ISUP grading in 112 previously located lesions.",
-                  "Estudio publicado sobre clasificación ISUP en 112 lesiones ya localizadas.",
+                  "Cinco dos sete autores têm vínculo com o Hospital Israelita Albert Einstein.",
+                  "Five of the seven authors are affiliated with Hospital Israelita Albert Einstein.",
+                  "Cinco de los siete autores están vinculados al Hospital Israelita Albert Einstein.",
                 )}
               </span>
               <Icon id="away" />
@@ -242,16 +254,16 @@ export function Home({ idioma }: { idioma: Idioma }) {
                   role="group"
                   aria-label={t("Camada", "Layer", "Capa")}
                 >
-                  <button type="button" id="sliceOriginal" aria-pressed="false">
+                  <button type="button" id="sliceOriginal" aria-pressed="true">
                     Original
                   </button>
-                  <button type="button" id="mask" aria-pressed="true">
+                  <button type="button" id="mask" aria-pressed="false">
                     {t("Contornos", "Contours", "Contornos")}
                   </button>
+                  <button type="button" id="sliceTarget" aria-pressed="false">
+                    {t("Lesão", "Lesion", "Lesión")}
+                  </button>
                 </div>
-                <button type="button" id="sliceTarget">
-                  {t("Ver lesão", "View lesion", "Ver lesión")}
-                </button>
               </div>
             </div>
           </div>
@@ -287,8 +299,8 @@ export function Home({ idioma }: { idioma: Idioma }) {
             <span>
               {t(
                 "Exemplo A · Lesão e PI-RADS fictícios",
-                "Viewer simulation · Fictional lesion and score",
-                "Simulación de Viewer · Lesión y clasificación ficticias",
+                "Example A · Fictional lesion and score",
+                "Ejemplo A · Lesión y clasificación ficticias",
               )}
             </span>
             {hasVideo && (

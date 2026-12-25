@@ -25,6 +25,7 @@ const labelsCanvas = {
     "Illustrative segmentation",
     "Segmentación ilustrativa",
   ],
+  "modelos de IA": ["AI models", "modelos de IA"],
   Contornos: ["Contours", "Contornos"],
   Contorno: ["Outline", "Contorno"],
   Corte: ["Slice", "Corte"],
@@ -689,7 +690,7 @@ export function montar(raiz, route, lang) {
       4 + 3 * cue(t, 0.1, 2.18) + 2 * cue(t, 4.25, 5.85) - 5 * cue(t, 6.64, 8),
     );
   }
-  function drawViewer(c, t, layer, custom = null) {
+  function drawViewer(c, t, layer, custom = null, lesion = 0) {
     const home = page === "inicio";
     const n =
       custom ??
@@ -752,8 +753,9 @@ export function montar(raiz, route, lang) {
         n,
         cue(layer, 0, 0.52),
         cue(layer, 0.23, 0.79),
-        cue(layer, 0.68, 1),
+        lesion,
         1.48,
+        lesion,
       );
     } else {
       tissue(c, n);
@@ -778,7 +780,7 @@ export function montar(raiz, route, lang) {
       c.save();
       c.globalAlpha = cue(layer, 0.15, 0.9);
       line(c, 828, 418, 1050, 418, "#393939");
-      if (contours[n].mark) {
+      if (lesion > 0 && contours[n].mark) {
         pt(c, 834, 458, 5, amber);
         text(c, "Lesão 01", 851, 465, 21, "#fff");
         text(c, "PI-RADS 4", 828, 505, 28, "white", 500);
@@ -802,22 +804,24 @@ export function montar(raiz, route, lang) {
   const sliceLabel = (index) => pad(index + 1) + " / " + profiles.length;
   const strip = $("#slice");
   const frames = $$("#slice button");
-  let manual = null,
-    maskManual = null,
-    current = -1;
-
-  // Mantenho o oitavo corte em tela enquanto os contornos aparecem.
-  function deskIndex(t) {
-    if (t < 3.5) return Math.round(2 * t);
-    if (t < 6.5) return 7;
-    if (t < 9) return 7 + Math.round(2 * (t - 6.5));
-    return Math.round(4 * (12 - t));
-  }
+  const deskModes = [$("#sliceOriginal"), $("#mask"), $("#sliceTarget")];
+  const layerTime = 3, scanTime = 5.2;
+  let current = -1, selectedSlice = 7, currentMode = -1;
+  let lastMask = -1, lastLesion = -1;
   function renderDesk(t) {
-    const index = manual ?? deskIndex(t);
-    const k = maskManual === null
-      ? cue(t, 4, 4.7) - cue(t, 8.1, 8.6)
-      : Number(maskManual);
+    // Compara as três camadas no mesmo corte antes de percorrer a série.
+    const scan = t - 3 * layerTime;
+    const mode = scan < 0 ? Math.floor(t / layerTime) : 0;
+    if (scan >= 0 || mode === 2) selectedSlice = 7;
+    const index = scan < 0 ? selectedSlice :
+      (7 + Math.round(scan * frames.length / scanTime)) % frames.length;
+    const elapsed = t % layerTime;
+    const mask = mode === 0 ? 0 : mode === 2 ? 1 : cue(elapsed, 0, 0.55);
+    const lesion = mode === 2 ? cue(elapsed, 0, 0.48) : 0;
+    if (current === index && currentMode === mode && lastMask === mask && lastLesion === lesion) return;
+    lastMask = mask;
+    lastLesion = lesion;
+    const selectionChanged = current !== index || currentMode !== mode;
     if (current !== index) {
       current = index;
       strip.style.setProperty("--selected", index);
@@ -827,12 +831,12 @@ export function montar(raiz, route, lang) {
       });
       $("#number").textContent = sliceLabel(index);
     }
-    drawViewer(ctx("#desk"), t, k, index);
-    const active = k > 0.5;
-    if ($("#mask").getAttribute("aria-pressed") !== String(active)) {
-      $("#mask").setAttribute("aria-pressed", active);
-      $("#sliceOriginal").setAttribute("aria-pressed", !active);
+    if (selectionChanged) $("#desk").setAttribute("aria-label", tr("Corte") + " " + sliceLabel(index) + " · " + deskModes[mode].textContent);
+    if (currentMode !== mode) {
+      currentMode = mode;
+      deskModes.forEach((button, i) => button.setAttribute("aria-pressed", i === mode));
     }
+    drawViewer(ctx("#desk"), t, mask, index, lesion);
   }
   function queue(c, t) {
     text(c, "ARARAT   /   Hub", 70, 92, 24, "#bdbdbd");
@@ -1016,14 +1020,7 @@ export function montar(raiz, route, lang) {
   }
   function selectChapter(player, i) {
     const start = chapterStarts[i];
-    if (player.paused) {
-      player.pause(start + [1.6, 4, 8.5, 4][i]);
-    } else {
-      player.t = start;
-      player.last = performance.now();
-      player.render(start);
-      wake();
-    }
+    player.seek(start + (player.paused ? [1.6, 4, 8.5, 4][i] : 0));
   }
 
   function slideIn(elements, direction) {
@@ -1100,6 +1097,8 @@ export function montar(raiz, route, lang) {
     const o = {
       el,
       b,
+      // Os controles e a imagem podem ocupar telas distintas em um celular.
+      region: el.closest(".workstation, .artifact, .atlas") ?? el,
       length: seconds,
       t: rm.matches ? stillTime : initial,
       render,
@@ -1115,18 +1114,18 @@ export function montar(raiz, route, lang) {
         );
         this.b.title = this.b.getAttribute("aria-label");
       },
+      seek(time) {
+        this.t = time;
+        this.last = performance.now();
+        this.render(time);
+        if (!this.paused) wake();
+      },
       pause(time = this.t) {
         this.paused = true;
-        this.t = time;
         this.sync();
-        this.render(time);
+        this.seek(time);
       },
       resume() {
-        if (b.id === "stopReport" && this.t >= this.length - 0.001) this.t = 0;
-        if (el.id === "desk") {
-          manual = null;
-          maskManual = null;
-        }
         this.paused = false;
         this.last = performance.now();
         this.sync();
@@ -1143,30 +1142,11 @@ export function montar(raiz, route, lang) {
     lastTick = 0,
     lastScroll = -Infinity,
     deferCanvas = false;
-  function best() {
-    let winner,
-      score = 0;
-    for (const o of tracks) {
-      if (!o.visible || o.mini) continue;
-      let r = o.el.getBoundingClientRect(),
-        v = Math.min(innerHeight, r.bottom) - Math.max(0, r.top);
-      let s =
-        v / Math.min(innerHeight, r.height) -
-        (0.2 * Math.abs((r.top + r.bottom) / 2 - innerHeight / 2)) /
-          innerHeight;
-      if (s > score) {
-        score = s;
-        winner = o;
-      }
-    }
-    return winner;
-  }
   function tick(now) {
     animation = null;
     if (document.hidden || dialog.open) return;
-    // As miniaturas visíveis compartilham o relógio, mesmo com outra seção em foco.
-    const main = best();
-    const playing = tracks.filter(o => !o.paused && (o === main || (o.mini && o.visible)));
+    // Uma animação visível não bloqueia as outras ao dividir a tela com elas.
+    const playing = tracks.filter(o => o.visible && !o.paused);
     if (!playing.length) return;
     // Se o desenho já estiver perdendo quadros, priorizo a rolagem até
     // a página parar. O relógio da demonstração continua do mesmo ponto.
@@ -1179,13 +1159,13 @@ export function montar(raiz, route, lang) {
       return;
     }
     for (const o of playing) {
+      if (o.el.id === "modelCanvas" && document.activeElement?.closest(".modelDetail")) {
+        o.last = now;
+        continue;
+      }
       if (now - o.last <= (o.mini ? 48 : o.el.id === "sliceCanvas" ? 0 : 32)) continue;
       let dt = (now - o.last) * 0.001;
       const nextTime = o.t + (dt > 0.9 ? 0 : Math.min(0.25, dt));
-      if (nextTime >= o.length && o.b.id === "stopReport") {
-        o.pause(o.length - 0.001);
-        continue;
-      }
       o.t = nextTime % o.length;
       o.last = now;
       o.render(o.t);
@@ -1292,8 +1272,8 @@ export function montar(raiz, route, lang) {
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((e) => {
-        let o = tracks.find((o) => o.el === e.target);
-        o.visible = e.isIntersecting;
+        let o = tracks.find((o) => o.region === e.target);
+        o.visible = e.isIntersecting && e.intersectionRatio >= 0.1;
         if (o.visible) {
           o.last = performance.now();
           o.render(o.t);
@@ -1677,7 +1657,7 @@ export function montar(raiz, route, lang) {
   }
   function register(selector, id, len, first, draw, label, staticPos) {
     const o = track(selector, id, len, first, draw, label, staticPos);
-    observer.observe(o.el);
+    observer.observe(o.region);
     return o;
   }
   function extras() {
@@ -1835,11 +1815,8 @@ export function montar(raiz, route, lang) {
         0,
       );
       function select(next, layer = mode) {
-        if (!player.paused) {
-          player.paused = true;
-          player.sync();
-        }
-        // Ao retomar, parto do mesmo corte, no sentido do último movimento.
+        player.last = performance.now();
+        // Avança a partir do corte escolhido e preserva a pausa explícita.
         if (next !== position) {
           const angle = Math.asin((next - 6) / 6);
           phase = (next > position ? angle : pi - angle) - rad(player.t);
@@ -1902,7 +1879,10 @@ export function montar(raiz, route, lang) {
     const layerButtons = $$("[data-model]");
     const original = $("#originalAI");
     const ai = ctx("#modelCanvas");
-    let activeLayer = 0, raw = false, drawing = 0;
+    const stageTime = 5.5;
+    const legends = $$("[data-legend]");
+    const panels = layerButtons.map((_, i) => $("#info-" + i));
+    let activeLayer = -1, raw = false, progress = 0, comparing = false;
     function paintModel(progress = 1) {
       ai.setTransform(2.5, 0, 0, 2.5, 500, 425);
       ai.clearRect(-200, -170, 400, 340);
@@ -1911,32 +1891,43 @@ export function montar(raiz, route, lang) {
         activeLayer === 1 ? progress : activeLayer > 1 ? 1 : 0,
         activeLayer === 2 ? progress : activeLayer === 3 ? 1 : 0, 1, 1);
     }
-    function setModel(i, showOriginal = false) {
-      activeLayer = i;
-      raw = showOriginal;
-      layerButtons.forEach((button, index) => {
-        button.setAttribute("aria-pressed", String(index === i));
-        $("#info-" + index).hidden = index !== i;
-      });
-      $$("[data-legend]").forEach(label => label.hidden = label.dataset.legend !== (raw ? "original" : String(i)));
-      original.setAttribute("aria-pressed", String(raw));
-      original.textContent = raw ?
-        ({pt:"Ver marcações", en:"Show overlays", es:"Ver marcas"})[lang] :
-        ({pt:"Ver original", en:"View original", es:"Ver original"})[lang];
-      cancelAnimationFrame(drawing);
-      if (rm.matches || raw) return paintModel();
-      const start = performance.now();
-      function advance(now) {
-        const t = clamp((now-start)/540);
-        paintModel(ease(t));
-        if(t < 1) drawing = requestAnimationFrame(advance);
+    function renderModel(t) {
+      const i = Math.floor(t / stageTime);
+      const elapsed = t % stageTime;
+      if (i !== activeLayer || elapsed >= 2.4) comparing = false;
+      const changed = i !== activeLayer || raw !== comparing;
+      if (changed) {
+        activeLayer = i;
+        raw = comparing;
+        layerButtons.forEach((button, index) => {
+          button.setAttribute("aria-pressed", String(index === i));
+          panels[index].hidden = index !== i;
+        });
+        legends.forEach(label => label.hidden = label.dataset.legend !== (raw ? "original" : String(i)));
+        original.setAttribute("aria-pressed", String(raw));
+        original.textContent = raw ?
+          ({pt:"Ver marcações", en:"Show overlays", es:"Ver marcas"})[lang] :
+          ({pt:"Ver original", en:"View original", es:"Ver original"})[lang];
+        $("#modelGrade").hidden = raw || i !== 3;
+        ai.canvas.setAttribute("aria-label", legends.find(label => !label.hidden).textContent);
       }
-      drawing = requestAnimationFrame(advance);
+      layerButtons[i].style.setProperty("--elapsed", elapsed / stageTime);
+      const next = raw || rm.matches ? 1 : clamp(elapsed / 0.6);
+      if (changed || progress !== next) {
+        progress = next;
+        paintModel(ease(progress));
+      }
     }
-    layerButtons.forEach((button,i) => ouvir(button, "click", () => setModel(i)));
-    ouvir(original,"click",()=>setModel(activeLayer,!raw));
-    fim.signal.addEventListener("abort", () => cancelAnimationFrame(drawing), {once:true});
-    paintModel();
+    const modelPlayer = track("#modelCanvas", "#pauseModel", stageTime * layerButtons.length,
+      0, renderModel, "modelos de IA", 0.7);
+    layerButtons.forEach((button,i) => ouvir(button, "click", () => {
+      comparing = false;
+      modelPlayer.seek(i * stageTime + (modelPlayer.paused ? 0.7 : 0));
+    }));
+    ouvir(original,"click", () => {
+      comparing = !raw;
+      modelPlayer.seek(activeLayer * stageTime + (comparing ? 0 : 0.7));
+    });
     hero.setTransform(2, 0, 0, 2, 0, 0);
     // Mantenho o esquema até carregar todos os cortes para evitar quadros em branco.
     Promise.all(
@@ -1949,7 +1940,7 @@ export function montar(raiz, route, lang) {
       .then((images) => {
         if (fim.signal.aborted) return;
         tissueFrames.push(...images);
-        paintModel();
+        lastMask = progress = -1;
         sliceBank.length = 0;
         for (const track of tracks) track.render(track.t);
       })
@@ -1969,11 +1960,11 @@ export function montar(raiz, route, lang) {
       deskPlayer = track(
         "#desk",
         "#pauseDesk",
-        12,
-        3.6,
+        layerTime * 3 + scanTime,
+        0,
         renderDesk,
         "demonstração",
-        5,
+        7,
       ),
       mountPlayer = track(
         "#mountain",
@@ -1984,15 +1975,17 @@ export function montar(raiz, route, lang) {
         "montanha",
         0,
       );
-    tracks.forEach((o) => observer.observe(o.el));
-    segments.forEach(
-      (b, i) =>
-        (b.onclick = () => heroPlayer.pause([0.1, 6.73, 9.36, 13.17][i])),
-    );
-    function selectSlice(index, contours = $("#mask").getAttribute("aria-pressed") === "true") {
-      manual = (index + frames.length) % frames.length;
-      maskManual = contours;
-      deskPlayer.pause(manual / 2 + (manual > 7 ? 3 : 0));
+    tracks.forEach((o) => observer.observe(o.region));
+    segments.forEach((button, i) => {
+      button.onclick = () => heroPlayer.seek(
+        heroPlayer.paused ? [0.1, 6.73, 9.36, 13.17][i] : times[i]
+      );
+    });
+    function selectSlice(index, mode = currentMode) {
+      selectedSlice = (index + frames.length) % frames.length;
+      // Ao navegar para outro corte, sai do destaque da lesão sem voltar ao 8.
+      if (mode === 2 && selectedSlice !== 7) mode = 1;
+      deskPlayer.seek(mode * layerTime + (mode ? 0.6 : 0));
     }
     frames.forEach((button, i) => {
       button.onclick = () => selectSlice(i);
@@ -2007,15 +2000,12 @@ export function montar(raiz, route, lang) {
         selectSlice(next);
         frames[current].focus({ preventScroll: true });
       };
-      ouvir(button, "focus", () => {
-        if (!deskPlayer.paused && button.matches(":focus-visible")) selectSlice(i);
-      });
     });
     $("#sliceNext").onclick = () => selectSlice(current + 1);
     $("#slicePrev").onclick = () => selectSlice(current - 1);
-    $("#sliceTarget").onclick = () => selectSlice(7, true);
-    $("#sliceOriginal").onclick = () => selectSlice(current, false);
-    $("#mask").onclick = () => selectSlice(current, true);
+    deskModes.forEach((button, mode) => {
+      button.onclick = () => selectSlice(mode === 2 ? 7 : current, mode);
+    });
     ouvir(window, "resize", () => landscape(mountPlayer.t));
   } else {
     extras();
@@ -2048,7 +2038,7 @@ export function montar(raiz, route, lang) {
     }
     const report = register(".reportPaper", "#stopReport", seconds * reportButtons.length, 0, showPage, "laudo", 0);
     reportButtons.forEach((button, index) => {
-      ouvir(button, "click", () => report.pause(index * seconds));
+      ouvir(button, "click", () => report.seek(index * seconds));
       ouvir(button, "keydown", (event) => {
         if (!["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"].includes(event.key)) return;
         event.preventDefault();
