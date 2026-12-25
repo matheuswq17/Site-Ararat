@@ -1,3 +1,4 @@
+import { initPlayer } from "./player.mjs";
 import { capas, graficos } from "./pesquisa.mjs";
 import { axial, scan, drawScanLesion } from "./prostata.mjs";
 const labelsCanvas = {
@@ -1305,29 +1306,7 @@ export function montar(raiz, route, lang) {
   ouvir(dialog, "close", wake);
 
   const reportButtons = $$(".reportNav button");
-  if (film) {
-    const video = film.querySelector("video");
-    const chapters = Array.from(film.querySelectorAll("[data-time]")).map(button => {
-      const [m, s] = button.dataset.time.split(":").map(Number);
-      return { button, start: m * 60 + s };
-    });
-    if (matchMedia(video.querySelector("source").media).matches)
-      video.poster = video.dataset.portrait;
-    for (const { button, start } of chapters) {
-      ouvir(button, "click", () => {
-        video.currentTime = start;
-        video.play().catch(() => video.focus({ preventScroll: true }));
-      });
-    }
-    const highlight = () => {
-      chapters.forEach(({ button, start }, i) => {
-        const active = video.currentTime >= start && video.currentTime < (chapters[i + 1]?.start ?? Infinity);
-        if (active) button.setAttribute("aria-current", "true");
-        else button.removeAttribute("aria-current");
-      });
-    };
-    ouvir(video, "timeupdate", highlight);
-  }
+  if (film?.classList.contains("ar-film")) initPlayer(film, lang, fim.signal);
   if (location.hash === "#contato" || location.hash === "#contact")
     $(".nav .contact").click();
   const showItems = new IntersectionObserver(

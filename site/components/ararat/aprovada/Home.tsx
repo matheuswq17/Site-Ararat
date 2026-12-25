@@ -1,11 +1,11 @@
 import { Capas } from "./Capas";
 import { Laudo } from "./Laudo";
 import type { Idioma } from "@/lib/ararat/conteudo";
-import { videoDisponivel } from "@/lib/ararat/midia";
+import { VIDEO_PLATAFORMA, plataformaDisponivel } from "@/lib/ararat/midia";
 import { dados, Pessoas, Icon, Pausa, LinkAcao as Link } from "./base";
 export function Home({ idioma }: { idioma: Idioma }) {
   const { t, url, db } = dados(idioma);
-  const hasVideo = videoDisponivel();
+  const hasVideo = plataformaDisponivel();
   const etapas = [
     [
       "Hub",
@@ -87,7 +87,7 @@ export function Home({ idioma }: { idioma: Idioma }) {
                     "See the software in action",
                     "Ver el software en uso",
                   )}
-                  <span>{db.plataforma.video.duracao}</span>
+                  <span>{VIDEO_PLATAFORMA.duracao} s</span>
                 </a>
               )}
               <Link
@@ -363,9 +363,9 @@ export function Home({ idioma }: { idioma: Idioma }) {
             {hasVideo && (
               <a className="textlink" href={url("platform", "video")}>
                 {t(
-                  "Ver gravação do software",
-                  "Watch the software recording",
-                  "Ver grabación del software",
+                  "Ver demonstração do software",
+                  "Watch the software demo",
+                  "Ver demostración del software",
                 )}{" "}
                 <svg>
                   <use href="#away" />

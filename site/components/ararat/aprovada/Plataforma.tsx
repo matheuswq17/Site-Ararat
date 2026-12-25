@@ -1,10 +1,7 @@
 import { Laudo } from "./Laudo";
 import type { Idioma } from "@/lib/ararat/conteudo";
-import {
-  srcVideo,
-  videoDisponivel,
-  VIDEO_DEMO as video,
-} from "@/lib/ararat/midia";
+import { VIDEO_PLATAFORMA, plataformaDisponivel } from "@/lib/ararat/midia";
+import "./player.css";
 import {
   Abertura,
   Guia,
@@ -20,7 +17,7 @@ export function Plataforma({ idioma }: { idioma: Idioma }) {
   const { db, t, url } = dados(idioma),
     p = db.plataforma,
     v = p.video;
-  const hasVideo = videoDisponivel();
+
   const etapas = [
     [
       t("Receber", "Receive", "Recibir"),
@@ -63,13 +60,58 @@ export function Plataforma({ idioma }: { idioma: Idioma }) {
       "documentar",
     ],
   ];
-  const capitulos = [
-    ["0:03", t("Fila do Hub", "Hub queue", "Cola de Hub")],
-    ["0:18", t("Preparo", "Processing", "Preparación")],
-    ["0:39", t("Séries e 3D", "Series and 3D", "Series y 3D")],
-    ["1:00", t("Lesões", "Lesions", "Lesiones")],
-    ["1:21", t("Relatório", "Report", "Informe")],
-  ];
+  const hasVideo = plataformaDisponivel();
+  const { base, duracao } = VIDEO_PLATAFORMA;
+  const chapters = [
+    [
+      0,
+      t("Segmentação por IA", "AI segmentation", "Segmentación por IA"),
+      t(
+        "A IA delimita as zonas da próstata e destaca um achado de 12 mm.",
+        "AI outlines the prostate zones and highlights a 12 mm finding.",
+        "La IA delimita las zonas de la próstata y destaca un hallazgo de 12 mm.",
+      ),
+    ],
+    [
+      4,
+      t("Fila do Hub", "Hub queue", "Cola del Hub"),
+      t(
+        "O radiologista abre o caso no Hub.",
+        "The radiologist opens the case in Hub.",
+        "El radiólogo abre el caso en Hub.",
+      ),
+    ],
+    [
+      8,
+      t("Séries e modelo 3D", "Series and 3D model", "Series y modelo 3D"),
+      t(
+        "O Viewer sincroniza T2 e ADC e mostra os dois focos no modelo 3D ilustrativo.",
+        "Viewer synchronizes T2 and ADC and shows both findings on an illustrative 3D model.",
+        "Viewer sincroniza T2 y ADC y muestra los dos focos en un modelo 3D ilustrativo.",
+      ),
+    ],
+    [
+      17,
+      t("Revisão clínica", "Clinical review", "Revisión clínica"),
+      t(
+        "O radiologista revisa e confirma os achados de 12 mm e 11 mm.",
+        "The radiologist reviews and confirms the 12 mm and 11 mm findings.",
+        "El radiólogo revisa y confirma los hallazgos de 12 mm y 11 mm.",
+      ),
+    ],
+    [
+      23.43,
+      t("Laudo automático", "Automated report", "Informe automático"),
+      t(
+        "O radiologista recebe o PDF gerado com os achados que confirmou.",
+        "The radiologist receives the PDF generated from the confirmed findings.",
+        "El radiólogo recibe el PDF generado con los hallazgos confirmados.",
+      ),
+    ],
+  ] as const;
+  const clock = (time: number) =>
+    "0:" + String(Math.floor(time)).padStart(2, "0");
+  const label = t("Capítulos", "Chapters", "Capítulos");
   const local = t(
     "Instalação local",
     "Local installation",
@@ -100,7 +142,7 @@ export function Plataforma({ idioma }: { idioma: Idioma }) {
       >
         {hasVideo && (
           <Link destino="#video" tipo="btn">
-            {t("Ver o vídeo", "Watch video", "Ver el vídeo")} · {v.duracao}
+            {t("Ver o vídeo", "Watch video", "Ver el vídeo")} · {duracao} s
           </Link>
         )}
         <Link destino="#fluxo" tipo={hasVideo ? "textlink" : "btn"}>
@@ -117,57 +159,90 @@ export function Plataforma({ idioma }: { idioma: Idioma }) {
       />
       {hasVideo && (
         <section
-          className="wrap recording"
+          data-duration={duracao}
           id="video"
+          className="wrap ar-film"
           aria-labelledby="filmTitle"
         >
-          <div className="filmHead">
+          <div className="ar-title">
             <h2 id="filmTitle">{v.titulo}</h2>
             <span>
-              {v.rotulo} · {v.duracao}
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="3" />
+                <path d="m10 9 5 3-5 3Z" />
+              </svg>
+              {t("Demonstração", "Demo", "Demostración")} <b>·</b> {duracao} s
             </span>
           </div>
-          <div className="film">
-            <video
-              controls
-              playsInline
-              preload="none"
-              aria-label={v.rotulo_video}
-              poster={srcVideo(video.quadroViewer + "1600.webp")}
-              data-portrait={srcVideo(video.vertical.capa)}
-            >
-              <source
-                media={"(max-width: " + video.verticalAte + "px)"}
-                src={srcVideo(video.vertical.arquivo)}
-                type="video/mp4"
-              />
-              <source
-                src={srcVideo(video.horizontal.arquivo)}
-                type="video/mp4"
-              />
-              {v.falha}
-            </video>
+          <div className="ar-grid">
             <div
-              className="chaptersVideo"
+              className="ar-player"
+              tabIndex={0}
               role="group"
-              aria-label={v.resumo_titulo}
+              aria-label={v.rotulo_video}
             >
-              {capitulos.map(([time, label]) => (
-                <button key={time} data-time={time}>
-                  <span>{time}</span> {label}
+              <video
+                controls
+                muted
+                playsInline
+                preload="metadata"
+                src={base + "ararat.mp4"}
+                poster={base + "capa.jpg"}
+                aria-label={v.rotulo_video}
+                width="1280"
+                height="720"
+                lang="pt-BR"
+              >
+                {v.falha}
+              </video>
+            </div>
+            <aside className="ar-chapters" aria-label={label}>
+              <div className="ar-label">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5" />
+                </svg>
+                {label}
+              </div>
+              {chapters.map(([start, title], i) => (
+                <button
+                  type="button"
+                  key={start}
+                  data-time={start}
+                  className="ar-row"
+                >
+                  <span className="ar-thumb">
+                    <img alt="" src={base + "c" + i + ".jpg"} />
+                    <i />
+                  </span>
+                  <span className="ar-name">{title}</span>
+                  <span className="ar-stamp">{clock(start)}</span>
                 </button>
               ))}
-            </div>
-            <p>{v.nota}</p>
-            <details className="filmLink">
-              <summary>{v.resumo_titulo}</summary>
-              <p>{v.lead}</p>
-              <p>{v.limite}</p>
-              {v.resumo.map(([tempo, x]) => (
-                <p key={tempo}>
-                  <b>{tempo}</b> {x}
-                </p>
-              ))}
+            </aside>
+          </div>
+          <div className="ar-foot">
+            <span>
+              {t(
+                "Dados ilustrativos · Sistema em validação",
+                "Illustrative data · System under validation",
+                "Datos ilustrativos · Sistema en validación",
+              )}
+            </span>
+            <details>
+              <summary>
+                {t("Resumo do vídeo", "Video summary", "Resumen del vídeo")}
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="m5 9 7 7 7-7" />
+                </svg>
+              </summary>
+              <div>
+                {chapters.map(([start, , desc]) => (
+                  <p key={start}>
+                    <b>{clock(start)}</b>
+                    <span>{desc}</span>
+                  </p>
+                ))}
+              </div>
             </details>
           </div>
         </section>

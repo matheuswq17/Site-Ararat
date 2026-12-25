@@ -1,0 +1,390 @@
+const icons = {
+  play: '<path fill="currentColor" d="M6 4.8a1 1 0 0 1 1.5-.87l12 7.2a1 1 0 0 1 0 1.74l-12 7.2A1 1 0 0 1 6 19.2Z"/>',
+  pause: '<path stroke-width="4" stroke-linecap="butt" d="M7.5 4v16m9-16v16"/>',
+  replay: '<path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/>',
+  back: '<path d="M4 4v5h5M4 9a9 9 0 1 1 1 9M15 9.5h-4l-.3 3.2q5.7-1.7 4.2 2.7-.9 2-4.1 1"/>',
+  mute: '<path d="M3 9h4l5-4v14l-5-4H3ZM16 10l5 5m0-5-5 5"/>',
+  sound:
+    '<path d="M3 9h4l5-4v14l-5-4H3ZM15.5 8.5a5 5 0 0 1 0 7M18.4 5.5a9 9 0 0 1 0 13"/>',
+  pip: '<path d="M20.5 8V6a2 2 0 0 0-2-2h-15a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H8M5 8l4 4M5 12h4V8"/><rect x="12" y="11" width="10" height="8" rx="1"/>',
+  full: '<path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/>',
+  exit: '<path d="M10 4v6H4m16 0h-6V4m0 16v-6h6M4 14h6v6"/>',
+  check: '<path d="m4 12 5 5 11-11"/>',
+};
+const svg = (k) =>
+  '<svg aria-hidden="true" viewBox="0 0 24 24">' + icons[k] + "</svg>";
+const fmt = (n) =>
+  Math.floor(n / 60) + ":" + String(Math.floor(n % 60)).padStart(2, "0");
+export function initPlayer(root, locale = "pt", signal) {
+  const $ = (sel) => root.querySelector(sel),
+    video = $("video"),
+    box = $(".ar-player");
+  const t = (pt, en, es) => (locale === "en" ? en : locale === "es" ? es : pt);
+  const rows = [...root.querySelectorAll(".ar-row")];
+  const starts = rows.map((el) => Number(el.dataset.time));
+  const duration = Number(root.dataset.duration);
+  const on = (target, type, fn) =>
+    target.addEventListener(type, fn, { signal });
+  const label = (el, value) => {
+    el.setAttribute("aria-label", value);
+    el.title = value;
+  };
+  const ctrl = (key, icon) =>
+    '<button type="button" class="ar-' +
+    key +
+    '">' +
+    (icon ? svg(icon) : "") +
+    "</button>";
+  const volume = t("Volume", "Volume", "Volumen"),
+    seek = t("Posição no vídeo", "Seek", "Posición del vídeo");
+  const speed = t("Velocidade", "Playback speed", "Velocidad");
+  const rates = [0.5, 0.75, 1, 1.25, 1.5, 2];
+  const rateText = (v) =>
+    String(v).replace(".", locale === "en" ? "." : ",") + "×";
+  const insert = (el, html) => el.insertAdjacentHTML("beforeend", html);
+  insert(
+    box,
+    `<div class="ar-overlay">${ctrl("center", "play")}<span class="ar-error" role="status" hidden></span></div>
+ <div class="ar-bar">
+ <div class="ar-scrub"><input type="range" min="0" max="${duration}" step=".01" value="0" aria-label="${seek}"><span class="ar-ticks">${starts
+   .slice(1)
+   .map((s) => '<i style="left:' + (s / duration) * 100 + '%"></i>')
+   .join("")}</span><output hidden></output></div>
+ <div class="ar-line">${ctrl("toggle", "play")}${ctrl("rewind", "back")}
+ <div class="ar-audio">${ctrl("sound", "mute")}<input aria-label="${volume}" type="range" min="0" max="1" step=".01" value="0"></div>
+ <span class="ar-time"><span>0:00</span><i>/</i>${fmt(duration)}</span>
+ <span class="ar-space"></span>
+ <div class="ar-rates"><button class="ar-speed" type="button" aria-haspopup="true" aria-expanded="false">1×</button>
+ <div class="ar-popup" role="group" aria-label="${speed}" hidden><strong>${speed}</strong>${rates.map((v) => '<button type="button" data-rate="' + v + '">' + rateText(v) + svg("check") + "</button>").join("")}</div></div>
+ ${ctrl("pip", "pip")}${ctrl("full", "full")}</div></div>`,
+  );
+  const play = $(".ar-toggle"),
+    center = $(".ar-center"),
+    sound = $(".ar-sound"),
+    vol = $(".ar-audio input"),
+    scrub = $(".ar-scrub input"),
+    clock = $(".ar-time span"),
+    tip = $("output"),
+    pip = $(".ar-pip"),
+    full = $(".ar-full"),
+    popup = $(".ar-popup"),
+    rate = $(".ar-speed"),
+    error = $(".ar-error");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let visible = false,
+    auto = true,
+    lastVolume = 1,
+    last = -1,
+    raf,
+    manualSeek = false,
+    blocked = false;
+  const muted = () => video.muted || video.volume === 0;
+  const isFull = () =>
+    document.fullscreenElement === box ||
+    document.webkitFullscreenElement === box ||
+    box.classList.contains("ar-expanded");
+  const progress = () => {
+    const pos = video.currentTime || 0;
+    if (!manualSeek) scrub.value = pos;
+    scrub.style.setProperty("--v", (scrub.value / duration) * 100 + "%");
+    clock.textContent = fmt(pos);
+    scrub.setAttribute("aria-valuetext", fmt(pos));
+    const i = starts.reduce((i, s, j) => (s <= pos ? j : i), 0);
+    if (last !== i) {
+      rows.forEach((el, j) =>
+        j === i
+          ? el.setAttribute("aria-current", "true")
+          : el.removeAttribute("aria-current"),
+      );
+      last = i;
+    }
+  };
+  function running() {
+    progress();
+    if (!video.paused && !signal.aborted) raf = requestAnimationFrame(running);
+  }
+  function state() {
+    const stop = video.paused || video.ended;
+    const action = video.ended
+      ? t("Rever", "Replay", "Volver a ver")
+      : stop
+        ? t("Reproduzir", "Play", "Reproducir")
+        : t("Pausar", "Pause", "Pausar");
+    const icon = svg(video.ended ? "replay" : stop ? "play" : "pause");
+    for (const b of [play, center]) {
+      label(b, action);
+      b.innerHTML = icon;
+    }
+    center.hidden = !stop || !!video.error;
+    root.classList.toggle("ar-running", !stop);
+    cancelAnimationFrame(raf);
+    running();
+  }
+  function audioState() {
+    const l = muted()
+      ? t("Ativar som", "Unmute", "Activar sonido")
+      : t("Silenciar", "Mute", "Silenciar");
+    label(sound, l);
+    sound.innerHTML =
+      svg(muted() ? "mute" : "sound") +
+      (muted() ? "<span>" + l + "</span>" : "");
+    vol.value = muted() ? 0 : video.volume;
+    vol.style.setProperty("--v", vol.value * 100 + "%");
+    vol.setAttribute("aria-valuetext", Math.round(vol.value * 100) + "%");
+    root.classList.toggle("ar-muted", muted());
+  }
+  const attempt = () =>
+    video.play().catch((e) => {
+      if (e.name !== "AbortError") {
+        blocked = true;
+        state();
+      }
+    });
+  const toggle = () => {
+    auto = false;
+    if (video.paused || video.ended) attempt();
+    else video.pause();
+  };
+  const jump = (n) => {
+    video.currentTime = Math.min(32, Math.max(0, n));
+    progress();
+  };
+  function mute() {
+    const was = muted();
+    if (was && !video.volume) video.volume = lastVolume;
+    video.muted = !was;
+    if (was && video.paused && (auto || blocked)) {
+      auto = false;
+      attempt();
+    }
+    audioState();
+  }
+  const panel = (open) => {
+    popup.hidden = !open;
+    rate.setAttribute("aria-expanded", String(open));
+  };
+  function speedState() {
+    rate.textContent = rateText(video.playbackRate);
+    label(rate, speed + " " + rate.textContent);
+    for (const b of popup.querySelectorAll("button"))
+      b.setAttribute(
+        "aria-pressed",
+        String(+b.dataset.rate === video.playbackRate),
+      );
+  }
+  function resize() {
+    label(
+      full,
+      isFull()
+        ? t(
+            "Sair da tela cheia",
+            "Exit full screen",
+            "Salir de pantalla completa",
+          )
+        : t("Tela cheia", "Full screen", "Pantalla completa"),
+    );
+    full.innerHTML = svg(isFull() ? "exit" : "full");
+  }
+  async function fullscreen() {
+    panel(false);
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (document.webkitFullscreenElement)
+        document.webkitExitFullscreen();
+      else if (box.requestFullscreen && document.fullscreenEnabled)
+        await box.requestFullscreen();
+      else if (box.webkitRequestFullscreen) box.webkitRequestFullscreen();
+      else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+      else box.classList.toggle("ar-expanded");
+    } catch {
+      box.classList.toggle("ar-expanded");
+    }
+    resize();
+  }
+  label(
+    $(".ar-rewind"),
+    t("Voltar 5 segundos", "Back 5 seconds", "Retroceder 5 segundos"),
+  );
+  on($(".ar-rewind"), "click", () => jump(video.currentTime - 5));
+  on(vol, "input", () => {
+    video.volume = Number(vol.value);
+    if (video.volume) lastVolume = video.volume;
+    video.muted = !video.volume;
+    audioState();
+  });
+  on(sound, "click", mute);
+  for (const el of [play, center, video]) on(el, "click", toggle);
+  for (const ev of ["pause", "play", "playing", "ended", "loadedmetadata"])
+    on(video, ev, state);
+  on(video, "timeupdate", progress);
+  on(video, "volumechange", audioState);
+  on(video, "ratechange", speedState);
+  on(rate, "click", () => {
+    panel(popup.hidden);
+    if (!popup.hidden)
+      popup.querySelector("[aria-pressed=true]").focus({ preventScroll: true });
+  });
+  on(popup, "click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    video.playbackRate = +b.dataset.rate;
+    panel(false);
+    rate.focus({ preventScroll: true });
+  });
+  for (const ev of ["click", "focusin"])
+    on(document, ev, (e) => {
+      if (!$(".ar-rates").contains(e.target)) panel(false);
+    });
+  on(scrub, "input", () => jump(Number(scrub.value)));
+  on(scrub, "pointerdown", () => {
+    manualSeek = true;
+  });
+  for (const ev of ["pointerup", "pointercancel", "blur"])
+    on(scrub, ev, () => {
+      manualSeek = false;
+    });
+  on(scrub, "pointermove", (e) => {
+    if (e.pointerType === "touch") return;
+    let r = scrub.getBoundingClientRect(),
+      ratio = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    tip.textContent = fmt(ratio * duration);
+    tip.style.left = ratio * 100 + "%";
+    tip.hidden = false;
+  });
+  on(scrub, "pointerleave", () => (tip.hidden = true));
+  on(full, "click", fullscreen);
+  for (const ev of ["fullscreenchange", "webkitfullscreenchange"])
+    on(document, ev, resize);
+  pip.hidden = !(
+    document.pictureInPictureEnabled && video.requestPictureInPicture
+  );
+  label(
+    pip,
+    t("Miniatura flutuante", "Picture in picture", "Imagen en imagen"),
+  );
+  on(pip, "click", async () => {
+    try {
+      if (document.pictureInPictureElement)
+        await document.exitPictureInPicture();
+      else await video.requestPictureInPicture();
+    } catch {
+      pip.hidden = true;
+    }
+  });
+  rows.forEach((row, i) =>
+    on(row, "click", () => {
+      auto = false;
+      jump(starts[i]);
+      attempt();
+      if (box.getBoundingClientRect().top < 0)
+        box.scrollIntoView({
+          block: "center",
+          behavior: reduced.matches ? "instant" : "smooth",
+        });
+    }),
+  );
+  on(box, "keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "Escape") {
+      if (!popup.hidden) {
+        panel(false);
+        rate.focus();
+      } else if (box.classList.contains("ar-expanded")) fullscreen();
+      return;
+    }
+    if (
+      e.target.matches("input") ||
+      (e.key === " " && e.target.matches("button"))
+    )
+      return;
+    const action = {
+      " ": toggle,
+      k: toggle,
+      m: mute,
+      f: fullscreen,
+      arrowleft: () => jump(video.currentTime - 5),
+      arrowright: () => jump(video.currentTime + 5),
+      home: () => jump(0),
+      end: () => jump(duration),
+    }[e.key.toLowerCase()];
+    if (action) {
+      e.preventDefault();
+      action();
+    }
+  });
+  function visibility() {
+    if (
+      document.pictureInPictureElement === video ||
+      isFull() ||
+      video.webkitDisplayingFullscreen
+    )
+      return;
+    if (document.hidden || !visible) {
+      if (!video.paused) {
+        auto = muted();
+        video.pause();
+      }
+      return;
+    }
+    if (
+      auto &&
+      !blocked &&
+      !reduced.matches &&
+      muted() &&
+      !video.ended &&
+      video.paused &&
+      !document.querySelector("dialog[open]")
+    )
+      attempt();
+  }
+  on(video, "ended", () => {
+    auto = false;
+  });
+  const showError = () => {
+    error.textContent = t(
+      "Não foi possível carregar o vídeo.",
+      "Video unavailable.",
+      "No se pudo cargar el vídeo.",
+    );
+    error.hidden = false;
+    center.hidden = true;
+  };
+  on(video, "error", showError);
+  on(document, "visibilitychange", visibility);
+  on(video, "leavepictureinpicture", visibility);
+  on(reduced, "change", () => {
+    if (reduced.matches && auto) video.pause();
+    else visibility();
+  });
+  // A navegação por #video pode entregar os estados anterior e atual no mesmo lote.
+  const observer = new IntersectionObserver(
+    (entries) => {
+      visible = entries[entries.length - 1].intersectionRatio >= 0.45;
+      visibility();
+    },
+    { threshold: [0, 0.45] },
+  );
+  video.muted = true;
+  video.defaultMuted = true;
+  audioState();
+  speedState();
+  state();
+  resize();
+  if (video.error) showError();
+  video.controls = false;
+  root.classList.add("ar-enhanced");
+  observer.observe(video);
+  signal.addEventListener(
+    "abort",
+    () => {
+      root.classList.remove("ar-enhanced", "ar-running", "ar-muted");
+      observer.disconnect();
+      cancelAnimationFrame(raf);
+      video.pause();
+      video.controls = true;
+      for (const el of root.querySelectorAll(".ar-bar,.ar-overlay"))
+        el.remove();
+    },
+    { once: true },
+  );
+}

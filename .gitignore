@@ -56,3 +56,6 @@
 # Fundo decorativo aprovado pelo proprietário em 23/10/2026; apenas derivados sem áudio.
 !/site/public/ararat/fundos/mineral-v1/fundo-desktop.mp4
 !/site/public/ararat/fundos/mineral-v1/fundo-movel.mp4
+
+# Somente o MP4 web da demonstração aprovada em 25/12/2026.
+!/site/public/ararat/video/v44/ararat.mp4

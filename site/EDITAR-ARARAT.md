@@ -187,7 +187,13 @@ App Next.js em `site/`. A experiência nova ocupa `/` (inglês, principal), `/pt
 - **Rodapé:** o crédito "Imagens: coleção PROSTATEx…" só aparece se alguma captura pode ser exibida na variante
   (`rodape.aviso`); sem capturas, `rodape.avisoSemImagens` (só a frase da revisão pelo radiologista).
 
-## Vídeo "Hub e Viewer em ação" (22/10/2026)
+## Player da Plataforma V4.4 (25/12/2026)
+
+A seção `#video` usa a demonstração ilustrativa horizontal de 32 s em português. O botão da Home e a página Plataforma compartilham `VIDEO_PLATAFORMA` em `lib/ararat/midia.ts`. A pasta `public/ararat/video/v44` contém apenas o MP4 web (SHA-256 `f7a66c3ec92722c938ea0dcd1cfb2f979d5a2d2ac195c63949e80806583ab61a`), a capa e as miniaturas dos cinco capítulos.
+
+Em `components/ararat/aprovada`, edite capítulos e resumo em `Plataforma.tsx`, controles em `player.mjs` e layout em `player.css`. O player inicia sem som quando 45% do vídeo fica visível, respeita movimento reduzido e pausa manual. Sem JavaScript, o vídeo usa os controles nativos. Com o servidor iniciado, execute `node tests/ararat/verifica-player-v44.mjs http://127.0.0.1:3302` ajustando a porta se necessário.
+
+## Vídeo anterior "Hub e Viewer em ação" (22/10/2026)
 
 - Seção `#video` da Plataforma (logo depois da apresentação), chamada discreta na Home (apresentação dos produtos) e
   atalho no submenu da Plataforma. Textos em `plataforma.video` nos três idiomas (o texto dentro do vídeo é em português).

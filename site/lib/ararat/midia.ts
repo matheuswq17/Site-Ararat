@@ -51,6 +51,14 @@ export const srcCaptura = (f: ArquivoCaptura) =>
  *  própria para texto (não a mesma página com cada imagem trocada pela descrição). */
 export const comCapturas = () => (Object.keys(CAPTURAS) as ArquivoCaptura[]).every(exibivel);
 
+/** Demonstração ilustrativa aprovada para a Plataforma. Manter a mídia histórica separada. */
+export const VIDEO_PLATAFORMA = {
+  base: "/ararat/video/v44/",
+  duracao: 32,
+  permissao: "publica" as Permissao,
+} as const;
+export const plataformaDisponivel = () => VIDEO_PLATAFORMA.permissao === "publica" || REVISAO_PRIVADA;
+
 /** Vídeo demonstrativo do Hub e do Viewer (03d2 v2, 22/10/2026): UM vídeo em dois enquadramentos da mesma sequência
  *  (horizontal no desktop, vertical em telas estreitas). Publicação desta demonstração aprovada pelo proprietário
  *  em 22/10/2026 após validação com a equipe. Só os derivados otimizados e suas capas são públicos; os originais e
