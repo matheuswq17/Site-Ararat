@@ -74,7 +74,7 @@ export function Instituicoes({ idioma }: { idioma: Idioma }) {
         )}
         cena={
           <div
-            className="networkArt"
+            className="networkArt lift"
             role="img"
             aria-label={t(
               "Hub, desidentificação local, Model na nuvem, reidentificação pelo Hub na rede do hospital e revisão no Viewer.",
@@ -94,14 +94,23 @@ export function Instituicoes({ idioma }: { idioma: Idioma }) {
                   />
                 );
               })}
-              <path
-                className="flowTrace"
-                pathLength="100"
+              <g
+                className="flowSignal"
                 fill="none"
                 stroke="white"
-                strokeWidth="3"
-                d="M52 333 C96 333 103 268 130 220 S210 86 300 86 S443 172 470 220 S504 333 548 333"
-              />
+                strokeLinecap="round"
+              >
+                <defs>
+                  <path
+                    id="examRoute"
+                    pathLength="100"
+                    d="M52 333 C96 333 103 268 130 220 S210 86 300 86 S443 172 470 220 S504 333 548 333"
+                  />
+                </defs>
+                <use href="#examRoute" strokeWidth="24" opacity="0.16" />
+                <use href="#examRoute" strokeWidth="16" opacity="0.32" />
+                <use href="#examRoute" strokeWidth="10" />
+              </g>
               <g fill="#101010" strokeWidth="1.6">
                 <circle cx="130" cy="220" r="23" />
                 <circle cx="470" cy="220" r="23" />
@@ -114,10 +123,6 @@ export function Instituicoes({ idioma }: { idioma: Idioma }) {
               >
                 <path d="M123 218v-4a7 7 0 0 1 14 0v4m-16 0h18v13h-18z M130 223v3" />
                 <path d="M473 215a5 5 0 1 1-10 0 5 5 0 0 1 10 0 M457 230c0-10 13-12 17-7m-1 4 4 4 8-10" />
-                <path
-                  d="M103.9 301.9L101.2 286.4 87.5 294.4 M200.7 138.3L204.5 123.0 188.8 124.9 M388.8 129.0L404.5 130.9 400.8 115.6 M490.3 289.2L503.9 297.3 506.6 281.7"
-                  stroke="#fff"
-                />
               </g>
               <g fill="white" stroke="none" textAnchor="middle">
                 <text x="98" y="112" fontSize="25">

@@ -392,18 +392,26 @@ header nav a.current {
   padding: 4% 0 4% 5%;
   margin: auto;
 }
-.networkArt .flowTrace {
+.networkArt .flowSignal {
   opacity: 0;
+  stroke-dasharray: 0.01 110;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .networkArt .flowTrace {
-    stroke-dasharray: 9 101;
-    animation: traceExam 3.8s .35s ease-in-out both;
+  .networkArt.seen .flowSignal {
+    animation: traceExam 4.6s 0.45s linear both;
   }
   @keyframes traceExam {
-    from { stroke-dashoffset: 9; opacity: 0; }
-    10%, 90% { opacity: 1; }
-    to { stroke-dashoffset: -100; opacity: 0; }
+    from {
+      stroke-dashoffset: 0;
+      opacity: 0;
+    }
+    6%, 94% {
+      opacity: 1;
+    }
+    to {
+      stroke-dashoffset: -100;
+      opacity: 0;
+    }
   }
 }
 @media (max-width: 850px) {
