@@ -59,6 +59,42 @@ export function Contato({
   const t = (pt: string, en: string, es: string) => ({ pt, en, es })[idioma];
   const c = contato[idioma],
     canvas = useRef<HTMLCanvasElement>(null);
+  const [assunto, setAssunto] = useState("");
+  const demo = assunto === "plataforma";
+  const tech = assunto === "implantacao";
+  const research = assunto === "pesquisa";
+  const heading =
+    demo || tech || research
+      ? c.assuntos[assunto as keyof typeof c.assuntos]
+      : c.titulo;
+  const intro = demo
+    ? t(
+        "Vamos mostrar um caso de RM de próstata, da sugestão da IA ao laudo. Deixe seu e-mail para combinarmos um horário.",
+        "See a prostate MRI case from AI suggestion to report. Leave your email to arrange a time.",
+        "Vea un caso de RM de próstata desde la sugerencia de la IA hasta el informe. Deje su correo para coordinar un horario.",
+      )
+    : tech
+      ? t(
+          "Conte como sua instituição recebe os exames e o que a equipe de TI precisa avaliar.",
+          "Tell us how your institution receives exams and what your IT team needs to evaluate.",
+          "Cuéntenos cómo recibe los estudios su institución y qué necesita evaluar su equipo de TI.",
+        )
+      : research
+        ? t(
+            "Que pergunta você gostaria de investigar com a nossa equipe?",
+            "What research question would you like to explore with our team?",
+            "¿Qué pregunta le gustaría investigar con nuestro equipo?",
+          )
+        : c.resposta;
+  const selectRef = useRef<HTMLSelectElement>(null);
+  useEffect(() => {
+    if (modal) return;
+    const initial = new URLSearchParams(location.search).get("assunto");
+    if (initial && Object.hasOwn(c.assuntos, initial) && selectRef.current) {
+      selectRef.current.value = initial;
+      setAssunto(initial);
+    }
+  }, [modal, c]);
   const [enviando, setEnviando] = useState(false);
   const [falhou, setFalhou] = useState(false);
   const [status, setStatus] = useState(""),
@@ -108,12 +144,19 @@ export function Contato({
         throw new Error("contato");
       }
       form.reset();
+      setAssunto("");
       setStatus(
-        t(
-          "Mensagem enviada. Vamos responder pelo e-mail que você informou.",
-          "Message sent. We’ll reply to the email address you provided.",
-          "Mensaje enviado. Le responderemos al correo que indicó.",
-        ),
+        demo
+          ? t(
+              "Recebemos seu pedido. Vamos combinar a demonstração por e-mail.",
+              "Request received. We’ll arrange the demo by email.",
+              "Solicitud recibida. Coordinaremos la demostración por correo.",
+            )
+          : t(
+              "Mensagem enviada. Vamos responder pelo e-mail que você informou.",
+              "Message sent. We’ll reply to the email address you provided.",
+              "Mensaje enviado. Le responderemos al correo que indicó.",
+            ),
       );
     } catch {
       setFalhou(true);
@@ -198,8 +241,8 @@ export function Contato({
         </div>
         <section>
           <div className="formBody">
-            <h2 className="formHeading">{c.titulo}</h2>
-            <p>{c.resposta}</p>
+            <h2 className="formHeading">{heading}</h2>
+            <p>{intro}</p>
             <form
               onSubmit={preparar}
               aria-busy={enviando}
@@ -223,6 +266,9 @@ export function Contato({
               <select
                 name="assunto"
                 id="why"
+                ref={selectRef}
+                onInput={(e) => setAssunto(e.currentTarget.value)}
+                onChange={(e) => setAssunto(e.currentTarget.value)}
                 disabled={enviando}
                 required
                 defaultValue=""
@@ -272,21 +318,50 @@ export function Contato({
                 maxLength={125}
               />
               <label htmlFor="msg">
-                {c.mensagem} {!envioDireto && <span> · {c.opcional}</span>}
+                {demo
+                  ? t(
+                      "O que deseja explorar?",
+                      "What would you like to explore?",
+                      "¿Qué desea explorar?",
+                    )
+                  : c.mensagem}{" "}
+                {(!envioDireto || demo) && <span> · {c.opcional}</span>}
               </label>
               <textarea
                 id="msg"
                 name="mensagem"
                 readOnly={enviando}
                 rows={3}
-                required={envioDireto}
+                required={envioDireto && !demo}
                 maxLength={800}
                 aria-describedby="notice"
               />
               <p id="notice">{c.aviso}</p>
+              <details className="contactInfo">
+                <summary>
+                  {t(
+                    "Como usamos seus dados",
+                    "How we use your data",
+                    "Cómo usamos sus datos",
+                  )}
+                </summary>
+                <p>
+                  {t(
+                    "A equipe usa os dados deste formulário para responder à solicitação por e-mail. Para dúvidas sobre seus dados, selecione Outro assunto.",
+                    "The team uses this information to reply by email. For questions about your data, select Other.",
+                    "El equipo usa los datos del formulario para responder por correo. Para consultas sobre sus datos, seleccione Otro asunto.",
+                  )}
+                </p>
+              </details>
               <button className="prepare" type="submit" disabled={enviando}>
                 {envioDireto
-                  ? t("Enviar mensagem", "Send message", "Enviar mensaje")
+                  ? demo
+                    ? t(
+                        "Solicitar demonstração",
+                        "Request a demo",
+                        "Solicitar demostración",
+                      )
+                    : t("Enviar mensagem", "Send message", "Enviar mensaje")
                   : t(
                       "Abrir no e-mail",
                       "Open in email app",

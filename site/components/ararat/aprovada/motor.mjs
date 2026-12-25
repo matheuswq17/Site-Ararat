@@ -1026,9 +1026,6 @@ export function montar(raiz, route, lang) {
     }
   }
 
-  let chapter = -1,
-    art = $$(".journeyTabs button"),
-    screen = ctx("#product");
   function slideIn(elements, direction) {
     if (rm.matches) return;
     for (const el of elements) {
@@ -1041,23 +1038,6 @@ export function montar(raiz, route, lang) {
         { duration: 540, easing: "cubic-bezier(.22,.7,.16,1)" },
       );
     }
-  }
-  function setChapter(i) {
-    const before = chapter;
-    chapter = i;
-    art.forEach((b, j) => {
-      b.setAttribute("aria-pressed", i === j);
-      $("#chapter" + j).hidden = i !== j;
-      b.style.setProperty("--p", 0);
-    });
-    if (before >= 0)
-      slideIn([screen.canvas, $("#chapter" + i)], i < before && before !== 2 ? -1 : 1);
-  }
-  function renderProduct(t) {
-    const { index, seconds, progress } = chapterAt(t);
-    if (index !== chapter) setChapter(index);
-    loop(screen, 980, 698, seconds, [queue, drawModel, drawReview][index]);
-    art[index].style.setProperty("--p", progress);
   }
   function landscape(t) {
     const c = ctx("#mountain"),
@@ -1105,42 +1085,6 @@ export function montar(raiz, route, lang) {
       c.fill();
     }
   }
-  const fieldCanvases = $$(".fieldRow canvas").map(canvas => canvas.getContext("2d"));
-  function icons(t) {
-    const a = rad(t, 7);
-    fieldCanvases.forEach((c, i) => {
-      c.clearRect(0, 0, 172, 132);
-      c.save();
-      c.translate(86, 66);
-      if (i === 0) {
-        c.scale(0.83, 0.79);
-        volume(c, a, 8 + 1.6 * Math.sin(a));
-      } else {
-        // Os lobos giram juntos ao redor do istmo. A luz percorre o volume.
-        const yaw = 0.62 * Math.sin(a);
-        c.rotate(0.1 * Math.sin(a));
-        for (let j = -4; j <= 4; j++) {
-          line(c, -18, 10 + j * 2, 18, 10 + j * 2, ink(0.55), 1);
-        }
-        for (const sign of [-1,1]) {
-          c.save();
-          c.translate(sign * 33 * Math.cos(yaw), 4 * sign * Math.sin(yaw));
-          c.rotate(sign * (0.19 + 0.08 * Math.cos(a)));
-          for (let j = -12; j <= 12; j++) {
-            const z = j / 13, r = Math.sqrt(1 - z * z);
-            c.beginPath();
-            c.ellipse(23 * z * Math.sin(yaw), z * 9, 27 * r * Math.cos(yaw), 51 * r, 0, 0, tau);
-            c.strokeStyle = ink(0.24 + 0.27 * r + 0.48 * Math.exp(-20 * (z - Math.sin(a)) ** 2));
-            c.lineWidth = 1.35;
-            c.stroke();
-          }
-          c.restore();
-        }
-      }
-      c.restore();
-    });
-  }
-
   const tracks = [];
   function track(
     selector,
@@ -1270,6 +1214,30 @@ export function montar(raiz, route, lang) {
   });
 
   const film = $("#video");
+  const printButton = $("#printInstitution");
+  if (printButton) {
+    let closed = [];
+    ouvir(window,"beforeprint", () => {
+      closed = $$(".techSheet details:not([open])");
+      closed.forEach(el=>el.open=true);
+    });
+    ouvir(window,"afterprint", () => closed.forEach(el=>el.open=false));
+    ouvir(printButton, "click", () => window.print());
+  }
+  for(const link of $$(".langList a")) {
+    ouvir(link,"click",()=>{
+      const dest = new URL(link.href);
+      if (location.hash && document.getElementById(location.hash.slice(1))) dest.hash = location.hash;
+      const bounds = film?.getBoundingClientRect();
+      if (bounds && (dest.hash === "#video" || (bounds.top < innerHeight/2 && bounds.bottom > innerHeight/2))) {
+        dest.hash = "video";
+        const position = film.querySelector("video").currentTime;
+        const chapter = $$(".ar-row").findLastIndex(row=>Number(row.dataset.time) <= position);
+        dest.searchParams.set("cena", String(Math.max(0,chapter)));
+      }
+      link.href = dest.href;
+    });
+  }
   function scrollUpdate(event) {
     if (event?.type === "scroll") lastScroll = performance.now();
     head.classList.toggle("compact", scrollY > 30);
@@ -1295,7 +1263,7 @@ export function montar(raiz, route, lang) {
       e.preventDefault();
       const select = dialog.querySelector("#why");
       film?.querySelector("video")?.pause();
-      select.selectedIndex = Number(button.dataset.why || 0);
+      if (!select.disabled) select.selectedIndex = Number(button.dataset.why || 0);
       select.dispatchEvent(new Event("input", { bubbles: true }));
       dialog.showModal();
       dialog.scrollTop = 0;
@@ -1930,6 +1898,45 @@ export function montar(raiz, route, lang) {
     }).catch(() => { /* Mantenho a ilustração se a imagem não carregar. */ });
   }
   if (page === "inicio") {
+    // The demonstration and the explorer share the same sample geometry.
+    const layerButtons = $$("[data-model]");
+    const original = $("#originalAI");
+    const ai = ctx("#modelCanvas");
+    let activeLayer = 0, raw = false, drawing = 0;
+    function paintModel(progress = 1) {
+      ai.setTransform(2.5, 0, 0, 2.5, 500, 425);
+      ai.clearRect(-200, -170, 400, 340);
+      drawT2(ai, 7);
+      if (!raw) anatomy(ai, 7, activeLayer ? 1 : progress,
+        activeLayer === 1 ? progress : activeLayer > 1 ? 1 : 0,
+        activeLayer === 2 ? progress : activeLayer === 3 ? 1 : 0, 1, 1);
+    }
+    function setModel(i, showOriginal = false) {
+      activeLayer = i;
+      raw = showOriginal;
+      layerButtons.forEach((button, index) => {
+        button.setAttribute("aria-pressed", String(index === i));
+        $("#info-" + index).hidden = index !== i;
+      });
+      $$("[data-legend]").forEach(label => label.hidden = label.dataset.legend !== (raw ? "original" : String(i)));
+      original.setAttribute("aria-pressed", String(raw));
+      original.textContent = raw ?
+        ({pt:"Ver marcações", en:"Show overlays", es:"Ver marcas"})[lang] :
+        ({pt:"Ver original", en:"View original", es:"Ver original"})[lang];
+      cancelAnimationFrame(drawing);
+      if (rm.matches || raw) return paintModel();
+      const start = performance.now();
+      function advance(now) {
+        const t = clamp((now-start)/540);
+        paintModel(ease(t));
+        if(t < 1) drawing = requestAnimationFrame(advance);
+      }
+      drawing = requestAnimationFrame(advance);
+    }
+    layerButtons.forEach((button,i) => ouvir(button, "click", () => setModel(i)));
+    ouvir(original,"click",()=>setModel(activeLayer,!raw));
+    fim.signal.addEventListener("abort", () => cancelAnimationFrame(drawing), {once:true});
+    paintModel();
     hero.setTransform(2, 0, 0, 2, 0, 0);
     // Mantenho o esquema até carregar todos os cortes para evitar quadros em branco.
     Promise.all(
@@ -1942,6 +1949,7 @@ export function montar(raiz, route, lang) {
       .then((images) => {
         if (fim.signal.aborted) return;
         tissueFrames.push(...images);
+        paintModel();
         sliceBank.length = 0;
         for (const track of tracks) track.render(track.t);
       })
@@ -1949,8 +1957,6 @@ export function montar(raiz, route, lang) {
         if (!fim.signal.aborted)
           console.warn("PROSTATEx: using schematic fallback");
       });
-    track("#solucoes", "#stopFields", 7, 0, icons, "ilustrações das soluções", 1).mini = true;
-
     let heroPlayer = track(
         "#hero",
         "#pauseHero",
@@ -1968,15 +1974,6 @@ export function montar(raiz, route, lang) {
         renderDesk,
         "demonstração",
         5,
-      ),
-      productPlayer = track(
-        "#product",
-        "#pauseProduct",
-        chapterStarts[3],
-        0,
-        renderProduct,
-        "sequência",
-        1.6,
       ),
       mountPlayer = track(
         "#mountain",
@@ -2019,35 +2016,6 @@ export function montar(raiz, route, lang) {
     $("#sliceTarget").onclick = () => selectSlice(7, true);
     $("#sliceOriginal").onclick = () => selectSlice(current, false);
     $("#mask").onclick = () => selectSlice(current, true);
-    art.forEach((b, i) => {
-      b.onclick = () => {
-        selectChapter(productPlayer, i);
-        if (
-          innerWidth < 850 &&
-          $(".display").getBoundingClientRect().bottom < 170
-        )
-          $(".display").scrollIntoView({
-            block: "start",
-            behavior: rm.matches ? "instant" : "smooth",
-          });
-      };
-      b.onkeydown = (e) => {
-        let dir = ["ArrowDown", "ArrowRight"].includes(e.key)
-          ? 1
-          : ["ArrowUp", "ArrowLeft"].includes(e.key)
-            ? -1
-            : 0;
-        if (dir) {
-          e.preventDefault();
-          let n = art[(i + dir + art.length) % art.length];
-          n.focus();
-          n.click();
-        }
-      };
-    });
-    ouvir($(".journeyCopy"), "focusin", (e) => {
-      if (e.target.matches("a:focus-visible")) productPlayer.pause();
-    });
     ouvir(window, "resize", () => landscape(mountPlayer.t));
   } else {
     extras();

@@ -23,6 +23,7 @@ export function dados(idioma: Idioma) {
         "Ecografía de tiroides",
       ),
       evidence: t("Evidências", "Evidence", "Evidencia"),
+      institutions: t("Instituições", "Institutions", "Instituciones"),
       company: t("Empresa", "Company", "Empresa"),
     },
   };
@@ -224,7 +225,29 @@ export function Encerrar({
           {children || t("Vamos conversar?", "Let’s talk.", "¿Hablamos?")}
         </h2>
         <button className="btn innerContact" data-why={tema}>
-          {t("Fale com a ARARAT", "Contact ARARAT", "Contactar con ARARAT")}{" "}
+          {tema === 1
+            ? t(
+                "Solicitar demonstração",
+                "Request a demo",
+                "Solicitar demostración",
+              )
+            : tema === 2
+              ? t(
+                  "Propor uma pesquisa",
+                  "Propose a study",
+                  "Proponer un estudio",
+                )
+              : tema === 3
+                ? t(
+                    "Solicitar avaliação técnica",
+                    "Request a technical review",
+                    "Solicitar evaluación técnica",
+                  )
+                : t(
+                    "Fale com a ARARAT",
+                    "Contact ARARAT",
+                    "Contactar con ARARAT",
+                  )}{" "}
           <Icon id="away" />
         </button>
       </div>

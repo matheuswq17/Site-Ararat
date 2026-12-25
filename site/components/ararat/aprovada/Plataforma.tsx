@@ -223,9 +223,9 @@ export function Plataforma({ idioma }: { idioma: Idioma }) {
           <div className="ar-foot">
             <span>
               {t(
-                "Dados ilustrativos · Sistema em validação",
-                "Illustrative data · System under validation",
-                "Datos ilustrativos · Sistema en validación",
+                "Exemplo B · Dados ilustrativos — sistema em validação",
+                "Example B · Illustrative data — system under validation",
+                "Ejemplo B · Datos ilustrativos — sistema en validación",
               )}
             </span>
             <details>
@@ -244,6 +244,29 @@ export function Plataforma({ idioma }: { idioma: Idioma }) {
                 ))}
               </div>
             </details>
+          </div>
+          <div className="filmNext">
+            <p>
+              {t(
+                "Aos 23 s, o laudo reúne os achados confirmados. O PI-RADS do vídeo é ilustrativo.",
+                "At 0:23, the report brings together the confirmed findings. The PI-RADS score is illustrative.",
+                "En el segundo 23, el informe reúne los hallazgos confirmados. El PI-RADS es ilustrativo.",
+              )}
+            </p>
+            <Link destino="#laudo">
+              {t(
+                "Explorar outro laudo",
+                "Explore another report",
+                "Explorar otro informe",
+              )}
+            </Link>
+            <button className="btn innerContact" data-why="1">
+              {t(
+                "Solicitar demonstração",
+                "Request a demo",
+                "Solicitar demostración",
+              )}
+            </button>
           </div>
         </section>
       )}
@@ -424,6 +447,15 @@ export function Plataforma({ idioma }: { idioma: Idioma }) {
           </div>
         </div>
       </section>
+      <div className="wrap techLink">
+        <Link destino={url("institutions")}>
+          {t(
+            "Ver o fluxo de dados e os requisitos de TI",
+            "See data flow and IT requirements",
+            "Ver el flujo de datos y los requisitos de TI",
+          )}
+        </Link>
+      </div>
       <Encerrar idioma={idioma} tema={3}>
         {t(
           "Como seria na sua instituição?",

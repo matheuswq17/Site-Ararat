@@ -64,7 +64,7 @@ export function Solucoes({ idioma }: Props) {
         "Check local installation requirements.",
         "Ver requisitos e instalación en la institución.",
       ),
-      url("platform", "adocao"),
+      url("institutions"),
     ],
     [
       t("Pesquisa clínica", "Clinical research", "Investigación clínica"),
@@ -140,7 +140,10 @@ export function Solucoes({ idioma }: Props) {
                     height="336"
                     aria-hidden="true"
                   />
-                  <Pausa id={i === 0 ? "stopMini" : "stopBeam"} idioma={idioma} />
+                  <Pausa
+                    id={i === 0 ? "stopMini" : "stopBeam"}
+                    idioma={idioma}
+                  />
                 </div>
                 <div>
                   <h3>
@@ -475,20 +478,55 @@ export function Prostata({ idioma }: Props) {
                 <br />
                 {v.papel}
               </p>
-              <Link
-                destino={url(
-                  "evidence",
-                  ["glandula", "lesoes"].includes(v.id)
-                    ? "segmentacao"
-                    : "estudos",
-                )}
-              >
-                {t(
-                  "Consultar a pesquisa",
-                  "See evidence",
-                  "Consultar evidencia",
-                )}
-              </Link>
+              {v.id === "zonas" ? (
+                <>
+                  <p>
+                    {t(
+                      "Ainda não publicamos resultados separados por zona.",
+                      "Separate results by zone have not been published yet.",
+                      "Aún no se han publicado resultados por zona.",
+                    )}
+                  </p>
+                  <Link destino="#cortes">
+                    {t(
+                      "Comparar as zonas",
+                      "Compare the zones",
+                      "Comparar las zonas",
+                    )}
+                  </Link>
+                </>
+              ) : v.id === "pirads" ? (
+                <>
+                  <p>
+                    {t(
+                      "A categoria PI-RADS das demonstrações é fictícia. O estudo de ISUP avaliou outra tarefa.",
+                      "The PI-RADS category in the demos is fictional. The ISUP study assessed a different task.",
+                      "La categoría PI-RADS de los ejemplos es ficticia. El estudio ISUP evaluó otra tarea.",
+                    )}
+                  </p>
+                  <Link destino={url("evidence", "estudos")}>
+                    {t(
+                      "O que o estudo de ISUP avaliou?",
+                      "What did the ISUP study assess?",
+                      "¿Qué evaluó el estudio ISUP?",
+                    )}
+                  </Link>
+                </>
+              ) : (
+                <Link destino={url("evidence", "segmentacao")}>
+                  {v.id === "lesoes"
+                    ? t(
+                        "Como os contornos foram avaliados",
+                        "How outlines were assessed",
+                        "Cómo se evaluaron los contornos",
+                      )
+                    : t(
+                        "Ver estudo de segmentação",
+                        "View segmentation study",
+                        "Ver estudio de segmentación",
+                      )}
+                </Link>
+              )}
             </Ficha>
           ))}
         </div>

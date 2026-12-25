@@ -2,6 +2,8 @@ import { IDIOMAS, LANG_HTML, type Idioma } from "@/lib/ararat/conteudo";
 import { secaoDaPagina } from "@/lib/ararat/rotas";
 import { alternativos } from "@/lib/ararat/metadados";
 import { PRODUCAO, SITE_URL } from "@/lib/ararat/ambiente";
+import "./experiencia.css";
+import { Instituicoes } from "./Instituicoes";
 import { Home } from "./Home";
 import { Empresa, Pessoa } from "./Empresa";
 import { Evidencias } from "./Evidencias";
@@ -11,6 +13,7 @@ import { Movimento } from "./Movimento";
 import { Contato, Redes } from "./Contato";
 import { dados, Icon, logo, type Rota } from "./base";
 const paginas = {
+  institutions: Instituicoes,
   solutions: Solucoes,
   prostate: Prostata,
   thyroid: Tireoide,
@@ -21,7 +24,8 @@ const paginas = {
 export function Site({ idioma, pagina }: { idioma: Idioma; pagina: Rota }) {
   const { t, url, nomes } = dados(idioma),
     atual = secaoDaPagina(pagina);
-  const envioDireto = PRODUCAO && Boolean(process.env.ARARAT_SMTP_PASSWORD?.trim());
+  const envioDireto =
+    PRODUCAO && Boolean(process.env.ARARAT_SMTP_PASSWORD?.trim());
   const destino = pagina === "home" ? "#inicio" : "#internas";
   const idiomas = (
     <span className="langList" aria-label={t("Idioma", "Language", "Idioma")}>
@@ -42,7 +46,7 @@ export function Site({ idioma, pagina }: { idioma: Idioma; pagina: Rota }) {
     return dados(l).url(pagina);
   }
   const destinos = (
-    ["platform", "solutions", "evidence", "company"] as const
+    ["platform", "solutions", "evidence", "institutions", "company"] as const
   ).map((k) => (
     <a
       key={k}
@@ -119,8 +123,17 @@ export function Site({ idioma, pagina }: { idioma: Idioma; pagina: Rota }) {
             {destinos}
             {idiomas}
           </nav>
-          <a href={url("contact")} className="btn contact">
-            {t("Fale conosco", "Contact us", "Contáctenos")} <Icon id="away" />
+          <a
+            href={url("contact") + "?assunto=plataforma"}
+            className="btn contact"
+            data-why="1"
+          >
+            {t(
+              "Solicitar demonstração",
+              "Request a demo",
+              "Solicitar demostración",
+            )}{" "}
+            <Icon id="away" />
           </a>
           <button
             className="menu round"

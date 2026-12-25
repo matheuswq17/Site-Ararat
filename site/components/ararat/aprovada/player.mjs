@@ -373,6 +373,12 @@ export function initPlayer(root, locale = "pt", signal) {
   if (video.error) showError();
   video.controls = false;
   root.classList.add("ar-enhanced");
+  const chapter = new URLSearchParams(location.search).get("cena");
+  if (location.hash === "#video" && chapter && /^[0-4]$/.test(chapter)) {
+    const start = Number(rows[Number(chapter)].dataset.time);
+    if (video.readyState >= 1) jump(start);
+    else video.addEventListener("loadedmetadata", () => jump(start), {once:true, signal});
+  }
   observer.observe(video);
   signal.addEventListener(
     "abort",

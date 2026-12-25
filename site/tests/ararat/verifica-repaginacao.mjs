@@ -101,7 +101,7 @@ for (const route of Object.keys(manifest.routes).filter((p) =>
   }
   pages.set(route, { html, ids });
 }
-assert.equal(pages.size, 39);
+assert.equal(pages.size, 42);
 const robots = readFileSync(join(dist, "server/app/robots.txt.body"), "utf8");
 const mapa = readFileSync(join(dist, "server/app/sitemap.xml.body"), "utf8");
 const urls = [...mapa.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
@@ -142,19 +142,19 @@ for (const route of ["/", "/pt", "/es"])
   for (const id of [
     "hero",
     "desk",
-    "product",
+    "modelCanvas",
     "mountain",
     "pauseHero",
     "pauseDesk",
-    "pauseProduct",
+    "modelos",
     "pauseMount",
     "mask",
     "slice",
     "sliceTarget",
-    "stopReport",
-    "stopFields",
+    "info-3",
+    "originalAI",
     "laudo",
-    "chapter2",
+    "solucoes",
     "segmentacao",
     "number",
   ])
@@ -169,26 +169,11 @@ for (const route of ["/", "/pt", "/es"]) {
     "/pt": "/pt/pesquisa",
     "/es": "/es/investigacion",
   }[route];
-  const note = html.slice(
-    html.indexOf('class="researchNote"'),
-    html.indexOf('class="artifact"'),
-  );
-  assert(note.includes('href="' + researchPath + '#segmentacao"'));
-  assert(
-    note.includes("einstein.png") &&
-      note.includes("Hospital Israelita Albert Einstein"),
-  );
-  const deck = html.slice(
-    html.indexOf('id="studyDeck"'),
-    html.indexOf('class="deckButtons"'),
-  );
-  assert.equal((deck.match(/class="deckCard/g) || []).length, 2);
-  assert(deck.includes('href="' + researchPath + '#estudo-isup"'));
-  assert(deck.includes('href="' + researchPath + '#segmentacao"'));
-  assert(deck.includes("einstein.png"));
-  assert(
-    deck.indexOf("Clinical Radiology") < deck.indexOf("Academic Radiology"),
-  );
+  const note = html.slice(html.indexOf('class="studySignal"'), html.indexOf('class="artifact"'));
+  assert(note.includes('href="' + researchPath + '#estudo-isup"'));
+  assert(!html.includes('einstein.png'));
+  assert(html.includes('href="' + researchPath + '#segmentacao"'));
+  assert.equal((html.match(/data-model="/g) || []).length, 4);
   const strip = html.slice(
     html.indexOf('id="slice"'),
     html.indexOf('class="sliceActions"'),
@@ -208,9 +193,9 @@ for (const route of ["/", "/pt", "/es"]) {
 }
 for (const route of ["/", "/pt", "/es"]) {
   const { html } = pages.get(route);
-  assert.equal((html.match(/aria-controls="chapter[0-2]"/g) || []).length, 3);
-  assert.match(html, /112[\s\S]*124/);
-  assert.equal((html.match(/aria-controls="report[0-3]"/g) || []).length, 4);
+  assert.match(html, /112[\s\S]*UCLA/);
+  for (const i of [0,3,4]) assert(html.includes('?cena='+i+'#video'));
+  assert(html.includes('data-why="1"'));
   assert(!html.includes('class="affiliation"'));
 }
 for (const route of ["/solutions", "/pt/solucoes", "/es/soluciones"]) {

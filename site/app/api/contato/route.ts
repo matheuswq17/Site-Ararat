@@ -79,7 +79,7 @@ export async function POST(request: Request) {
     !nome ||
     nome.length > 90 ||
     org.length > 125 ||
-    !mensagem ||
+    (!mensagem && chave !== "plataforma") ||
     mensagem.length > 800 ||
     mensagem.includes("\0") ||
     /[\u0000-\u001f\u007f]/.test(nome + org + email) ||
