@@ -1246,6 +1246,7 @@ export function montar(raiz, route, lang) {
       const bounds = film?.getBoundingClientRect();
       if (bounds && (dest.hash === "#video" || (bounds.top < innerHeight/2 && bounds.bottom > innerHeight/2))) {
         dest.hash = "video";
+        if (film.querySelector(".filmDetail")) dest.searchParams.set("demo","viewer");
         const position = film.querySelector("video").currentTime;
         const chapter = $$(".ar-row").findLastIndex(row=>Number(row.dataset.time) <= position);
         dest.searchParams.set("cena", String(Math.max(0,chapter)));

@@ -162,66 +162,24 @@ export function Destaques({ idioma }: { idioma: Idioma }) {
     <>
       <section className="light caseStrip" id="plataforma">
         <div className="wrap space lift">
-          <div className="tag">
-            {t(
-              "Exemplo B · Hub e Viewer",
-              "Example B · Hub and Viewer",
-              "Ejemplo B · Hub y Viewer",
-            )}
-          </div>
-          <h2>
-            {t(
-              "Um achado de 12 mm, da imagem ao laudo.",
-              "A 12 mm finding, from image to report.",
-              "Un hallazgo de 12 mm, de la imagen al informe.",
-            )}
-          </h2>
+          <div className="tag">ARARAT Viewer · 1 min 54 s</div>
+          <h2>{t("Da ressonância ao laudo.", "From MRI to report.", "De la resonancia al informe.")}</h2>
           <div className="caseGrid" id="laudo">
             {[
-              [0, "0:00", t("A IA sugere", "AI suggests", "La IA sugiere")],
-              [
-                3,
-                "0:17",
-                t(
-                  "O radiologista revisa",
-                  "The radiologist reviews",
-                  "El radiólogo revisa",
-                ),
-              ],
-              [
-                4,
-                "0:23",
-                t(
-                  "O laudo é gerado",
-                  "The report is generated",
-                  "Se genera el informe",
-                ),
-              ],
-            ].map(([n, time, label]) => (
-              <a key={n} href={url("platform") + "?cena=" + n + "#video"}>
-                <img
-                  src={"/ararat/video/v44/c" + n + ".jpg"}
-                  width="320"
-                  height="180"
-                  alt=""
-                  loading="lazy"
-                />
-                <span>
-                  <small>{time}</small>
-                  {label}
-                  <Icon id="away" />
-                </span>
+              [0, "00:00", "t2", t("T2 e ADC em sincronia", "T2 and ADC in sync", "T2 y ADC sincronizados")],
+              [2, "00:39", "modelo", t("Os achados em 3D", "Findings in 3D", "Hallazgos en 3D")],
+              [5, "01:24", "revisao", t("A revisão do laudo", "Reviewing the report", "Revisión del informe")],
+            ].map(([n, time, image, label]) => (
+              <a key={n} href={url("platform") + "?demo=viewer&cena=" + n + "#video"}>
+                <img src={"/ararat/video/viewer41/" + image + ".webp"} width="896" height="504" alt="" loading="lazy" />
+                <span><small>{time}</small>{label}<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 3v14l11-7Z" fill="currentColor" stroke="none" /></svg></span>
               </a>
             ))}
           </div>
           <div className="caseFoot">
-            <p>
-              {t(
-                "Selecione uma cena para ver o vídeo. Os achados e a classificação são ilustrativos.",
-                "Select a scene to watch the video. Findings and scores are illustrative.",
-                "Seleccione una escena para ver el vídeo. Los hallazgos y la clasificación son ilustrativos.",
-              )}
-            </p>
+            <a className="btn viewerFull" href={url("platform") + "?demo=viewer&cena=0#video"}>
+              {t("Ver vídeo completo", "Watch full video", "Ver vídeo completo")} · 1:54
+            </a>
             <Link destino={url("platform", "laudo")}>
               {t(
                 "Explorar outro laudo",

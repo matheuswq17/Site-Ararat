@@ -1,7 +1,6 @@
 import { Laudo } from "./Laudo";
 import type { Idioma } from "@/lib/ararat/conteudo";
 import { VIDEO_PLATAFORMA, plataformaDisponivel } from "@/lib/ararat/midia";
-import "./player.css";
 import {
   Abertura,
   Guia,
@@ -141,8 +140,8 @@ export function Plataforma({ idioma }: { idioma: Idioma }) {
         )}
       >
         {hasVideo && (
-          <Link destino="#video" tipo="btn">
-            {t("Ver o vídeo", "Watch video", "Ver el vídeo")} · {duracao} s
+          <Link destino={url("platform","video")} tipo="btn">
+            {t("Hub e Viewer", "Hub and Viewer", "Hub y Viewer")} · {duracao} s
           </Link>
         )}
         <Link destino="#fluxo" tipo={hasVideo ? "textlink" : "btn"}>
@@ -388,6 +387,10 @@ export function Plataforma({ idioma }: { idioma: Idioma }) {
             "Vea cómo el radiólogo recorre el examen, toma medidas y selecciona el contenido del informe.",
           )}
         </Lead>
+        <div className="viewerActions">
+          <a href={url("platform")+"?demo=viewer&cena=3#video"}>{t("Ver medições e contornos","Watch measurements and outlines","Ver mediciones y contornos") + " · 00:52"}</a>
+          <a href={url("platform")+"?demo=viewer&cena=0#video"}>{t("Ver vídeo completo","Watch full video","Ver vídeo completo")} · 1:54</a>
+        </div>
         <div className="folds lift">
           {p.grupos.map((g) => (
             <Ficha

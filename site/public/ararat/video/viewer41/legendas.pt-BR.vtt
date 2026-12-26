@@ -1,0 +1,172 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.340
+Olha onde
+a inteligência artificial marcou.
+
+00:00:02.530 --> 00:00:05.460
+Consegue encontrar
+esse mesmo ponto na outra imagem?
+
+00:00:05.710 --> 00:00:06.720
+Olha só.
+
+00:00:07.000 --> 00:00:08.140
+A imagem muda.
+
+00:00:08.190 --> 00:00:09.600
+Mas a região é a mesma.
+
+00:00:09.850 --> 00:00:11.100
+No ARARAT Viewer,
+
+00:00:11.100 --> 00:00:13.740
+quando eu seleciono um ponto
+na sequência T2,
+
+00:00:13.760 --> 00:00:15.570
+a mira acompanha automaticamente
+
+00:00:15.580 --> 00:00:17.780
+a região correspondente no ADC.
+
+00:00:17.970 --> 00:00:20.000
+Aqui, a inteligência artificial
+
+00:00:20.000 --> 00:00:22.040
+já realizou
+a segmentação da próstata
+
+00:00:22.040 --> 00:00:24.400
+e das suas diferentes
+regiões anatômicas,
+
+00:00:24.420 --> 00:00:26.930
+além de identificar
+dois possíveis achados,
+
+00:00:26.960 --> 00:00:28.600
+destacados em laranja.
+
+00:00:28.680 --> 00:00:30.910
+Conforme eu navego
+pelos cortes do exame,
+
+00:00:30.930 --> 00:00:32.870
+as imagens em T2 e ADC
+
+00:00:32.870 --> 00:00:34.880
+são atualizadas simultaneamente,
+
+00:00:34.880 --> 00:00:36.760
+permitindo acompanhar
+esses achados
+
+00:00:36.760 --> 00:00:39.010
+em diferentes sequências
+da ressonância.
+
+00:00:39.150 --> 00:00:42.600
+E onde ficam esses dois achados,
+um em relação ao outro?
+
+00:00:43.020 --> 00:00:45.650
+Com a reconstrução tridimensional
+da próstata,
+
+00:00:45.670 --> 00:00:47.960
+eu consigo girar
+o modelo livremente
+
+00:00:47.960 --> 00:00:50.200
+e visualizar a posição
+de cada um deles,
+
+00:00:50.200 --> 00:00:51.670
+por diferentes ângulos.
+
+00:00:51.740 --> 00:00:53.700
+Aqui, o radiologista também pode
+
+00:00:53.700 --> 00:00:56.440
+realizar medições
+diretamente sobre as imagens
+
+00:00:56.440 --> 00:00:59.820
+e desenhar manualmente
+o contorno de novos achados.
+
+00:00:59.960 --> 00:01:03.040
+E como todas essas informações
+chegam ao laudo?
+
+00:01:03.220 --> 00:01:05.100
+O ARARAT gera automaticamente
+
+00:01:05.100 --> 00:01:08.000
+uma versão do laudo
+para a revisão do radiologista.
+
+00:01:08.050 --> 00:01:11.130
+Esse documento reúne
+as características dos achados,
+
+00:01:11.130 --> 00:01:13.000
+imagens multiparamétricas,
+
+00:01:13.000 --> 00:01:14.220
+dados radiômicos
+
+00:01:14.220 --> 00:01:17.580
+e gráficos comparativos
+com uma população de referência.
+
+00:01:17.620 --> 00:01:19.280
+Também é possível visualizar
+
+00:01:19.280 --> 00:01:21.490
+a localização anatômica
+de cada achado
+
+00:01:21.490 --> 00:01:23.960
+e acessar o texto
+estruturado do laudo.
+
+00:01:24.080 --> 00:01:27.800
+Mas o que muda quando o radiologista
+revisa essas informações?
+
+00:01:27.980 --> 00:01:29.070
+Veja este exemplo.
+
+00:01:29.200 --> 00:01:32.100
+A versão automática
+descreve dois achados.
+
+00:01:32.230 --> 00:01:34.960
+Já a versão revisada, apenas um.
+
+00:01:35.130 --> 00:01:37.020
+O radiologista
+ainda pode escolher
+
+00:01:37.020 --> 00:01:39.370
+entre um relatório completo
+ou resumido.
+
+00:01:39.480 --> 00:01:41.780
+Tudo isso, em um único ambiente.
+
+00:01:41.880 --> 00:01:44.680
+Da análise das imagens
+à elaboração do laudo,
+
+00:01:44.700 --> 00:01:48.230
+a inteligência artificial auxilia
+o trabalho do radiologista.
+
+00:01:48.340 --> 00:01:49.800
+E a decisão final...
+
+00:01:50.080 --> 00:01:51.740
+é do radiologista.

@@ -549,7 +549,6 @@
     min-width: 38px;
   }
   .ar-line .ar-pip,
-  .ar-line .ar-rewind,
   .ar-audio input[type="range"] {
     display: none;
   }

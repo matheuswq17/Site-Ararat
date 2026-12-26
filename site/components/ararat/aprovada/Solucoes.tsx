@@ -457,6 +457,10 @@ export function Prostata({ idioma }: Props) {
             "El desarrollo de cada componente es independiente de la validación externa de RM. Aún no se han publicado el protocolo ni el alcance por componente.",
           )}
         </Lead>
+        <div className="viewerActions">
+          <a href={url("platform")+"?demo=viewer&cena=1#video"}>{t("Ver a segmentação","Watch segmentation","Ver la segmentación") + " · 00:18"}</a>
+          <a href={url("platform")+"?demo=viewer&cena=0#video"}>{t("Ver vídeo completo","Watch full video","Ver vídeo completo")} · 1:54</a>
+        </div>
         <div className="folds lift">
           {db.prostata.componentes.map((v, i) => (
             <Ficha

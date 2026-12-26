@@ -1,8 +1,10 @@
+import { selectFilm } from "./viewer-film.mjs";
 const icons = {
   play: '<path fill="currentColor" d="M6 4.8a1 1 0 0 1 1.5-.87l12 7.2a1 1 0 0 1 0 1.74l-12 7.2A1 1 0 0 1 6 19.2Z"/>',
   pause: '<path stroke-width="4" stroke-linecap="butt" d="M7.5 4v16m9-16v16"/>',
   replay: '<path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/>',
   back: '<path d="M4 4v5h5M4 9a9 9 0 1 1 1 9M15 9.5h-4l-.3 3.2q5.7-1.7 4.2 2.7-.9 2-4.1 1"/>',
+  forward: '<path d="M20 4v5h-5M20 9a9 9 0 1 0-1 9M14 9.5h-4l-.3 3.2q5.7-1.7 4.2 2.7-.9 2-4.1 1"/>',
   mute: '<path d="M3 9h4l5-4v14l-5-4H3ZM16 10l5 5m0-5-5 5"/>',
   sound:
     '<path d="M3 9h4l5-4v14l-5-4H3ZM15.5 8.5a5 5 0 0 1 0 7M18.4 5.5a9 9 0 0 1 0 13"/>',
@@ -16,13 +18,14 @@ const svg = (k) =>
 const fmt = (n) =>
   Math.floor(n / 60) + ":" + String(Math.floor(n % 60)).padStart(2, "0");
 export function initPlayer(root, locale = "pt", signal) {
+  const t = (pt, en, es) => (locale === "en" ? en : locale === "es" ? es : pt);
+  const detailed = selectFilm(root, t, signal);
   const $ = (sel) => root.querySelector(sel),
     video = $("video"),
     box = $(".ar-player");
-  const t = (pt, en, es) => (locale === "en" ? en : locale === "es" ? es : pt);
   const rows = [...root.querySelectorAll(".ar-row")];
   const starts = rows.map((el) => Number(el.dataset.time));
-  const duration = Number(root.dataset.duration);
+  const duration = detailed ? 114.3 : Number(root.dataset.duration);
   const on = (target, type, fn) =>
     target.addEventListener(type, fn, { signal });
   const label = (el, value) => {
@@ -50,10 +53,10 @@ export function initPlayer(root, locale = "pt", signal) {
    .slice(1)
    .map((s) => '<i style="left:' + (s / duration) * 100 + '%"></i>')
    .join("")}</span><output hidden></output></div>
- <div class="ar-line">${ctrl("toggle", "play")}${ctrl("rewind", "back")}
+ <div class="ar-line">${ctrl("toggle", "play")}${ctrl("rewind", "back")}${ctrl("forward","forward")}
  <div class="ar-audio">${ctrl("sound", "mute")}<input aria-label="${volume}" type="range" min="0" max="1" step=".01" value="0"></div>
  <span class="ar-time"><span>0:00</span><i>/</i>${fmt(duration)}</span>
- <span class="ar-space"></span>
+ <span class="ar-space"></span>${detailed?'<button type="button" class="ar-cc" aria-pressed="true">CC</button>':""}
  <div class="ar-rates"><button class="ar-speed" type="button" aria-haspopup="true" aria-expanded="false">1×</button>
  <div class="ar-popup" role="group" aria-label="${speed}" hidden><strong>${speed}</strong>${rates.map((v) => '<button type="button" data-rate="' + v + '">' + rateText(v) + svg("check") + "</button>").join("")}</div></div>
  ${ctrl("pip", "pip")}${ctrl("full", "full")}</div></div>`,
@@ -72,7 +75,7 @@ export function initPlayer(root, locale = "pt", signal) {
     error = $(".ar-error");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let visible = false,
-    auto = true,
+    auto = !detailed,
     lastVolume = 1,
     last = -1,
     raf,
@@ -85,6 +88,7 @@ export function initPlayer(root, locale = "pt", signal) {
     box.classList.contains("ar-expanded");
   const progress = () => {
     const pos = video.currentTime || 0;
+    if (pos>0 && !video.ended) center.hidden = true;
     if (!manualSeek) scrub.value = pos;
     scrub.style.setProperty("--v", (scrub.value / duration) * 100 + "%");
     clock.textContent = fmt(pos);
@@ -115,7 +119,7 @@ export function initPlayer(root, locale = "pt", signal) {
       label(b, action);
       b.innerHTML = icon;
     }
-    center.hidden = !stop || !!video.error;
+    center.hidden = !stop || !!video.error || (!video.ended && video.currentTime>0);
     root.classList.toggle("ar-running", !stop);
     cancelAnimationFrame(raf);
     running();
@@ -146,7 +150,7 @@ export function initPlayer(root, locale = "pt", signal) {
     else video.pause();
   };
   const jump = (n) => {
-    video.currentTime = Math.min(32, Math.max(0, n));
+    video.currentTime = Math.min(duration, Math.max(0, n));
     progress();
   };
   function mute() {
@@ -188,13 +192,14 @@ export function initPlayer(root, locale = "pt", signal) {
   async function fullscreen() {
     panel(false);
     try {
-      if (document.fullscreenElement) await document.exitFullscreen();
+      if (box.classList.contains("ar-expanded")) box.classList.remove("ar-expanded");
+      else if (document.fullscreenElement) await document.exitFullscreen();
       else if (document.webkitFullscreenElement)
         document.webkitExitFullscreen();
       else if (box.requestFullscreen && document.fullscreenEnabled)
         await box.requestFullscreen();
       else if (box.webkitRequestFullscreen) box.webkitRequestFullscreen();
-      else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+      else if (!detailed && video.webkitEnterFullscreen) video.webkitEnterFullscreen();
       else box.classList.toggle("ar-expanded");
     } catch {
       box.classList.toggle("ar-expanded");
@@ -206,6 +211,26 @@ export function initPlayer(root, locale = "pt", signal) {
     t("Voltar 5 segundos", "Back 5 seconds", "Retroceder 5 segundos"),
   );
   on($(".ar-rewind"), "click", () => jump(video.currentTime - 5));
+  label($(".ar-forward"), t("Avançar 5 segundos","Forward 5 seconds","Avanzar 5 segundos"));
+  on($(".ar-forward"),"click",()=>jump(video.currentTime+5));
+  if (detailed) {
+    const cc=$(".ar-cc"), sub=$(".viewerSubs");
+    label(cc,t("Legendas em português","Portuguese subtitles","Subtítulos en portugués"));
+    on(cc,"click",()=>{
+      sub.hidden=!sub.hidden;
+      cc.setAttribute("aria-pressed", String(!sub.hidden));
+    });
+  }
+  function startAt(second) {
+    auto = false;
+    jump(second);
+    attempt();
+    const bounds=box.getBoundingClientRect();
+    if(bounds.top<76 || bounds.bottom>innerHeight) box.scrollIntoView({
+      block:"center", behavior:reduced.matches?"instant":"smooth"
+    });
+  }
+  on($(".filmAll"),"click",()=>startAt(0));
   on(vol, "input", () => {
     video.volume = Number(vol.value);
     if (video.volume) lastVolume = video.volume;
@@ -271,18 +296,14 @@ export function initPlayer(root, locale = "pt", signal) {
       pip.hidden = true;
     }
   });
-  rows.forEach((row, i) =>
-    on(row, "click", () => {
-      auto = false;
-      jump(starts[i]);
-      attempt();
-      if (box.getBoundingClientRect().top < 0)
-        box.scrollIntoView({
-          block: "center",
-          behavior: reduced.matches ? "instant" : "smooth",
-        });
-    }),
-  );
+  rows.forEach((row,i)=>on(row,"click",()=>startAt(starts[i])));
+  on(scrub,"keydown",e=>{
+    if (e.key==="ArrowLeft" || e.key==="ArrowRight"){
+      e.preventDefault();
+      jump(video.currentTime+(e.key==="ArrowLeft"?-5:5));
+    }
+  });
+  on(video,"seeked",progress);
   on(box, "keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "Escape") {
@@ -350,6 +371,7 @@ export function initPlayer(root, locale = "pt", signal) {
     center.hidden = true;
   };
   on(video, "error", showError);
+  on(video, "loadeddata", () => {error.hidden=true;});
   on(document, "visibilitychange", visibility);
   on(video, "leavepictureinpicture", visibility);
   on(reduced, "change", () => {
@@ -374,15 +396,19 @@ export function initPlayer(root, locale = "pt", signal) {
   video.controls = false;
   root.classList.add("ar-enhanced");
   const chapter = new URLSearchParams(location.search).get("cena");
-  if (location.hash === "#video" && chapter && /^[0-4]$/.test(chapter)) {
+  if (location.hash === "#video" && chapter && /^[0-5]$/.test(chapter) && rows[Number(chapter)]) {
+    auto = true;
+    video.preload = "metadata";
     const start = Number(rows[Number(chapter)].dataset.time);
-    if (video.readyState >= 1) jump(start);
-    else video.addEventListener("loadedmetadata", () => jump(start), {once:true, signal});
+    jump(start);
   }
   observer.observe(video);
+  if (location.hash==="#video") requestAnimationFrame(()=>{
+    if(!signal.aborted) root.scrollIntoView({behavior:"instant",block:"start"});
+  });
   const contact = document.querySelector("#contact");
   let resumeAfterContact = false;
-  on(contact, "close", () => {
+  if (contact) on(contact, "close", () => {
     if (resumeAfterContact && muted() && !video.ended) {
       auto = true;
       visibility();

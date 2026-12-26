@@ -115,6 +115,10 @@ export function Laudo({
                 "Una vez que el radiólogo revisa los hallazgos y los contornos, ARARAT reúne automáticamente las imágenes, los volúmenes de la próstata y de las lesiones y los gráficos en un informe estructurado. El radiólogo revisa la versión final antes de exportarla.",
               )}
         </p>
+        <div className="viewerActions">
+          <a href={url("platform")+"?demo=viewer&cena=4#video"}>{t("Ver a geração do laudo em outro exame","See reporting on another exam","Ver el informe de otro examen") + " · 01:00"}</a>
+          <a href={url("platform")+"?demo=viewer&cena=0#video"}>{t("Ver vídeo completo","Watch full video","Ver vídeo completo")} · 1:54</a>
+        </div>
         <div
           role="group"
           className="reportNav"

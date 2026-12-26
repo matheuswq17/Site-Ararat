@@ -4,6 +4,8 @@ import { alternativos } from "@/lib/ararat/metadados";
 import { PRODUCAO, SITE_URL } from "@/lib/ararat/ambiente";
 import "./experiencia.css";
 import "./responsivo.css";
+import "./player.css";
+import "./viewer.css";
 import { Instituicoes } from "./Instituicoes";
 import { Home } from "./Home";
 import { Empresa, Pessoa } from "./Empresa";

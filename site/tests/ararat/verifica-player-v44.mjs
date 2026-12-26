@@ -69,6 +69,7 @@ try {
         .locator(".ar-full")
         .evaluate((el) => el.getBoundingClientRect().right <= innerWidth),
     );
+    for (const c of [".ar-forward", ".ar-rewind", ".filmAll"]) assert(await root.locator(c).isVisible());
     await root.locator(".ar-sound").click();
     assert.equal((await read())[2], false);
     await root.locator(".ar-sound").click();

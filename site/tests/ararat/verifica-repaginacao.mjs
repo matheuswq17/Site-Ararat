@@ -196,7 +196,8 @@ for (const route of ["/", "/pt", "/es"]) {
 for (const route of ["/", "/pt", "/es"]) {
   const { html } = pages.get(route);
   assert.match(html, /112[\s\S]*UCLA/);
-  for (const i of [0,3,4]) assert(html.includes('?cena='+i+'#video'));
+  for (const i of [0, 2, 5]) assert(html.includes('?demo=viewer&amp;cena='+i+'#video'));
+  assert(html.includes('class="btn viewerFull"'));
   assert(html.includes('data-why="1"'));
   assert(!html.includes('class="affiliation"'));
 }
