@@ -1,5 +1,5 @@
 import { Ampliar } from "./Ampliar";
-import { Modelos, Destaques } from "./Modelos";
+import { Destaques } from "./Modelos";
 import type { Idioma } from "@/lib/ararat/conteudo";
 import { VIDEO_PLATAFORMA, plataformaDisponivel } from "@/lib/ararat/midia";
 import { dados, Icon, LinkAcao as Link } from "./base";
@@ -21,9 +21,9 @@ export function Home({ idioma }: { idioma: Idioma }) {
             <div className="hair"></div>
             <p>
               {t(
-                "A IA delimita a próstata e suas zonas e sinaliza áreas suspeitas. O radiologista revisa cada sugestão e confere o laudo gerado automaticamente com os achados que confirmou.",
-                "AI outlines the prostate and its zones and flags suspicious areas. The radiologist reviews each suggestion and checks the report automatically generated from confirmed findings.",
-                "La IA delimita la próstata y sus zonas y señala áreas sospechosas. El radiólogo revisa cada sugerencia y comprueba el informe generado automáticamente con los hallazgos que confirmó.",
+                "A IA delimita a próstata e suas zonas, sinaliza lesões suspeitas e sugere uma classificação para cada uma. O radiologista revisa os achados e confere o laudo gerado automaticamente.",
+                "AI outlines the prostate and its zones, flags suspicious lesions and suggests a score for each one. The radiologist reviews the findings and checks the automatically generated report.",
+                "La IA delimita la próstata y sus zonas, señala lesiones sospechosas y propone una clasificación para cada una. El radiólogo revisa los hallazgos y comprueba el informe generado automáticamente.",
               )}
             </p>
             <div className="actions demoActions">
@@ -32,16 +32,13 @@ export function Home({ idioma }: { idioma: Idioma }) {
                   <svg viewBox="0 0 16 16" aria-hidden="true">
                     <path d="M4 2.5v11l9-5.5Z" />
                   </svg>
-                  {t("Assistir ao vídeo", "Watch the video", "Ver el vídeo")}
+                  {t("Visão geral", "Overview", "Visión general")}
                   <span>{VIDEO_PLATAFORMA.duracao} s</span>
                 </a>
               )}
-              <Link
-                destino="#demonstracao"
-                tipo={hasVideo ? "textlink" : "btn"}
-              >
-                {t("Explorar um corte", "Explore a slice", "Explorar un corte")}
-              </Link>
+              <a className="caseDemo" href={url("platform") + "?demo=viewer&cena=0#video"}>
+                {t("Caso no Viewer", "Viewer case", "Caso en Viewer")} <span>1:54</span>
+              </a>
             </div>
             <a className="researchNote" href={url("evidence", "segmentacao")}>
               <img
@@ -53,9 +50,9 @@ export function Home({ idioma }: { idioma: Idioma }) {
               <span>
                 <strong>
                   {t(
-                    "Estudo de segmentação",
-                    "Segmentation study",
-                    "Estudio de segmentación",
+                    "Estudo de segmentação · Submetido",
+                    "Segmentation study · Submitted",
+                    "Estudio de segmentación · Enviado",
                   )}
                 </strong>
                 {t(
@@ -150,12 +147,8 @@ export function Home({ idioma }: { idioma: Idioma }) {
               )}
             </span>
           </a>
-          <a href="#modelos">
-            {t(
-              "Explorar os modelos de IA",
-              "Explore the AI models",
-              "Explorar los modelos de IA",
-            )}{" "}
+          <a href="#demonstracao">
+            {t("Explorar um corte", "Explore a slice", "Explorar un corte")}{" "}
             <Icon cl="down" />
           </a>
         </div>
@@ -165,12 +158,19 @@ export function Home({ idioma }: { idioma: Idioma }) {
           <div className="split lift">
             <div>
               <div className="tag">
-                ARARAT Viewer · {t("Exemplo A", "Example A", "Ejemplo A")}
+                ARARAT Viewer · {t("Corte interativo", "Interactive slice", "Corte interactivo")}
               </div>
               <h2>
                 {t("O radiologista", "The radiologist", "El radiólogo")} <br />
                 {t("decide.", "decides.", "decide.")}
               </h2>
+              <p className="sliceIntro" id="modelos">
+                {t(
+                  "Alterne entre a imagem original, os contornos e a lesão. A IA sugere a categoria PI-RADS. O radiologista define a classificação final.",
+                  "Compare the original image, contours and lesion. AI suggests a PI-RADS category. The radiologist makes the final assessment.",
+                  "Compare la imagen original, los contornos y la lesión. La IA sugiere la categoría PI-RADS. El radiólogo define la clasificación final.",
+                )}
+              </p>
             </div>
             <div className="viewerTools">
               <div className="sliceHeader">
@@ -302,23 +302,14 @@ export function Home({ idioma }: { idioma: Idioma }) {
           <div className="below">
             <span>
               {t(
-                "Exemplo A · Lesão e PI-RADS fictícios",
-                "Example A · Fictional lesion and score",
-                "Ejemplo A · Lesión y clasificación ficticias",
+                "Lesão e PI-RADS fictícios",
+                "Fictional lesion and score",
+                "Lesión y clasificación ficticias",
               )}
             </span>
-            {hasVideo && (
-              <a className="textlink" href={url("platform", "video")}>
-                {t(
-                  "Assistir ao exemplo B · 32 s",
-                  "Watch example B · 32 s",
-                  "Ver el ejemplo B · 32 s",
-                )}{" "}
-                <svg>
-                  <use href="#away" />
-                </svg>
-              </a>
-            )}
+            <Link destino={url("prostate", "componentes")}>
+              {t("Conhecer os quatro modelos", "Explore all four models", "Conocer los cuatro modelos")}
+            </Link>
           </div>
           <details id="creditosRM" className="imageCredit">
             <summary>
@@ -351,7 +342,6 @@ export function Home({ idioma }: { idioma: Idioma }) {
           </details>
         </div>
       </section>
-      <Modelos idioma={idioma} />
       <Destaques idioma={idioma} />
       <section className="mount">
         <canvas id="mountain" aria-hidden="true"></canvas>

@@ -59,6 +59,8 @@ const labelsCanvas = {
   demonstração: ["demo", "demostración"],
   sequência: ["sequence", "secuencia"],
   montanha: ["mountain", "montaña"],
+  "animação das capas": ["cover animations", "animación de las portadas"],
+  "fluxo do exame": ["exam flow", "flujo del examen"],
   ilustração: ["illustration", "ilustración"],
   "sequência de cortes": ["slice sequence", "secuencia de cortes"],
   laudo: ["report", "informe"],
@@ -1032,10 +1034,6 @@ export function montar(raiz, route, lang) {
     const seconds = t - chapterStarts[index];
     return { index, seconds, progress: seconds / (chapterStarts[index + 1] - chapterStarts[index]) };
   }
-  function selectChapter(player, i) {
-    const start = chapterStarts[i];
-    player.seek(start + (player.paused ? [1.6, 4, 8.5, 4][i] : 0));
-  }
 
   function slideIn(elements, direction) {
     if (rm.matches) return;
@@ -1050,44 +1048,57 @@ export function montar(raiz, route, lang) {
       );
     }
   }
+  // O relevo é fixo. Duas ondas percorrem as curvas em fases diferentes,
+  // abrindo e fechando o espaço entre elas sem deslocar a composição.
+  const landscapePeriod = 14;
+  let relief;
+  function makeRelief() {
+    return Array.from({ length: 82 }, (_, j) => {
+      const z = j / 81;
+      const ridge = (f, u, v, p, r) =>
+        Math.exp(-(Math.abs((f - u) / p) ** 1.61) - ((z - v) / r) ** 2);
+      return Float32Array.from({ length: 195 }, (_, i) => {
+        const f = i / 194 + z * 0.13;
+        return ridge(f, 0.8, 0.4, 0.135, 0.44)
+          + 0.41 * ridge(f, 0.539, 0.56, 0.13, 0.42)
+          + 0.32 * ridge(f, 1.01, 0.52, 0.124, 0.51)
+          + 0.084 * Math.sin(13 * f + z * 2)
+          + 0.06 * Math.sin(22 * f - z * 5);
+      });
+    });
+  }
   function landscape(t) {
     const c = ctx("#mountain"),
       w = c.canvas.clientWidth,
       h = c.canvas.clientHeight,
       d = Math.min(1.6, devicePixelRatio || 1);
-    if (
-      c.canvas.width !== Math.round(w * d) ||
-      c.canvas.height !== Math.round(h * d)
-    ) {
-      c.canvas.width = w * d;
-      c.canvas.height = h * d;
+    if (!w || !h) return;
+    const width = Math.round(w * d), height = Math.round(h * d);
+    if (c.canvas.width !== width || c.canvas.height !== height) {
+      c.canvas.width = width;
+      c.canvas.height = height;
     }
-    c.setTransform(d, 0, 0, d, 0, 0);
+    c.setTransform(width / w, 0, 0, height / h, 0, 0);
     c.clearRect(0, 0, w, h);
-    const small = w < 810,
-      y0 = small ? 0.85 : 0.74,
-      a = small ? 0.36 : 0.55;
-    const shift = 0.027 * Math.sin((t * pi) / 7);
-    for (let j = 0; j < 82; j++) {
-      let z = j / 81;
+    const small = w < 810, y0 = small ? 0.85 : 0.74, a = small ? 0.36 : 0.55;
+    const phase = tau * t / landscapePeriod;
+    relief ??= makeRelief();
+    for (let j = 0; j < relief.length; j++) {
+      const z = j / 81, row = relief[j];
+      const swell = 2 * phase - 4.2 * z;
+      const ripple = 3 * phase + 7 * z;
+      const weight = 0.48 + 0.52 * Math.sin(z * pi);
       c.beginPath();
-      for (let i = 0; i <= 194; i++) {
-        let x = i / 194,
-          f = x + z * 0.13 + shift;
-        const ridge = (u, v, p, r) =>
-          Math.exp(-(Math.abs((f - u) / p) ** 1.61) - ((z - v) / r) ** 2);
-        let p =
-          ridge(0.8, 0.4, 0.135, 0.44) +
-          0.41 * ridge(0.539, 0.56, 0.13, 0.42) +
-          0.32 * ridge(1.01, 0.52, 0.124, 0.51) +
-          0.084 * Math.sin(13 * f + z * 2) +
-          0.06 * Math.sin(22 * f - z * 5);
-        let y = h * (y0 + 0.26 * z - a * p);
+      for (let i = 0; i < row.length; i++) {
+        const x = i / 194;
+        const waves = 0.079 * Math.sin(12 * x - swell)
+          + 0.039 * Math.sin(20 * x + ripple)
+          + 0.015 * Math.sin(30 * x - 4 * phase - 11 * z);
+        const y = h * (y0 + 0.26 * z - a * (row[i] + weight * waves));
         if (i) c.lineTo(w * x, y);
         else c.moveTo(0, y);
       }
-      c.strokeStyle =
-        "rgba(255,255,252," + (0.1 + 0.58 * Math.sin(z * pi)) + ")";
+      c.strokeStyle = ink(0.1 + (0.53 + 0.07 * Math.cos(9 * z - phase * 2)) * Math.sin(z * pi));
       c.lineWidth = 0.84;
       c.stroke();
       c.lineTo(w, h);
@@ -1173,8 +1184,7 @@ export function montar(raiz, route, lang) {
       return;
     }
     for (const o of playing) {
-      if (now < o.holdUntil ||
-          (o.el.id === "modelCanvas" && document.activeElement?.closest(".modelDetail"))) {
+      if (now < o.holdUntil) {
         o.last = now;
         continue;
       }
@@ -1336,6 +1346,7 @@ export function montar(raiz, route, lang) {
       thyroid: "tireoide",
       company: "empresa",
       evidence: "evidencias",
+      institutions: "instituicoes",
     }[route] || "equipe";
   const pad = (i) => String(i).padStart(2, "0"),
     ctxIn = ctx;
@@ -1703,12 +1714,55 @@ export function montar(raiz, route, lang) {
     observer.observe(o.region);
     return o;
   }
+  function examFlow() {
+    const routePath = $("#examRoute");
+    const length = routePath.getTotalLength();
+    const signal = $(".flowSignal");
+    const lock = $(".lockShackle"), check = $(".identityCheck");
+    // Frações de comprimento dos quatro segmentos Bézier do arco.
+    const nodes = $$(".examNode").map(node => ({
+      node,
+      arrival: 0.42 + 5.5 * Number(node.dataset.at),
+      ring: node.querySelector(".echo"),
+      disc: node.querySelector(".disc"),
+    }));
+    register(".networkArt", "#pauseExam", 7.2, 0, t => {
+      const progress = clamp((t - 0.42) / 5.5);
+      const point = routePath.getPointAtLength(length * progress);
+      signal.setAttribute("transform", `translate(${point.x} ${point.y})`);
+      signal.setAttribute("opacity", String(cue(t, 0.1, 0.42) * (1 - cue(t, 5.92, 6.2))));
+      for (const {node, arrival, ring, disc} of nodes) {
+        const age = t - arrival;
+        if (age < -0.36 || age > 1.12) {
+          if (!node.hasAttribute("data-active")) continue;
+          node.removeAttribute("data-active");
+        } else node.setAttribute("data-active", "");
+        const pulse = cue(age, -0.32, 0.03) * (1 - cue(age, 0.39, 0.95));
+        const echo = cue(age, -0.12, 0.91);
+        ring.setAttribute("r", String(24 + 12 * echo));
+        ring.setAttribute("opacity", String(0.82 * Math.sin(pi * echo)));
+        disc.setAttribute("transform", "scale(" + (1 + 0.12 * pulse) + ")");
+        disc.setAttribute("fill", pulse > 0.48 ? "#f5f5f3" : "#101010");
+        disc.setAttribute("color", pulse > 0.48 ? "#101010" : "#fff");
+      }
+      const atLock = t - nodes[1].arrival;
+      const atCheck = t - nodes[3].arrival;
+      lock.setAttribute("transform", "translate(0 " +
+        (-4 * cue(atLock, -0.34, -0.04) * (1 - cue(atLock, 0, 0.22))) + ")");
+      check.setAttribute("stroke-dashoffset", String(
+        cue(atCheck, -0.32, -0.08) * (1 - cue(atCheck, -0.04, 0.34))));
+    }, "fluxo do exame", 0);
+  }
   function extras() {
     if (page === "equipe") return;
+    if (page === "instituicoes") return examFlow();
     if (page === "evidencias") {
       graficos(researchControls);
-      loop(ctxIn("#studyCover"), 688, 516, 1.6, clinicalArt);
-      loop(ctxIn("#segStudyCover"), 688, 516, 7.3, academicArt);
+      const clinical = ctxIn("#studyCover"), academic = ctxIn("#segStudyCover");
+      register(".coverPair", "#pauseCovers", 12, 0, t => {
+        loop(clinical, 688, 516, (t + 1.6) % 12, clinicalArt);
+        loop(academic, 688, 516, (t + 7.3) % 12, academicArt);
+      }, "animação das capas", 0);
       return;
     }
     const c = ctxIn("#sculpt");
@@ -1745,48 +1799,38 @@ export function montar(raiz, route, lang) {
       });
     }
     if (page === "plataforma") {
-      const panel = $("#explain"),
-        flow = ctxIn("#flowCanvas"),
-        buttons = $$(".stageTab");
-      let active = -1;
-      function renderTimeline(t) {
-        const { index: i, progress } = chapterAt(t);
-        if (active !== i) {
-          active = i;
-          Array.from(panel.children).forEach((el, k) => {
-            el.hidden = i !== k;
-          });
-          slideIn([panel, flow.canvas], 1);
-        }
-        buttons.forEach((b, k) => {
-          b.setAttribute("aria-pressed", k === i);
-          b.style.setProperty("--progress", k === i ? progress : 0);
-        });
+      const flow = ctxIn("#flowCanvas");
+      const steps = $$(".flowStep");
+      // A animação indica a etapa sem alterar a altura do texto durante a leitura.
+      const player = register("#flowCanvas", "#stopFlow", chapterStarts[4], 0.05, t => {
+        const { index } = chapterAt(t);
         workflow(flow, t);
+        steps.forEach((step, i) => step.classList.toggle("playing", i === index));
+      }, "fluxo", 1.6);
+      function reveal(step) {
+        const index = steps.indexOf(step);
+        if (index < 0) return;
+        steps.forEach(el => { el.open = el === step; });
+        player.pause(chapterStarts[index] + [1.6, 3.6, 5.1, 3.5][index]);
       }
-      const player = register(
-        "#flowCanvas",
-        "#stopFlow",
-        chapterStarts[4],
-        0.05,
-        renderTimeline,
-        "fluxo",
-        1.6,
-      );
-      buttons.forEach((b, i) => {
-        b.onclick = () => selectChapter(player, i);
-        b.onkeydown = (e) => {
-          if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
-            e.preventDefault();
-            let target = buttons[(i + (e.key === "ArrowLeft" ? 3 : 1)) % 4];
-            target.focus();
-            target.click();
-          }
-        };
-      });
-      ouvir(panel, "focusin", (e) => {
-        if (e.target.matches("a:focus-visible")) player.pause();
-      });
+      for (const step of steps) {
+        ouvir(step.querySelector("summary"), "click", e => {
+          if (step.open) return;
+          e.preventDefault();
+          reveal(step);
+          if (step.getBoundingClientRect().top < 76)
+            step.scrollIntoView({block:"start", behavior:"instant"});
+        });
+      }
+      const openByHash = () => {
+        const target = document.getElementById(location.hash.slice(1));
+        const step = target?.closest(".flowStep");
+        if (!step) return;
+        reveal(step);
+        target.scrollIntoView({block:"start", behavior:"instant"});
+      };
+      ouvir(window,"hashchange",openByHash);
+      openByHash();
     }
     if (page === "prostata") {
       const canvas = ctxIn("#sliceCanvas"),
@@ -1919,93 +1963,6 @@ export function montar(raiz, route, lang) {
     }).catch(() => { /* Mantenho a ilustração se a imagem não carregar. */ });
   }
   if (page === "inicio") {
-    // The demonstration and the explorer share the same sample geometry.
-    const layerButtons = $$("[data-model]");
-    const original = $("#originalAI");
-    const ai = ctx("#modelCanvas");
-    const stageTime = 5.5;
-    const legends = $$("[data-legend]");
-    const panels = layerButtons.map((_, i) => $("#info-" + i));
-    let activeLayer = -1, raw = false, progress = 0, comparing = false;
-    function paintModel(progress = 1) {
-      ai.setTransform(2.5, 0, 0, 2.5, 500, 425);
-      ai.clearRect(-200, -170, 400, 340);
-      drawT2(ai, 7);
-      if (!raw) anatomy(ai, 7, activeLayer ? 1 : progress,
-        activeLayer === 1 ? progress : activeLayer > 1 ? 1 : 0,
-        activeLayer === 2 ? progress : activeLayer === 3 ? 1 : 0, 1, 1);
-    }
-    function renderModel(t) {
-      const i = Math.floor(t / stageTime);
-      const elapsed = t % stageTime;
-      if (i !== activeLayer || elapsed >= 2.4) comparing = false;
-      const changed = i !== activeLayer || raw !== comparing;
-      if (changed) {
-        activeLayer = i;
-        raw = comparing;
-        layerButtons.forEach((button, index) => {
-          button.setAttribute("aria-pressed", String(index === i));
-          panels[index].hidden = index !== i;
-        });
-        legends.forEach(label => label.hidden = label.dataset.legend !== (raw ? "original" : String(i)));
-        original.setAttribute("aria-pressed", String(raw));
-        original.textContent = raw ?
-          ({pt:"Ver marcações", en:"Show overlays", es:"Ver marcas"})[lang] :
-          ({pt:"Ver original", en:"View original", es:"Ver original"})[lang];
-        $("#modelGrade").hidden = raw || i !== 3;
-        ai.canvas.setAttribute("aria-label", legends.find(label => !label.hidden).textContent);
-      }
-      layerButtons[i].style.setProperty("--elapsed", elapsed / stageTime);
-      const next = raw || rm.matches ? 1 : clamp(elapsed / 0.6);
-      if (changed || progress !== next) {
-        progress = next;
-        paintModel(ease(progress));
-      }
-    }
-    const modelPlayer = track("#modelCanvas", "#pauseModel", stageTime * layerButtons.length,
-      0, renderModel, "modelos de IA", 0.7);
-    const resume = $("#resumeModels");
-    let pinned = false;
-    ouvir(rm, "change", () => {
-      if (rm.matches) pin(false);
-    });
-    // Completa o traçado e a comparação inicial antes de segurar a leitura.
-    modelPlayer.reading = () => pinned && !comparing && progress >= 1;
-    function pin(value) {
-      pinned = value;
-      resume.hidden = !value;
-      modelPlayer.sync();
-      if (value) {
-        modelPlayer.b.classList.add("still");
-        modelPlayer.b.title = resume.textContent.trim();
-        modelPlayer.b.setAttribute("aria-label", modelPlayer.b.title);
-      }
-    }
-    function restart() {
-      pin(false);
-      modelPlayer.seek(activeLayer * stageTime + 0.7);
-      modelPlayer.resume();
-    }
-    ouvir(resume, "click", () => {
-      modelPlayer.b.focus({ preventScroll: true });
-      restart();
-      ai.canvas.scrollIntoView({ block: "center", behavior: rm.matches ? "instant" : "smooth" });
-    });
-    modelPlayer.b.onclick = () => {
-      if (pinned) restart();
-      else if (modelPlayer.paused) modelPlayer.resume();
-      else modelPlayer.pause();
-    };
-    layerButtons.forEach((button,i) => ouvir(button, "click", () => {
-      comparing = false;
-      if (!modelPlayer.paused) pin(true);
-      modelPlayer.seek(i * stageTime + (modelPlayer.paused ? 0.7 : 0));
-    }));
-    ouvir(original,"click", () => {
-      if (!modelPlayer.paused) pin(true);
-      comparing = !raw;
-      modelPlayer.seek(activeLayer * stageTime + (comparing ? 0 : 0.7));
-    });
     // Limita o custo dos 13 cortes sobrepostos em telas pequenas.
     function sizeHero() {
       const canvas = hero.canvas;
@@ -2028,7 +1985,7 @@ export function montar(raiz, route, lang) {
       .then((images) => {
         if (fim.signal.aborted) return;
         tissueFrames.push(...images);
-        lastMask = progress = -1;
+        lastMask = -1;
         sliceBank.length = 0;
         for (const track of tracks) track.render(track.t);
       })
@@ -2057,7 +2014,7 @@ export function montar(raiz, route, lang) {
       mountPlayer = track(
         "#mountain",
         "#pauseMount",
-        14,
+        landscapePeriod,
         0,
         landscape,
         "montanha",
@@ -2217,7 +2174,15 @@ export function montar(raiz, route, lang) {
   ouvir(rm, "change", () => {
     if (rm.matches) tracks.forEach((o) => o.pause(o.stillTime));
   });
-  ouvir(document, "visibilitychange", wake);
+  function resumeVisibleTracks() {
+    if (animation !== null) cancelAnimationFrame(animation);
+    animation = null;
+    const now = performance.now();
+    for (const o of tracks) o.last = now;
+    wake();
+  }
+  ouvir(document, "visibilitychange", resumeVisibleTracks);
+  ouvir(window, "pageshow", resumeVisibleTracks);
   ouvir(window, "scroll", scrollUpdate, { passive: true });
   ouvir(window, "resize", scrollUpdate);
   scrollUpdate();

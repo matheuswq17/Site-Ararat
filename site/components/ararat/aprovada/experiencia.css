@@ -392,27 +392,18 @@ header nav a.current {
   padding: 4% 0 4% 5%;
   margin: auto;
 }
-.networkArt .flowSignal {
-  opacity: 0;
-  stroke-dasharray: 0.01 110;
+.networkArt #pauseExam {
+  display: flex;
+  margin: 12px auto 0;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .networkArt.seen .flowSignal {
-    animation: traceExam 4.6s 0.45s linear both;
-  }
-  @keyframes traceExam {
-    from {
-      stroke-dashoffset: 0;
-      opacity: 0;
-    }
-    6%, 94% {
-      opacity: 1;
-    }
-    to {
-      stroke-dashoffset: -100;
-      opacity: 0;
-    }
-  }
+.coverColumn figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+}
+.mount .audiencePaths button {
+  text-shadow: 0 1px 3px #000, 0 0 9px #000, 0 0 18px #000;
 }
 @media (max-width: 850px) {
   .networkArt {

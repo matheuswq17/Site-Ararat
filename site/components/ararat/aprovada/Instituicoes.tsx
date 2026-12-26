@@ -5,6 +5,7 @@ import {
   Encerrar,
   Lista,
   Ficha,
+  Pausa,
 } from "./base";
 import type { Idioma } from "@/lib/ararat/conteudo";
 
@@ -75,14 +76,14 @@ export function Instituicoes({ idioma }: { idioma: Idioma }) {
         cena={
           <div
             className="networkArt lift"
-            role="img"
+          >
+            <svg viewBox="0 0 600 405" role="img"
             aria-label={t(
               "Hub, desidentificação local, Model na nuvem, reidentificação pelo Hub na rede do hospital e revisão no Viewer.",
               "Hub, local de-identification, Model in the cloud, re-identification by Hub on the hospital network and review in Viewer.",
               "Hub, desidentificación local, Model en la nube, reidentificación por Hub en la red del hospital y revisión en Viewer.",
             )}
-          >
-            <svg viewBox="0 0 600 405" aria-hidden="true">
+            >
               {Array.from({ length: 23 }, (_, i) => {
                 const d = i - 11;
                 return (
@@ -94,35 +95,13 @@ export function Instituicoes({ idioma }: { idioma: Idioma }) {
                   />
                 );
               })}
-              <g
-                className="flowSignal"
-                fill="none"
-                stroke="white"
-                strokeLinecap="round"
-              >
-                <defs>
-                  <path
-                    id="examRoute"
-                    pathLength="100"
-                    d="M52 333 C96 333 103 268 130 220 S210 86 300 86 S443 172 470 220 S504 333 548 333"
-                  />
-                </defs>
-                <use href="#examRoute" strokeWidth="24" opacity="0.16" />
-                <use href="#examRoute" strokeWidth="16" opacity="0.32" />
-                <use href="#examRoute" strokeWidth="10" />
-              </g>
-              <g fill="#101010" strokeWidth="1.6">
-                <circle cx="130" cy="220" r="23" />
-                <circle cx="470" cy="220" r="23" />
-              </g>
-              <g
-                fill="none"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M123 218v-4a7 7 0 0 1 14 0v4m-16 0h18v13h-18z M130 223v3" />
-                <path d="M473 215a5 5 0 1 1-10 0 5 5 0 0 1 10 0 M457 230c0-10 13-12 17-7m-1 4 4 4 8-10" />
+              <defs>
+                <path id="examRoute" d="M52 333 C96 333 103 268 130 220 S210 86 300 86 S443 172 470 220 S504 333 548 333" />
+              </defs>
+              <g className="flowSignal" fill="white" stroke="none" opacity="0">
+                <circle r="13" opacity=".16" />
+                <circle r="8" opacity=".32" />
+                <circle r="5" />
               </g>
               <g fill="white" stroke="none" textAnchor="middle">
                 <text x="98" y="112" fontSize="25">
@@ -166,25 +145,34 @@ export function Instituicoes({ idioma }: { idioma: Idioma }) {
                 strokeWidth="1.3"
               />
               {[
-                [52, 333],
-                [300, 86],
-                [548, 333],
-              ].map(([x, y], i) => (
-                <g key={x}>
-                  <circle r="22" cx={x} cy={y} fill="#101010" />
-                  <text
-                    x={x}
-                    y={y + 7}
-                    fill="white"
-                    stroke="none"
-                    textAnchor="middle"
-                    fontSize="20"
-                  >
-                    0{i + 1}
-                  </text>
+                {x: 52, y: 333, at: 0, label: "01"},
+                {x: 130, y: 220, at: 0.19424, label: "lock"},
+                {x: 300, y: 86, at: 0.5, label: "02"},
+                {x: 470, y: 220, at: 0.80576, label: "identity"},
+                {x: 548, y: 333, at: 1, label: "03"},
+              ].map(({x, y, at, label}) => (
+                <g key={label} className="examNode" data-at={at} transform={`translate(${x} ${y})`}>
+                  <circle className="echo" r="24" fill="none" opacity="0" strokeWidth="1.5" />
+                  <g className="disc" color="#fff" fill="#101010">
+                    <circle r="22" strokeWidth="1.4" />
+                    {label === "lock" ? (
+                      <g fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                        <path className="lockShackle" d="M-7 -2v-4a7 7 0 0 1 14 0v4" />
+                        <path d="M-9 -2h18v13h-18z M0 3v3" />
+                      </g>
+                    ) : label === "identity" ? (
+                      <g fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M3 -5a5 5 0 1 1-10 0 5 5 0 0 1 10 0 M-13 10c0-10 13-12 17-7" />
+                        <path className="identityCheck" d="M3 7l4 4 8-10" pathLength="1" strokeDasharray="1 1" />
+                      </g>
+                    ) : (
+                      <text y="7" fill="currentColor" stroke="none" textAnchor="middle" fontSize="20">{label}</text>
+                    )}
+                  </g>
                 </g>
               ))}
             </svg>
+            <Pausa id="pauseExam" idioma={idioma} />
           </div>
         }
       >

@@ -5,7 +5,7 @@ const base = process.argv[2] ?? "http://127.0.0.1:3302";
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_BIN,
 });
-async function exercise(path, width, developed) {
+async function exercise(path, width) {
   const page = await browser.newPage({
     viewport: { width, height: 844 },
     reducedMotion: "no-preference",
@@ -122,40 +122,17 @@ async function exercise(path, width, developed) {
     await click("#pauseDesk");
     await click("#mask");
     await active("#sliceTarget");
-    await center(".modelChoices");
-    await playing("#pauseModel");
-    await center("#modelCanvas");
-    await active('[data-model="1"]');
-    await click('[data-model="3"]');
-    await active('[data-model="3"]');
-    const chosen = await locate("#info-3 a").getAttribute("href");
-    await center("#info-3");
-    await page.waitForTimeout(15100);
-    assert.equal(
-      await locate(".modelDetail a:visible").getAttribute("href"),
-      chosen,
-    );
-    await active('[data-model="3"]');
-    await locate("#modelGrade").waitFor();
-    assert.equal(await locate("#info-3 .modelStage").innerText(), developed);
-    await click("#originalAI");
-    assert(await locate("#modelGrade").isHidden());
-    await locate("#modelGrade").waitFor();
-    await click("#resumeModels");
-    await playing("#pauseModel");
-    await active('[data-model="0"]');
-    await click("#pauseModel");
-    await click('[data-model="3"]');
-    await playing("#pauseModel", false);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.waitForSelector("#pauseHero.still");
     await playing("#pauseDesk", false);
-    await playing("#pauseModel", false);
-    await click('[data-model="3"]');
-    await locate("#modelGrade").waitFor();
-    await center("#modelCanvas");
-    await click("#pauseModel");
-    await progress('[data-model="3"]', "--elapsed");
+    await click("#sliceOriginal");
+    assert(await locate("#sliceGrade").isHidden());
+    await click("#sliceTarget");
+    await active("#sliceTarget");
+    assert.equal(await locate(".demoActions a").count(), 2);
+    assert.equal(await locate(".caseGrid a").count(), 3);
+    assert.match(await locate(".caseGrid .decision").getAttribute("href"), /cena=5#video$/);
+    assert.match(await locate(".below a[href$='#componentes']").getAttribute("href"), /#componentes$/);
     assert.deepEqual(errors, []);
     console.log(path, "OK", width);
   } finally {
@@ -164,9 +141,9 @@ async function exercise(path, width, developed) {
 }
 try {
   await Promise.all([
-    exercise("/pt", 390, "Desenvolvido"),
-    exercise("/", 1366, "Developed"),
-    exercise("/es", 320, "Desarrollado"),
+    exercise("/pt", 390),
+    exercise("/", 1366),
+    exercise("/es", 320),
   ]);
 } finally {
   await browser.close();

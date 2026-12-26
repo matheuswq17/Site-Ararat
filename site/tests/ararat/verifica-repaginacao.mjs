@@ -142,19 +142,18 @@ for (const route of ["/", "/pt", "/es"])
   for (const id of [
     "hero",
     "desk",
-    "modelCanvas",
     "mountain",
     "pauseHero",
     "pauseDesk",
     "modelos",
+    "plataforma",
+    "evidencias",
+    "sliceGrade",
     "pauseMount",
     "mask",
     "slice",
     "sliceTarget",
-    "info-3",
-    "originalAI",
     "laudo",
-    "solucoes",
     "segmentacao",
     "number",
   ])
@@ -175,7 +174,11 @@ for (const route of ["/", "/pt", "/es"]) {
   assert(note.includes('src="/ararat/pesquisa/einstein.png"'));
   assert.match(note, /(?:Cinco dos sete autores|Five of the seven authors|Cinco de los siete autores)[^<]*Hospital Israelita Albert Einstein/);
   assert(html.includes('href="' + researchPath + '#estudo-isup"'));
-  assert.equal((html.match(/data-model="/g) || []).length, 4);
+  assert.equal((html.match(/class="watchDemo"|class="btn watchDemo"/g) || []).length, 1);
+  assert.match(html, /class="caseDemo"[^>]*cena=0#video"[^>]*>[^<]+(?:<!-- -->)?\s*<span>1:54/);
+  assert.match(html, /class="decision"[^>]*cena=5#video"/);
+  assert(html.includes('#componentes"'));
+  assert(!html.includes('id="modelCanvas"'));
   const strip = html.slice(
     html.indexOf('id="slice"'),
     html.indexOf('class="sliceActions"'),
@@ -219,6 +222,9 @@ for (const route of ["/research", "/pt/pesquisa", "/es/investigacion"]) {
 for (const route of ["/platform", "/pt/plataforma", "/es/plataforma"]) {
   const { html, ids } = pages.get(route);
   assert(ids.includes("laudo"));
+  assert.equal((html.match(/class="flowStep"/g) || []).length, 4);
+  assert(ids.includes("recursos") && ids.includes("revisar"));
+  assert(html.includes('#requisitos"'));
   assert.equal((html.match(/aria-controls="report[0-3]"/g) || []).length, 4);
   for (const id of ["report0", "report1", "report2", "report3"])
     assert(ids.includes(id));
@@ -230,17 +236,19 @@ for (const route of ["/research", "/pt/pesquisa", "/es/investigacion"]) {
   const { html, ids } = pages.get(route);
   assert(ids.includes("segmentacao"));
   const deck = html.slice(
-    html.indexOf('id="studyDeck"'),
-    html.indexOf('class="wrap miniNav"'),
+    html.indexOf('id="resumo"'),
+    html.indexOf('id="estudo-isup"'),
   );
   assert.match(deck, /href="#estudo-isup"[\s\S]*Clinical Radiology/);
   assert.match(
     deck,
     /href="#segmentacao"[\s\S]*Academic Radiology[\s\S]*einstein.png/,
   );
-  assert.equal((deck.match(/data-shift=/g) || []).length, 2);
+  assert(!deck.includes("data-shift="));
+  assert(deck.includes('id="studyCover"') && deck.includes('id="segStudyCover"'));
   assert.equal((html.match(/data-count=/g) || []).length, 19);
-  for (const id of ["sculpt", "segArt", "stopSculpt"]) assert(ids.includes(id));
+  assert(!ids.includes("studyDeck"));
+  assert(ids.includes("pauseCovers"));
   const published = html.slice(
     html.indexOf('id="estudo-isup"'),
     html.indexOf('id="segmentacao"'),
@@ -264,6 +272,12 @@ for (const route of ["/research", "/pt/pesquisa", "/es/investigacion"]) {
   ])
     assert(html.includes(token));
   assert.equal((html.match(/class="overlapRow"/g) || []).length, 4);
+}
+for (const route of ["/institutions", "/pt/instituicoes", "/es/instituciones"]) {
+  const {html, ids} = pages.get(route);
+  assert(ids.includes("pauseExam") && ids.includes("examRoute"));
+  const stops = [...html.matchAll(/class="examNode" data-at="([^"]+)"/g)];
+  assert.deepEqual(stops.map(s => Number(s[1])), [0, 0.19424, 0.5, 0.80576, 1]);
 }
 for (const name of [
   "series",

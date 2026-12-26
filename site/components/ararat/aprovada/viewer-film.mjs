@@ -16,7 +16,7 @@ const transcript = [
   "Mas o que muda quando o radiologista revisa essas informações? Veja este exemplo. A versão automática descreve dois achados. Já a versão revisada, apenas um. O radiologista ainda pode escolher entre um relatório completo ou resumido. Tudo isso, em um único ambiente. Da análise das imagens à elaboração do laudo, a inteligência artificial auxilia o trabalho do radiologista. E a decisão final... é do radiologista."
 ];
 const stamp = n => Math.floor(Math.round(n)/60)+":"+String(Math.round(n)%60).padStart(2,"0");
-export function selectFilm(root, t, signal) {
+export function selectFilm(root, t, signal, locale) {
   const q = sel => root.querySelector(sel);
   const detail = new URLSearchParams(location.search).get("demo")==="viewer";
   const nav = document.createElement("div");
@@ -34,7 +34,7 @@ export function selectFilm(root, t, signal) {
   const all = document.createElement("button");
   all.type="button";
   all.className="filmAll";
-  all.textContent=t("Ver vídeo completo","Watch full video","Ver vídeo completo");
+  all.textContent=t("Ver vídeo completo","Watch full video","Ver vídeo completo") + (detail ? " · 1:54" : " · 32 s");
   nav.append(all);
   root.prepend(nav);
   const original=Array.from(root.children).filter(node=>node!==nav);
@@ -49,15 +49,15 @@ export function selectFilm(root, t, signal) {
       <div class="ar-grid">
         <div class="ar-player" tabindex="0" role="group" aria-label="${title}">
           <video controls muted playsinline preload="none" width="1920" height="1080" lang="pt-BR" aria-label="${title}" poster="${base}capa.webp" src="${base}viewer.mp4">
-          <track kind="subtitles" label="Português" srclang="pt-BR" src="${base}legendas.pt-BR.vtt"></video>
+          <track kind="subtitles" label="${t("Português","English","Español")}" srclang="${locale}" src="${base}legendas.${t("pt-BR","en","es")}.vtt"></video>
           <div class="viewerSubs" aria-hidden="true"></div>
         </div>
         <aside class="ar-chapters" aria-label="${label}"><div class="ar-label">${label}</div>
           ${chapters.map(([time,...names])=>`<button type="button" class="ar-row" data-time="${time}"><span class="ar-stamp">${stamp(time)}</span><span class="ar-name">${t(...names)}</span><i aria-hidden="true"></i></button>`).join("")}
         </aside>
       </div>
-      <div class="ar-foot"><span>${t("Áudio e legendas em português","Portuguese audio and subtitles","Audio y subtítulos en portugués")}</span>
-        <details><summary>${t("Transcrição do vídeo","Video transcript","Transcripción del vídeo")}</summary>
+      <div class="ar-foot"><span>${t("Áudio e legendas em português","Portuguese audio · English subtitles","Audio en portugués · Subtítulos en español")}</span>
+        <details><summary>${t("Transcrição do vídeo","Transcript in Portuguese","Transcripción en portugués")}</summary>
           <div lang="pt-BR"></div>
         </details>
       </div>`;

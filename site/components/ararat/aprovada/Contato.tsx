@@ -275,11 +275,11 @@ export function Contato({
             <p>{c.apoio}</p>
           </div>
           <canvas ref={canvas} aria-hidden="true" />
-          <div className="contacts">
+          {modal && <div className="contacts">
             <div className="network">
               <Redes />
             </div>
-          </div>
+          </div>}
         </div>
         <section>
           <div className="formBody">
@@ -451,6 +451,7 @@ export function Contato({
                 />
               )}
             </form>
+            {!modal && <div className="endSocial"><Redes /></div>}
           </div>
         </section>
       </div>

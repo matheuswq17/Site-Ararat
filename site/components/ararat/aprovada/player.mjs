@@ -17,9 +17,47 @@ const svg = (k) =>
   '<svg aria-hidden="true" viewBox="0 0 24 24">' + icons[k] + "</svg>";
 const fmt = (n) =>
   Math.floor(n / 60) + ":" + String(Math.floor(n % 60)).padStart(2, "0");
+// Keep each film's reading position within the page. A chapter link always
+// overrides it, even when the address already ends with that exact fragment.
 export function initPlayer(root, locale = "pt", signal) {
+  const positions = new Map();
+  const route = url => url.pathname.replace(/(?:\.html|\/)$/, "");
+  const filmOf = url => url.searchParams.get("demo") === "viewer";
+  let current, lifecycle, controller;
+  function loadFilm(url, restore, focus = false) {
+    if (controller) positions.set(current, controller.snapshot());
+    lifecycle?.abort();
+    lifecycle = new AbortController();
+    current = filmOf(url);
+    controller = mountFilm(root, locale, lifecycle.signal, restore ? positions.get(current) : null);
+    if (focus) root.querySelector(".ar-player").focus({ preventScroll: true });
+  }
+  loadFilm(new URL(location.href), false);
+  signal.addEventListener("abort", () => lifecycle.abort(), {once: true});
+  document.addEventListener("click", e => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    const a = e.target.closest("a[href]");
+    if (!a || a.target || a.hasAttribute("download")) return;
+    const url = new URL(a.href);
+    if (url.origin !== location.origin || route(url) !== route(location) || url.hash !== "#video") return;
+    e.preventDefault();
+    const tab = !!a.closest(".filmModes");
+    if (tab && filmOf(url) === current) return;
+    if (url.href !== location.href) history.pushState({ arFilm: true }, "", url.href);
+    if (filmOf(url) !== current) loadFilm(url, tab, true);
+    else controller.open(Number(url.searchParams.get("cena") || 0));
+  }, {signal});
+  window.addEventListener("popstate", () => {
+    const url = new URL(location.href);
+    if (filmOf(url) !== current) loadFilm(url, true);
+    else if (url.hash === "#video") controller.frame();
+  }, {signal});
+  return () => controller.interrupt();
+}
+
+function mountFilm(root, locale, signal, saved) {
   const t = (pt, en, es) => (locale === "en" ? en : locale === "es" ? es : pt);
-  const detailed = selectFilm(root, t, signal);
+  const detailed = selectFilm(root, t, signal, locale);
   const $ = (sel) => root.querySelector(sel),
     video = $("video"),
     box = $(".ar-player");
@@ -75,7 +113,7 @@ export function initPlayer(root, locale = "pt", signal) {
     error = $(".ar-error");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let visible = false,
-    auto = !detailed,
+    auto = true,
     lastVolume = 1,
     last = -1,
     raf,
@@ -137,13 +175,43 @@ export function initPlayer(root, locale = "pt", signal) {
     vol.setAttribute("aria-valuetext", Math.round(vol.value * 100) + "%");
     root.classList.toggle("ar-muted", muted());
   }
-  const attempt = () =>
+  // User Timing fica somente nas ferramentas do navegador. Sem envio de eventos.
+  const prefix = detailed ? "ararat.viewer." : "ararat.fluxo.";
+  let firstPlay = true;
+  let waitingSince;
+  function sample(name, start) {
+    performance.measure(prefix + name, { start, end: performance.now() });
+  }
+  function firstFrame(name) {
+    const start = performance.now();
+    if (video.requestVideoFrameCallback) {
+      video.requestVideoFrameCallback(() => {
+        if (!signal.aborted) sample(name, start);
+      });
+    } else {
+      video.addEventListener("playing", () => sample(name, start), {once: true, signal});
+    }
+  }
+  on(video, "waiting", () => {
+    if (!video.paused && !video.seeking && video.currentTime > 0) waitingSince ??= performance.now();
+  });
+  on(video, "playing", () => {
+    if (waitingSince != null) sample("espera", waitingSince);
+    waitingSince = undefined;
+  });
+  for (const event of ["pause", "seeking"]) on(video, event, () => { waitingSince = undefined; });
+  const attempt = () => {
+    if (firstPlay) {
+      firstPlay = false;
+      firstFrame(auto ? "inicio-automatico" : "inicio-manual");
+    }
     video.play().catch((e) => {
       if (e.name !== "AbortError") {
         blocked = true;
         state();
       }
     });
+  };
   const toggle = () => {
     auto = false;
     if (video.paused || video.ended) attempt();
@@ -215,20 +283,29 @@ export function initPlayer(root, locale = "pt", signal) {
   on($(".ar-forward"),"click",()=>jump(video.currentTime+5));
   if (detailed) {
     const cc=$(".ar-cc"), sub=$(".viewerSubs");
-    label(cc,t("Legendas em português","Portuguese subtitles","Subtítulos en portugués"));
+    label(cc,t("Legendas em português","English subtitles","Subtítulos en español"));
     on(cc,"click",()=>{
       sub.hidden=!sub.hidden;
       cc.setAttribute("aria-pressed", String(!sub.hidden));
     });
   }
+  function frame() {
+    if (signal.aborted || isFull()) return;
+    const compact = matchMedia("(orientation: landscape) and (max-height: 520px)").matches;
+    (compact ? box : root).scrollIntoView({block: "start", behavior: "instant"});
+    const bounds = box.getBoundingClientRect();
+    if (bounds.bottom > innerHeight)
+      window.scrollBy({top: Math.min(bounds.top - 75, bounds.bottom - innerHeight + 10), behavior: "instant"});
+  }
   function startAt(second) {
     auto = false;
+    firstFrame("capitulo-" + starts.indexOf(second));
     jump(second);
     attempt();
-    const bounds=box.getBoundingClientRect();
-    if(bounds.top<76 || bounds.bottom>innerHeight) box.scrollIntoView({
-      block:"center", behavior:reduced.matches?"instant":"smooth"
-    });
+    if (!isFull()) {
+      frame();
+      box.focus({preventScroll:true});
+    }
   }
   on($(".filmAll"),"click",()=>startAt(0));
   on(vol, "input", () => {
@@ -395,16 +472,28 @@ export function initPlayer(root, locale = "pt", signal) {
   if (video.error) showError();
   video.controls = false;
   root.classList.add("ar-enhanced");
+  on(root, "click", event => {
+    if (event.target.closest(".innerContact")) performance.mark(prefix + "pedido-demo");
+  });
   const chapter = new URLSearchParams(location.search).get("cena");
-  if (location.hash === "#video" && chapter && /^[0-5]$/.test(chapter) && rows[Number(chapter)]) {
-    auto = true;
+  const targeted = location.hash === "#video";
+  if (saved || targeted) {
+    auto = saved ? saved.playing : true;
     video.preload = "metadata";
-    const start = Number(rows[Number(chapter)].dataset.time);
-    jump(start);
+    const position = saved?.position ?? starts[Number(chapter)] ?? 0;
+    if (!saved && chapter !== null && starts.includes(position))
+      firstFrame("link-" + starts.indexOf(position));
+    jump(position);
+    if (saved) video.playbackRate = saved.rate;
   }
   observer.observe(video);
-  if (location.hash==="#video") requestAnimationFrame(()=>{
-    if(!signal.aborted) root.scrollIntoView({behavior:"instant",block:"start"});
+  if (targeted) requestAnimationFrame(frame);
+  let turnFrame;
+  on(window, "orientationchange", () => {
+    const bounds = box.getBoundingClientRect();
+    if (bounds.bottom < 0 || bounds.top > innerHeight) return;
+    clearTimeout(turnFrame);
+    turnFrame = setTimeout(frame, 300);
   });
   const contact = document.querySelector("#contact");
   let resumeAfterContact = false;
@@ -420,6 +509,7 @@ export function initPlayer(root, locale = "pt", signal) {
     () => {
       root.classList.remove("ar-enhanced", "ar-running", "ar-muted");
       observer.disconnect();
+      clearTimeout(turnFrame);
       cancelAnimationFrame(raf);
       video.pause();
       video.controls = true;
@@ -428,8 +518,17 @@ export function initPlayer(root, locale = "pt", signal) {
     },
     { once: true },
   );
-  return () => {
-    resumeAfterContact = !video.paused && muted();
-    video.pause();
+  return {
+    snapshot: () => ({
+      position: video.ended ? 0 : video.currentTime,
+      playing: !video.paused || (auto && !video.ended),
+      rate: video.playbackRate,
+    }),
+    frame,
+    open(index) { startAt(starts[index] ?? 0); },
+    interrupt() {
+      resumeAfterContact = !video.paused && muted();
+      video.pause();
+    },
   };
 }

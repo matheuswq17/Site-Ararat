@@ -106,11 +106,12 @@ export function Capas({
       <figure className="coverColumn">
         <div className="coverPair">{capas}</div>
         <figcaption>
-          {t(
+          <span>{t(
             "Capas ilustrativas · Selecione uma capa para ler o estudo.",
             "Illustrative covers · Select a cover to read the study.",
             "Portadas ilustrativas · Seleccione una portada para leer el estudio.",
-          )}
+          )}</span>
+          <Pausa id="pauseCovers" idioma={idioma} />
         </figcaption>
       </figure>
     );

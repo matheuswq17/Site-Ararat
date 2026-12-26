@@ -1,17 +1,12 @@
 import { Capas } from "./Capas";
 import { Segmentacao } from "./Segmentacao";
 import type { Idioma } from "@/lib/ararat/conteudo";
-import { Abertura, Guia, LinkAcao as Link, Encerrar, dados } from "./base";
+import { LinkAcao as Link, Encerrar, dados } from "./base";
 export function Evidencias({ idioma }: { idioma: Idioma }) {
   const { db, t } = dados(idioma),
     e = db.evidencia,
     pub = db.publicacao,
     doi = "https://doi.org/" + pub.doi;
-  const classificacao = t(
-    "Classificação ISUP",
-    "ISUP classification",
-    "Clasificación ISUP",
-  );
   const contornos = t("Segmentação", "Segmentation", "Segmentación");
   const publicado = t("Publicado", "Published", "Publicado");
   const submetido = t("Submetido", "Submitted", "Enviado");
@@ -20,16 +15,8 @@ export function Evidencias({ idioma }: { idioma: Idioma }) {
       status: publicado,
       revista: "Clinical Radiology",
       destino: "#estudo-isup",
-      titulo: t(
-        "O que foi publicado?",
-        "What has been published?",
-        "¿Qué se ha publicado?",
-      ),
-      texto: t(
-        "A equipe investigou se a radiômica em T2 distingue grupos de grau ISUP em 112 lesões já localizadas na base PROSTATEx.",
-        "The team tested whether T2 radiomics could distinguish ISUP grade groups in 112 previously located lesions from PROSTATEx.",
-        "El equipo evaluó si la radiómica en T2 distingue grupos de grado ISUP en 112 lesiones ya localizadas de PROSTATEx.",
-      ),
+      titulo: t("A imagem em T2 distingue grupos ISUP?", "Can T2 imaging distinguish ISUP groups?", "¿La imagen T2 distingue grupos ISUP?"),
+      texto: t("O estudo avaliou 112 lesões já localizadas na base PROSTATEx. Não testou a detecção automática nem a classificação PI-RADS.", "The study evaluated 112 previously located PROSTATEx lesions. It did not test automatic detection or PI-RADS scoring.", "El estudio evaluó 112 lesiones ya localizadas en PROSTATEx. No probó la detección automática ni la clasificación PI-RADS."),
       link: t(
         "Ver a classificação ISUP",
         "Explore ISUP classification",
@@ -40,16 +27,8 @@ export function Evidencias({ idioma }: { idioma: Idioma }) {
       status: submetido,
       revista: "Academic Radiology",
       destino: "#segmentacao",
-      titulo: t(
-        "O que foi submetido?",
-        "What has been submitted?",
-        "¿Qué se ha enviado?",
-      ),
-      texto: t(
-        "Em outro estudo, a equipe mediu quanto os contornos da próstata e das lesões gerados pela IA coincidem com os de referência em exames da coleção da UCLA.",
-        "A separate study measured how closely AI outlines of the prostate and lesions matched reference contours on scans from the UCLA collection.",
-        "En otro estudio, el equipo midió cuánto coinciden los contornos de la próstata y de las lesiones generados por la IA con los de referencia en estudios de la colección de UCLA.",
-      ),
+      titulo: t("Até onde os contornos coincidem?", "How closely do the contours match?", "¿Cuánto coinciden los contornos?"),
+      texto: t("O teste interno comparou os contornos da próstata e das lesões com referências da UCLA. O artigo foi submetido e ainda não foi publicado.", "An internal test compared prostate and lesion outlines with UCLA references. The paper was submitted and has not yet been published.", "Una prueba interna comparó contornos de próstata y lesiones con referencias de UCLA. El artículo está enviado y aún no se ha publicado."),
       link: t(
         "Ver a segmentação",
         "Explore segmentation",
@@ -79,39 +58,15 @@ export function Evidencias({ idioma }: { idioma: Idioma }) {
   ] as const;
   return (
     <>
-      <Abertura
-        idioma={idioma}
-        pagina="evidence"
-        titulo={t(
-          "O que já foi avaliado?",
-          "What has been evaluated?",
-          "¿Qué se ha evaluado?",
-        )}
-        texto={t(
-          "Dois estudos independentes em RM de próstata. Publicamos o estudo de classificação ISUP e submetemos o de segmentação, que tem coautores do Hospital Israelita Albert Einstein.",
-          "Two independent studies in prostate MRI. Our ISUP classification study is published. Our submitted segmentation study includes coauthors from Hospital Israelita Albert Einstein.",
-          "Dos estudios independientes de RM de próstata. Publicamos el de clasificación ISUP y enviamos el de segmentación, con coautores del Hospital Israelita Albert Einstein.",
-        )}
-        cena={<Capas idioma={idioma} />}
-      >
-        <Link destino="#resumo" tipo="btn">
-          {rapido}
-        </Link>
-        <Link destino="#segmentacao">
-          {t(
-            "Estudo de segmentação",
-            "Segmentation study",
-            "Estudio de segmentación",
-          )}
-        </Link>
-      </Abertura>
-      <Guia
-        itens={[
-          ["resumo", t("Resumo", "Summary", "Resumen")],
-          ["estudo-isup", classificacao],
-          ["segmentacao", contornos],
-        ]}
-      />
+      <section className="wrap researchHead">
+        <div className="tag">{t("Evidências", "Evidence", "Evidencia")}</div>
+        <h1>{t("O que já foi avaliado?", "What has been evaluated?", "¿Qué se ha evaluado?")}</h1>
+        <p>{t(
+          "Dois estudos de RM de próstata investigam perguntas diferentes. Veja o que cada um permite concluir.",
+          "Two prostate MRI studies address different questions. Explore their findings and limits.",
+          "Dos estudios de RM de próstata abordan preguntas distintas. Conozca sus resultados y límites.",
+        )}</p>
+      </section>
       <div className="studyLinks">
         <div className="wrap">
           <a href="#resumo">{t("Resumo", "Summary", "Resumen")}</a>

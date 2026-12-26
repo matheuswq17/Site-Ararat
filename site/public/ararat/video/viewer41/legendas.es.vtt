@@ -1,0 +1,165 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.340
+Mira dónde ha marcado la IA.
+
+00:00:02.530 --> 00:00:05.460
+¿Encuentras ese mismo punto en la
+otra imagen?
+
+00:00:05.710 --> 00:00:06.720
+Fíjate.
+
+00:00:07.000 --> 00:00:08.140
+La imagen cambia.
+
+00:00:08.190 --> 00:00:09.600
+La región es la misma.
+
+00:00:09.850 --> 00:00:11.100
+En ARARAT Viewer,
+
+00:00:11.100 --> 00:00:13.740
+cuando selecciono un punto en la
+secuencia T2,
+
+00:00:13.760 --> 00:00:15.570
+la mira sigue automáticamente
+
+00:00:15.580 --> 00:00:17.780
+la región correspondiente en ADC.
+
+00:00:17.970 --> 00:00:20.000
+Aquí, la inteligencia artificial
+
+00:00:20.000 --> 00:00:22.040
+ya ha segmentado la próstata
+
+00:00:22.040 --> 00:00:24.400
+y sus distintas zonas anatómicas,
+
+00:00:24.420 --> 00:00:26.930
+y ha identificado dos posibles
+hallazgos,
+
+00:00:26.960 --> 00:00:28.600
+resaltados en naranja.
+
+00:00:28.680 --> 00:00:30.910
+Al recorrer los cortes del examen,
+
+00:00:30.930 --> 00:00:32.870
+las imágenes de T2 y ADC
+
+00:00:32.870 --> 00:00:34.880
+se actualizan al mismo tiempo,
+
+00:00:34.880 --> 00:00:36.760
+y puedo seguir estos hallazgos
+
+00:00:36.760 --> 00:00:39.010
+en distintas secuencias de la
+resonancia.
+
+00:00:39.150 --> 00:00:42.600
+¿Dónde está cada hallazgo con
+respecto al otro?
+
+00:00:43.020 --> 00:00:45.650
+Con la reconstrucción
+tridimensional de la próstata,
+
+00:00:45.670 --> 00:00:47.960
+puedo girar el modelo libremente
+
+00:00:47.960 --> 00:00:50.200
+y ver la posición de cada hallazgo
+
+00:00:50.200 --> 00:00:51.670
+desde distintos ángulos.
+
+00:00:51.740 --> 00:00:53.700
+El radiólogo también puede
+
+00:00:53.700 --> 00:00:56.440
+medir directamente sobre las
+imágenes
+
+00:00:56.440 --> 00:00:59.820
+y trazar a mano el contorno de
+nuevos hallazgos.
+
+00:00:59.960 --> 00:01:03.040
+¿Cómo llega toda esta información
+al informe?
+
+00:01:03.220 --> 00:01:05.100
+ARARAT genera automáticamente
+
+00:01:05.100 --> 00:01:08.000
+un borrador para que lo revise el
+radiólogo.
+
+00:01:08.050 --> 00:01:11.130
+Este documento reúne las
+características de los hallazgos,
+
+00:01:11.130 --> 00:01:13.000
+imágenes multiparamétricas,
+
+00:01:13.000 --> 00:01:14.220
+datos radiómicos
+
+00:01:14.220 --> 00:01:17.580
+y gráficos que comparan el caso
+con una población de referencia.
+
+00:01:17.620 --> 00:01:19.280
+También se puede ver
+
+00:01:19.280 --> 00:01:21.490
+la ubicación anatómica de cada
+hallazgo
+
+00:01:21.490 --> 00:01:23.960
+y consultar el texto estructurado
+del informe.
+
+00:01:24.080 --> 00:01:27.800
+¿Qué cambia cuando el radiólogo
+revisa esta información?
+
+00:01:27.980 --> 00:01:29.070
+Veamos este ejemplo.
+
+00:01:29.200 --> 00:01:32.100
+El informe automático describe dos
+hallazgos.
+
+00:01:32.230 --> 00:01:34.960
+La versión revisada solo incluye
+uno.
+
+00:01:35.130 --> 00:01:37.020
+El radiólogo también puede elegir
+
+00:01:37.020 --> 00:01:39.370
+entre un informe completo o
+resumido.
+
+00:01:39.480 --> 00:01:41.780
+Todo en un mismo entorno.
+
+00:01:41.880 --> 00:01:44.680
+Desde el análisis de las imágenes
+hasta el informe,
+
+00:01:44.700 --> 00:01:48.230
+la IA ayuda al radiólogo en su
+trabajo.
+
+00:01:48.340 --> 00:01:49.800
+Y la decisión final…
+
+00:01:50.080 --> 00:01:51.740
+es del radiólogo.

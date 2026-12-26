@@ -1,0 +1,127 @@
+/* Hierarquia da demonstração e do caso clínico */
+.intro .demoActions {display:flex; gap:12px 22px; flex-wrap:wrap; align-items:center}
+.intro .demoActions a {display:inline-flex; align-items:center; justify-content:center; gap:.58em; min-height:46px; white-space:nowrap; font-weight:550}
+.intro .demoActions .watchDemo span,.demoActions .caseDemo span {display:inline; padding-left:.58em; border-left:1px solid currentColor; font-size:.91em; opacity:.8; font-weight:450}
+.intro .demoActions .caseDemo {border:1px solid #ffffff65; border-radius:7px;padding:10px 16px;color:inherit; transition:border-color .18s}
+.intro .demoActions .caseDemo:hover {border-color:white}
+.first .status a {min-height:40px}
+.workstation .sliceIntro {margin-top:20px;max-width:49ch;font-size:clamp(1rem,1.36vw,1.32rem);line-height:1.42;color:#4b4b49}
+.workstation .below {align-items:center;flex-wrap:wrap}
+.caseStrip .caseLead {margin:20px 0 0; max-width:62ch;font-size:clamp(1.12rem,1.65vw,1.55rem);line-height:1.38;color:#c8c8c5}
+.caseStrip .caseGrid {grid-template-columns:1fr 1fr 1.24fr;align-items:end}
+.caseGrid a {min-width:0}
+.caseGrid a>span {line-height:1.25}
+.caseGrid a img {outline:1px solid #ffffff29; outline-offset:-1px}
+.caseGrid small {color:#bfbfbc;font-variant-numeric:tabular-nums}
+.caseGrid .decision img {outline-color:#ffffff99}
+.caseGrid .decision small {color:white;font-weight:650}
+.caseStrip .caseFoot {border-color:#ffffff39}
+.caseStrip .caseFoot .viewerFull {background:#f6f6f4;color:#111}
+.caseStrip .caseFoot .viewerFull:hover {background:#ddd}
+.homeSources.light {--dim:#50504f;--line:#16161638;color:#121212}
+#inicio .homeSources .textlink {color:#141414}
+#inicio .homeSources .studyRowHome {align-items:baseline}
+#inicio .homeSources .studyRowHome svg {align-self:center}
+#inicio :is(.caseStrip,.homeSources) .space,.workstation#demonstracao {padding-block:clamp(68px,7vw,120px)}
+#internas .space {padding-block:clamp(62px,6.5vw,111px)}
+#internas .researchHead {padding-top:clamp(134px,13vw,218px);padding-bottom:clamp(40px,5vw,84px)}
+#internas .researchHead h1 {font-size:clamp(2.65rem,5.6vw,6rem);font-weight:350;letter-spacing:-.045em;line-height:1.04;max-width:none;margin:18px 0 20px}
+#internas .researchHead p {color:#ccc;max-width:60ch;line-height:1.4;font-size:clamp(1.1rem,1.6vw,1.5rem)}
+#internas #resumo .paperSummary {align-items:start}
+#internas #resumo .coverColumn {margin:0}
+#internas #adocao .columns {align-items:center}
+#internas #adocao .columns .textlink {justify-self:start}
+#internas #estado .columns {display:block}
+#internas #estado .columns p {max-width:56ch}
+#internas #frentes .option:first-child h3 {font-weight:530}
+#internas #frentes .option:first-child .optionRight>span {background:#111;color:#fff}
+.endSocial {margin-top:1.6rem; color:#191919}
+.endSocial .socialList a {color:inherit; min-height:44px; min-width:44px}
+#internas .flowFeatures {align-items:start;grid-template-columns:50% 44%}
+.flowFeatures .display {position:sticky;top:110px}
+.flowSteps {border-top:1px solid #1114}
+.flowStep {border-bottom:1px solid #1114;scroll-margin-top:95px}
+.flowStep summary {cursor:pointer;display:flex;align-items:center;gap:16px;min-height:74px;list-style:none}
+.flowStep summary::-webkit-details-marker {display:none}
+.flowStep summary strong{font-size:clamp(1.35rem,1.8vw,1.85rem);font-weight:470;letter-spacing:-.035em}
+.flowStep summary span {margin-left:auto;color:#50504e}
+.flowStep summary small {display:inline-grid;place-content:center;width:32px;height:32px;border-radius:50%;border:1px solid #999;font-size:.91rem}
+.flowStep.playing small {background:#111;border-color:#111;color:white}
+.flowStep summary::after {content:"+";font-size:1.6rem;line-height:1}
+.flowStep[open] summary::after {content:"−"}
+#internas .flowStep p {font-size:1.1rem;line-height:1.42;color:#353535;margin:0 0 18px}
+#internas .flowFeature h3 {font-weight:600;font-size:1.06rem;letter-spacing:0;margin:0 0 8px}
+#internas .flowStep .bullets {font-size:1rem;line-height:1.4;margin:0 0 20px}
+#internas .flowStep .textlink {margin-bottom:20px}
+#internas #fluxo .viewerActions {margin:32px 0 0}
+@media (max-width:1030px) {
+ .intro .demoActions {gap:10px}
+ .intro .demoActions :is(.watchDemo,.caseDemo) {font-size:1rem;padding:9px 11px}
+ #internas .flowFeatures {grid-template-columns:1fr;gap:24px;margin-top:26px}
+ .flowFeatures .display {position:static}
+ .flowStep summary {min-height:62px;gap:10px}
+}
+@media(max-width:850px) {
+ .intro .demoActions {flex-wrap:nowrap; margin:18px 0 0;gap:9px}
+ .first .intro .demoActions a {padding:9px clamp(7px,2.35vw,14px);font-size:clamp(.905rem,3.95vw,1.05rem);letter-spacing:-.015em;gap:.39em;min-height:44px}
+ .first .intro .demoActions a span {padding-left:.4em}
+ .first .intro .demoActions .watchDemo svg {width:12px}
+ .workstation .sliceIntro {margin-top:12px}
+ .workstation .below {gap:10px}
+ .caseStrip .caseGrid {grid-template-columns:1fr;margin:26px 0;gap:15px}
+ .caseGrid .decision {grid-row:1;border-bottom:1px solid #ffffff36;padding-bottom:18px}
+ .caseGrid .decision > span {font-weight:620}
+ .caseStrip .caseFoot {gap:12px}
+ #internas .researchHead {padding:110px 0 32px}
+ #internas .space,#internas #resumo .space {padding-block:52px}
+ #internas #resumo .coverPair {max-width:460px;margin:auto}
+ #internas #resumo .coverColumn {position:static}
+}
+@media(max-width:367px) {
+ .first .intro .demoActions a {padding-inline:6px;font-size:.9rem;white-space:normal}
+ .first .intro .demoActions .watchDemo svg {display:none}
+ .intro .demoActions {gap:6px}
+}
+/* Reservar espaço para a legenda e os controles sem cortar o vídeo. */
+#video .ar-player {container-type:inline-size;scroll-margin-top:80px;max-width:100%}
+#video .ar-player.ar-expanded {height:100dvh; width:100vw}
+#video .ar-line .ar-rewind,#video .ar-line .ar-forward {display:flex}
+#video .ar-player .ar-line .ar-rates {display:block}
+#video .ar-player .viewerSubs {font-size:clamp(.9rem,4.15cqw,1.26rem);min-height:3.25em}
+#video .ar-player .ar-speed {min-width:39px}
+#video .ar-player .ar-scrub input {height:32px;top:50%;transform:translateY(-50%)}
+#video .ar-title {margin-bottom:20px}
+@media (min-width:761px) and (max-height:920px) {
+ #internas #video.ar-film {padding-top:82px}
+ #video .filmModes {margin-bottom:13px}
+ #internas #video .ar-title h2 {font-size:clamp(1.85rem,2.75vw,2.75rem);margin:0;line-height:1.1}
+ #video .ar-title {margin:0 0 16px}
+ #video .ar-player:not(:fullscreen):not(.ar-expanded) video {max-height:calc(100dvh - 279px)}
+ #video .filmDetail .ar-player:not(:fullscreen):not(.ar-expanded) video {max-height:calc(100dvh - 346px)}
+}
+@container (max-width: 610px) {
+ #video .ar-player .ar-bar {padding:0 6px 4px}
+ #video .ar-player .ar-line {height:48px;display:flex;justify-content:space-between;gap:0}
+ #video .ar-player .ar-line :is(.ar-pip,.ar-space,.ar-sound span,.ar-audio input) {display:none}
+ #video .ar-player .ar-line button:not(.ar-popup button) {min-width:40px;height:44px;margin:0;padding:0}
+ #video .ar-player .ar-line .ar-sound {border-radius:8px;color:white;background:none}
+ #video .ar-player .ar-line .ar-sound svg {width:22px}
+}
+@container (max-width: 432px) {
+ #video .ar-player .ar-line {margin-top:22px}
+ #video .ar-player .ar-line .ar-time {position:absolute;top:12px;right:12px;font-size:.875rem}
+ #video .ar-player .ar-line button:not(.ar-popup button) {min-width:clamp(34px,13.4cqw,44px);width:clamp(34px,13.4cqw,44px)}
+ #video .ar-player .ar-popup {right:0;bottom:100%}
+}
+@media (orientation:landscape) and (max-height:520px) {
+ #video.ar-film .ar-player:not(:fullscreen):not(.ar-expanded) {width:min(100%,max(405px,calc((100dvh - 172px)*16/9)));scroll-margin-top:72px}
+ #video .ar-player:not(:fullscreen):not(.ar-expanded) video {max-height:calc(100dvh - 145px)}
+ #video .filmDetail .ar-player:not(:fullscreen):not(.ar-expanded) video {max-height:calc(100dvh - 191px)}
+ #video .ar-player .viewerSubs {font-size:.9rem;min-height:3.15em;padding:2px}
+ #video .ar-player .ar-line {margin-top:0}
+ #video .ar-player .ar-line .ar-time {position:static;font-size:.86rem}
+ #video .ar-player .ar-line button:not(.ar-popup button) {min-width:40px;width:auto}
+}
+@media(prefers-reduced-motion:reduce) {
+ .caseDemo {transition:none}
+}

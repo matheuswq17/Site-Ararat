@@ -5,7 +5,6 @@ import {
   Abertura,
   Guia,
   Lead,
-  Ficha,
   Lista,
   LinkAcao as Link,
   Encerrar,
@@ -112,9 +111,9 @@ export function Plataforma({ idioma }: { idioma: Idioma }) {
     "0:" + String(Math.floor(time)).padStart(2, "0");
   const label = t("Capítulos", "Chapters", "Capítulos");
   const local = t(
-    "Instalação local",
-    "Local installation",
-    "Instalación local",
+    "Implantação",
+    "Deployment",
+    "Implementación",
   );
   return (
     <>
@@ -144,14 +143,14 @@ export function Plataforma({ idioma }: { idioma: Idioma }) {
             {t("Hub e Viewer", "Hub and Viewer", "Hub y Viewer")} · {duracao} s
           </Link>
         )}
-        <Link destino="#fluxo" tipo={hasVideo ? "textlink" : "btn"}>
-          {t("Percorrer o fluxo", "Explore workflow", "Recorrer el flujo")}
+        <Link destino={url("platform") + "?demo=viewer&cena=0#video"}>
+          {t("Caso no Viewer", "Viewer case", "Caso en Viewer")} · 1:54
         </Link>
       </Abertura>
       <Guia
         itens={[
-          ["fluxo", t("Fluxo", "Workflow", "Flujo")],
-          ["recursos", t("Recursos", "Features", "Funciones")],
+          ["video", t("Vídeos", "Videos", "Vídeos")],
+          ["fluxo", t("Etapas e recursos", "Steps and features", "Etapas y funciones")],
           ["laudo", t("Laudo", "Report", "Informe")],
           ["adocao", local],
         ]}
@@ -286,25 +285,12 @@ export function Plataforma({ idioma }: { idioma: Idioma }) {
             )}
           >
             {t(
-              "Acompanhe um exemplo de RM de próstata. Selecione uma etapa para ir direto a ela ou use a pausa para ver os detalhes.",
-              "Follow a sample prostate MRI case. Jump to a stage or pause to take a closer look.",
-              "Siga un ejemplo de RM de próstata. Seleccione una etapa para ir directamente a ella o use la pausa para ver los detalles.",
+              "Abra cada etapa para explorar os recursos do Hub e do Viewer.",
+              "Open each stage to explore the tools in Hub and Viewer.",
+              "Abra cada etapa para explorar las herramientas de Hub y Viewer.",
             )}
           </Lead>
-          <div className="stepTabs lift">
-            {etapas.map(([n], i) => (
-              <button
-                key={n}
-                className="stageTab"
-                data-step={i}
-                aria-pressed={i === 0}
-              >
-                <small>0{i + 1}</small>
-                {n}
-              </button>
-            ))}
-          </div>
-          <div className="stepBody lift">
+          <div className="stepBody flowFeatures lift" id="recursos">
             <div className="display">
               <canvas
                 width="1127"
@@ -328,81 +314,31 @@ export function Plataforma({ idioma }: { idioma: Idioma }) {
                 <Pausa id="stopFlow" idioma={idioma} />
               </div>
             </div>
-            <div className="spoken" id="explain">
-              {etapas.map(([n, h, d, k], i) => (
-                <div key={n} hidden={i !== 0}>
-                  <div className="tag">
-                    0{i + 1}　/　{h}
-                  </div>
-                  <h3>{n}</h3>
-                  <p>{d}</p>
-                  <Link destino={k === "documentar" ? "#laudo" : "#" + k}>
-                    {k === "documentar"
-                      ? t(
-                          "Explorar o laudo",
-                          "Explore the report",
-                          "Explorar el informe",
-                        )
-                      : t("Ver recursos", "View features", "Ver funciones")}
-                  </Link>
-                </div>
+            <div className="flowSteps" id="explain">
+              {etapas.map(([name, product, description, id], i) => (
+                <details key={id} className="flowStep" id={id} open={i === 0}>
+                  <summary>
+                    <small>0{i + 1}</small>
+                    <strong>{name}</strong>
+                    <span>{product}</span>
+                  </summary>
+                  <p>{description}</p>
+                  {p.grupos.filter(g => g.id === id || (id === "revisar" && ["medir", "navegar"].includes(g.id))).map(g => (
+                    <div className="flowFeature" key={g.id} id={g.id === id ? undefined : g.id}>
+                      <h3>{g.titulo}</h3>
+                      <Lista itens={g.itens} />
+                    </div>
+                  ))}
+                  {i === 1 && <Link destino={url("prostate", "componentes")}>{t("Ver os quatro componentes", "See all four components", "Ver los cuatro componentes")}</Link>}
+                  {i === 3 && <Link destino="#laudo">{t("Explorar o laudo", "Explore the report", "Explorar el informe")}</Link>}
+                </details>
               ))}
             </div>
           </div>
-          <div className="caseLinks">
-            <Link destino={url("prostate", "cortes")}>
-              {t("Comparar as zonas", "Compare zones", "Comparar las zonas")}
-            </Link>
-            <Link destino={url("prostate", "componentes")}>
-              {t(
-                "Estágio de cada componente",
-                "Component status",
-                "Estado de cada componente",
-              )}
-            </Link>
-            <Link destino={url("evidence", "resumo")}>
-              {t(
-                "O que foi avaliado",
-                "What has been evaluated",
-                "Qué se ha evaluado",
-              )}
-            </Link>
+          <div className="viewerActions">
+            <a href={url("platform")+"?demo=viewer&cena=3#video"}>{t("Ver medições e contornos","Watch measurements and outlines","Ver mediciones y contornos") + " · 00:52"}</a>
+            <a href={url("platform")+"?demo=viewer&cena=0#video"}>{t("Ver vídeo completo","Watch full video","Ver vídeo completo")} · 1:54</a>
           </div>
-        </div>
-      </section>
-      <section id="recursos" className="wrap space">
-        <div className="tag">
-          {t("Hub e Viewer", "Hub and Viewer", "Hub y Viewer")}
-        </div>
-        <Lead
-          titulo={t(
-            "Recursos de revisão.",
-            "Review tools.",
-            "Herramientas de revisión.",
-          )}
-        >
-          {t(
-            "Veja como o radiologista navega pelo exame, trabalha com medidas e escolhe o que vai para o relatório.",
-            "See how radiologists navigate exams, take measurements and select content for reports.",
-            "Vea cómo el radiólogo recorre el examen, toma medidas y selecciona el contenido del informe.",
-          )}
-        </Lead>
-        <div className="viewerActions">
-          <a href={url("platform")+"?demo=viewer&cena=3#video"}>{t("Ver medições e contornos","Watch measurements and outlines","Ver mediciones y contornos") + " · 00:52"}</a>
-          <a href={url("platform")+"?demo=viewer&cena=0#video"}>{t("Ver vídeo completo","Watch full video","Ver vídeo completo")} · 1:54</a>
-        </div>
-        <div className="folds lift">
-          {p.grupos.map((g) => (
-            <Ficha
-              key={g.id}
-              titulo={g.titulo}
-              id={g.id}
-              estado={g.produto === "hub" ? "Hub" : "Viewer"}
-            >
-              <p>{g.texto.replaceAll("; ", " · ")}</p>
-              <Lista itens={g.itens} />
-            </Ficha>
-          ))}
         </div>
       </section>
       <Laudo idioma={idioma} />
@@ -426,39 +362,12 @@ export function Plataforma({ idioma }: { idioma: Idioma }) {
                 )}
               </p>
             </div>
-            <div className="folds restrained">
-              {p.adocao_cols.map(([n, vs], i) => (
-                <Ficha key={n} titulo={n} aberta={i === 0}>
-                  <Lista itens={vs} />
-                </Ficha>
-              ))}
-              <Ficha
-                titulo={t("O que combinar", "What to agree on", "Qué acordar")}
-              >
-                <Lista itens={p.definir} />
-              </Ficha>
-              <Ficha
-                titulo={t(
-                  "O que falta publicar",
-                  "Pending information",
-                  "Qué queda por publicar",
-                )}
-              >
-                <Lista itens={p.aberto} />
-              </Ficha>
-            </div>
+            <Link destino={url("institutions", "requisitos")}>
+              {t("Consultar a ficha técnica e o fluxo de dados", "See the technical requirements and data flow", "Ver la ficha técnica y el flujo de datos")}
+            </Link>
           </div>
         </div>
       </section>
-      <div className="wrap techLink">
-        <Link destino={url("institutions")}>
-          {t(
-            "Ver o fluxo de dados e os requisitos de TI",
-            "See data flow and IT requirements",
-            "Ver el flujo de datos y los requisitos de TI",
-          )}
-        </Link>
-      </div>
       <Encerrar idioma={idioma} tema={3}>
         {t(
           "Como seria na sua instituição?",

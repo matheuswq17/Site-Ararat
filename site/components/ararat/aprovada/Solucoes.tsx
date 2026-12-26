@@ -29,7 +29,7 @@ export function Solucoes({ idioma }: Props) {
       t("Ver componentes", "View components", "Ver componentes"),
     ],
     [
-      t("Em desenvolvimento", "In development", "En desarrollo"),
+      t("Pesquisa em desenvolvimento", "Research in progress", "Investigación en curso"),
       t(
         "A segunda frente da ARARAT. O escopo, os dados e os resultados ainda não foram publicados.",
         "Our second area of research. Its scope, data and results have yet to be published.",
@@ -97,17 +97,38 @@ export function Solucoes({ idioma }: Props) {
           "Imagen y revisión · Ilustración",
         )}
       >
-        <Link destino="#frentes" tipo="btn">
-          {t("Comparar soluções", "Compare solutions", "Comparar soluciones")}
-        </Link>
-        <Link destino={url("platform")}>{nomes.platform}</Link>
+        <Link destino={url("prostate")} tipo="btn">{nomes.prostate}</Link>
+        <Link destino="#publicos">{inicio}</Link>
       </Abertura>
       <Guia
         itens={[
-          ["frentes", nomes.solutions],
           ["publicos", inicio],
+          ["frentes", nomes.solutions],
         ]}
       />
+      <section className="wrap space" id="publicos">
+        <div className="tag">{inicio}</div>
+        <div className="columns lift">
+          <h2>
+            {t(
+              "Qual é o seu papel?",
+              "What is your role?",
+              "¿Cuál es su función?",
+            )}
+          </h2>
+          <div className="audience">
+            {publicos.map(([n, v, u]) => (
+              <a key={n} href={u}>
+                <div>
+                  <h3>{n}</h3>
+                  <p>{v}</p>
+                </div>
+                <Icon />
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
       <section id="frentes" className="light">
         <div className="wrap space">
           <div className="tag">
@@ -163,29 +184,6 @@ export function Solucoes({ idioma }: Props) {
           </div>
         </div>
       </section>
-      <section className="wrap space" id="publicos">
-        <div className="tag">{inicio}</div>
-        <div className="columns lift">
-          <h2>
-            {t(
-              "Qual é o seu papel?",
-              "What is your role?",
-              "¿Cuál es su función?",
-            )}
-          </h2>
-          <div className="audience">
-            {publicos.map(([n, v, u]) => (
-              <a key={n} href={u}>
-                <div>
-                  <h3>{n}</h3>
-                  <p>{v}</p>
-                </div>
-                <Icon />
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
       <Encerrar idioma={idioma} tema={1}>
         {t(
           "Quer conhecer a ARARAT?",
@@ -197,7 +195,7 @@ export function Solucoes({ idioma }: Props) {
   );
 }
 export function Tireoide({ idioma }: Props) {
-  const { t, db, url } = dados(idioma);
+  const { t, url } = dados(idioma);
   return (
     <>
       <Abertura
@@ -211,9 +209,9 @@ export function Tireoide({ idioma }: Props) {
           </>
         }
         texto={t(
-          "A segunda frente da ARARAT está em desenvolvimento. A equipe estuda como aplicar modelos de imagem ao fluxo de revisão do ultrassom.",
-          "Our second area is in development. The team is studying how imaging models could support ultrasound review.",
-          "La segunda área de ARARAT está en desarrollo. Estudiamos cómo aplicar modelos de imagen a la revisión de ecografías.",
+          "Estudamos como a IA pode apoiar a revisão de exames de ultrassom da tireoide.",
+          "We are studying how AI could support thyroid ultrasound review.",
+          "Estudiamos cómo la IA puede ayudar a revisar ecografías de tiroides.",
         )}
         arte={t(
           "Ondas de ultrassom · Ilustração abstrata",
@@ -246,14 +244,6 @@ export function Tireoide({ idioma }: Props) {
                 )}
               </p>
             </div>
-            <dl className="spec">
-              {db.tireoide.pagina.map(([k, v]) => (
-                <div key={k}>
-                  <dt>{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
         </div>
       </section>
@@ -452,9 +442,9 @@ export function Prostata({ idioma }: Props) {
           )}
         >
           {t(
-            "O estágio de desenvolvimento de cada componente é distinto da validação externa da frente de RM. O protocolo e o escopo por componente ainda não foram publicados.",
-            "Component development and external validation of the MRI program are separate. The protocol and scope by component remain unpublished.",
-            "El desarrollo de cada componente es independiente de la validación externa de RM. Aún no se han publicado el protocolo ni el alcance por componente.",
+            "Os quatro componentes, incluindo a classificação por lesão, já foram desenvolvidos. A validação externa está em curso, sem resultados publicados por componente.",
+            "All four components, including per-lesion classification, have been developed. External validation is ongoing, with no published results by component.",
+            "Los cuatro componentes, incluida la clasificación por lesión, ya se han desarrollado. La validación externa está en curso, sin resultados publicados por componente.",
           )}
         </Lead>
         <div className="viewerActions">

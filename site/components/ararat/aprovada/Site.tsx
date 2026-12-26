@@ -6,6 +6,7 @@ import "./experiencia.css";
 import "./responsivo.css";
 import "./player.css";
 import "./viewer.css";
+import "./revisao.css";
 import { Instituicoes } from "./Instituicoes";
 import { Home } from "./Home";
 import { Empresa, Pessoa } from "./Empresa";

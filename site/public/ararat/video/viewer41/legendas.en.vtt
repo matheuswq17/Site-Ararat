@@ -1,0 +1,164 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.340
+Look where the AI placed its mark.
+
+00:00:02.530 --> 00:00:05.460
+Can you find the same spot on the
+other image?
+
+00:00:05.710 --> 00:00:06.720
+Take a look.
+
+00:00:07.000 --> 00:00:08.140
+The image changes.
+
+00:00:08.190 --> 00:00:09.600
+The region stays the same.
+
+00:00:09.850 --> 00:00:11.100
+In ARARAT Viewer,
+
+00:00:11.100 --> 00:00:13.740
+when I select a point on the T2
+sequence,
+
+00:00:13.760 --> 00:00:15.570
+the crosshair automatically
+follows
+
+00:00:15.580 --> 00:00:17.780
+the corresponding region on ADC.
+
+00:00:17.970 --> 00:00:20.000
+Here, the AI has already
+
+00:00:20.000 --> 00:00:22.040
+segmented the prostate
+
+00:00:22.040 --> 00:00:24.400
+and its different anatomical
+zones,
+
+00:00:24.420 --> 00:00:26.930
+and identified two possible
+findings,
+
+00:00:26.960 --> 00:00:28.600
+highlighted in orange.
+
+00:00:28.680 --> 00:00:30.910
+As I scroll through the slices,
+
+00:00:30.930 --> 00:00:32.870
+the T2 and ADC images
+
+00:00:32.870 --> 00:00:34.880
+update at the same time,
+
+00:00:34.880 --> 00:00:36.760
+so I can follow these findings
+
+00:00:36.760 --> 00:00:39.010
+across different MRI sequences.
+
+00:00:39.150 --> 00:00:42.600
+Where are the two findings in
+relation to each other?
+
+00:00:43.020 --> 00:00:45.650
+With a 3D reconstruction of the
+prostate,
+
+00:00:45.670 --> 00:00:47.960
+I can rotate the model freely
+
+00:00:47.960 --> 00:00:50.200
+and see the position of each
+finding
+
+00:00:50.200 --> 00:00:51.670
+from different angles.
+
+00:00:51.740 --> 00:00:53.700
+The radiologist can also
+
+00:00:53.700 --> 00:00:56.440
+take measurements directly on the
+images
+
+00:00:56.440 --> 00:00:59.820
+and manually outline new findings.
+
+00:00:59.960 --> 00:01:03.040
+How does all this information get
+into the report?
+
+00:01:03.220 --> 00:01:05.100
+ARARAT automatically generates
+
+00:01:05.100 --> 00:01:08.000
+a draft for the radiologist to
+review.
+
+00:01:08.050 --> 00:01:11.130
+It includes the characteristics of
+the findings,
+
+00:01:11.130 --> 00:01:13.000
+multiparametric images,
+
+00:01:13.000 --> 00:01:14.220
+radiomic data
+
+00:01:14.220 --> 00:01:17.580
+and charts comparing the case with
+a reference population.
+
+00:01:17.620 --> 00:01:19.280
+You can also see
+
+00:01:19.280 --> 00:01:21.490
+the anatomical location of each
+finding
+
+00:01:21.490 --> 00:01:23.960
+and access the structured report
+text.
+
+00:01:24.080 --> 00:01:27.800
+What changes when the radiologist
+reviews this information?
+
+00:01:27.980 --> 00:01:29.070
+Look at this example.
+
+00:01:29.200 --> 00:01:32.100
+The automatic report describes two
+findings.
+
+00:01:32.230 --> 00:01:34.960
+The reviewed version includes just
+one.
+
+00:01:35.130 --> 00:01:37.020
+The radiologist can also choose
+
+00:01:37.020 --> 00:01:39.370
+a full or a summary report.
+
+00:01:39.480 --> 00:01:41.780
+All in one place.
+
+00:01:41.880 --> 00:01:44.680
+From image analysis to reporting,
+
+00:01:44.700 --> 00:01:48.230
+AI supports the radiologist’s
+work.
+
+00:01:48.340 --> 00:01:49.800
+And the final decision…
+
+00:01:50.080 --> 00:01:51.740
+is the radiologist’s.
